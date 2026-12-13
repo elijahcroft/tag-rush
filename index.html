@@ -142,13 +142,13 @@ input[type=range]{width:100%;accent-color:#ff3d6e}
       <div class="keys">
         <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span><span>Run (always sprinting)</span>
         <span><kbd>Mouse</kbd></span><span>Look</span>
-        <span><kbd>Space</kbd></span><span>Jump · wall-jump · mantle</span>
-        <span><kbd>Shift</kbd> / <kbd>C</kbd></span><span>Slide (while running) · crouch</span>
+        <span><kbd>Space</kbd></span><span>Jump · wall-jump · mantle · climb</span>
+        <span><kbd>Shift</kbd> / <kbd>C</kbd></span><span>Slide · crouch · roll on landing</span>
         <span><kbd>Click</kbd> / <kbd>F</kbd></span><span>Tag swipe</span>
         <span><kbd>Esc</kbd></span><span>Menu</span>
       </div>
       <h4>MOVES</h4>
-      Run into low boxes to <b>vault</b>. Jump at ledges to <b>mantle</b> up. Jump alongside a wall to <b>wall-run</b>, then Space to <b>wall-jump</b>. <b>Slide-jump</b> to keep your speed.
+      Run into low boxes to <b>vault</b>. Jump at ledges to <b>mantle</b> up. Jump alongside a wall to <b>wall-run</b>, then Space to <b>wall-jump</b>. Jump <b>straight at</b> a tall wall to <b>climb</b> it, Space mid-climb to <b>kick off 180°</b>. Hold Shift when landing a big drop to <b>roll</b> and keep your speed. <b>Slide-jump</b> to keep your speed.
       <h4>MAP COLORS</h4>
       <div class="legend">
         <span><i class="sw" style="color:#4f8fb3;background:#4f8fb3"></i>Wall-run walls</span>
@@ -242,6 +242,7 @@ const RUN = 8.6, CROUCH_SPD = 3.8, ACCEL = 72, FRICTION = 55, AIR_ACCEL = 22, OV
 const GRAV = 25, GRAV_FALL = 32, JUMP_V = 8.4, COYOTE = 0.12, BUFFER = 0.14, STEP_H = 0.45;
 const SLIDE_MIN = 5.5, SLIDE_BOOST = 3.4, SLIDE_MAX = 14, SLIDE_FRIC = 4.5, SLIDE_TIME = 1.05, SLIDE_CD = 0.65;
 const WR_MIN = 5.2, WR_TIME = 1.35, WR_GRAV = 7.5, VAULT_H = 1.25, MANTLE_H = 2.7;
+const CLIMB_V = 7.4, CLIMB_TIME = 0.62, ROLL_TIME = 0.5, ROLL_V = 11, HARD_V = 15, STUMBLE = 0.38;
 const MAX_SPEED = 17, TAG_REACH = 2.2, TAG_CD = 0.55, FREEZE = 1.5, IT_CLOCK = 30, ROUNDS = 5, COUNTDOWN = 3;
 const SPAWNS = [[13, 13], [-13, 13], [-13, -13], [13, -13]];
 
@@ -982,6 +983,7 @@ function makeBody() {
     pos: new THREE.Vector3(), prev: new THREE.Vector3(), vel: new THREE.Vector3(), h: H_STAND, onGround: false, state: 'normal',
     coyote: 0, buffer: 0, jumpCut: false, slideT: 0, slideCd: 0, wrT: 0, wrN: null, wrCd: 0, wallCoy: 0, wallCoyN: null,
     lastWallN: null, lastKickN: null, trav: null, frozen: 0, airT: 0, stepOff: 0, justLanded: false, landV: 0, events: [],
+    climbT: 0, climbN: null, climbUsed: false, crouchBuf: 0, rollT: 0, rollSpd: 0, stumble: 0, kickLock: 0, kickN: null, coyClimb: false,
   };
 }
 const me = makeBody();
@@ -1021,6 +1023,20 @@ function wallJump(B, n, wish) {
   B.vel.x = tx / ns * target; B.vel.z = tz / ns * target; B.vel.y = 8.2;
   B.state = 'normal'; B.wrCd = 0.22; B.buffer = 0; B.wallCoy = 0; B.lastWallN = n; B.lastKickN = n; B.jumpCut = false;
   B.events.push('walljump');
+}
+// 180° kick off a wall you were climbing / facing: launches away from it and turns the view around
+function turnKick(B, n) {
+  B.vel.x = n.nx * 7.6; B.vel.z = n.nz * 7.6; B.vel.y = 8.4;
+  B.state = 'normal'; B.buffer = 0; B.wallCoy = 0; B.coyClimb = false; B.lastWallN = n; B.lastKickN = n; B.wrCd = 0.18; B.jumpCut = false; B.kickLock = 0.22;
+  B.kickN = n; B.events.push('turnkick');
+}
+function startRoll(B) {
+  let hs = Math.hypot(B.vel.x, B.vel.z), dx, dz;
+  if (hs > 2) { dx = B.vel.x / hs; dz = B.vel.z / hs; } else { dx = -Math.sin(yaw); dz = -Math.cos(yaw); }
+  B.rollSpd = Math.min(Math.max(hs, RUN) + 1.2, SLIDE_MAX);
+  B.vel.x = dx * B.rollSpd; B.vel.z = dz * B.rollSpd;
+  B.state = 'roll'; B.rollT = 0; B.h = H_LOW; B.crouchBuf = 0; B.stumble = 0;
+  B.events.push('roll');
 }
 function startTrav(B, type, to, dur, exit, top) {
   B.trav = { type, from: B.pos.clone(), to, t: 0, dur, exit, top };
@@ -1082,11 +1098,12 @@ function resolveH(B, axis, contacts) {
 
 function physStep(B, dt, ctl) {
   B.prev.copy(B.pos);
-  B.slideCd -= dt; B.wrCd -= dt; B.coyote -= dt; B.buffer -= dt; B.wallCoy -= dt;
+  B.slideCd -= dt; B.wrCd -= dt; B.coyote -= dt; B.buffer -= dt; B.wallCoy -= dt; B.crouchBuf -= dt; B.stumble -= dt; B.kickLock -= dt;
   let crouchEdge = false;
   if (ctl) {
     if (input.jumpEdge) B.buffer = BUFFER;
     crouchEdge = input.crouchEdge;
+    if (crouchEdge) B.crouchBuf = 0.3;
   }
   input.jumpEdge = false; input.crouchEdge = false;
   const crouchHeld = ctl && input.crouchHeld, jumpHeld = ctl && input.jumpHeld;
@@ -1103,7 +1120,7 @@ function physStep(B, dt, ctl) {
   let gravity = B.vel.y > 0 ? GRAV : GRAV_FALL;
 
   // height (crouch / stand)
-  const wantLow = crouchHeld || B.state === 'slide';
+  const wantLow = crouchHeld || B.state === 'slide' || B.state === 'roll';
   if (wantLow) B.h = H_LOW;
   else if (B.h < H_STAND && spaceFree(B.pos.x, B.pos.y, B.pos.z, H_STAND)) B.h = H_STAND;
 
@@ -1119,6 +1136,24 @@ function physStep(B, dt, ctl) {
     else if (B.wrT > WR_TIME || !touchingWall(B, n.nx, n.nz) || crouchEdge || B.frozen > 0 || (wish.has && wish.x * n.nx + wish.z * n.nz > 0.6)) {
       B.state = 'normal'; B.wallCoy = 0.18; B.wallCoyN = n; B.lastWallN = n; B.wrCd = 0.15;
     }
+  } else if (B.state === 'climb') {
+    B.climbT += dt;
+    const n = B.climbN, k = B.climbT / CLIMB_TIME;
+    B.vel.x = -n.nx * 1.2; B.vel.z = -n.nz * 1.2;
+    B.vel.y = CLIMB_V * (1 - 0.78 * k); gravity = 0;
+    const into = wish.has ? -(wish.x * n.nx + wish.z * n.nz) : 0;
+    if (B.buffer > 0) turnKick(B, n);
+    else if (k >= 1 || into < 0.3 || !touchingWall(B, n.nx, n.nz) || crouchEdge || B.frozen > 0) {
+      B.state = 'normal'; B.wallCoy = 0.25; B.wallCoyN = n; B.coyClimb = true; B.lastWallN = n; B.wrCd = 0.12; B.vel.y = Math.min(B.vel.y, 1.5);
+    }
+  } else if (B.state === 'roll') {
+    B.rollT += dt;
+    let dx = hs > 0.01 ? B.vel.x / hs : 0, dz = hs > 0.01 ? B.vel.z / hs : 0;
+    if (wish.has) { dx += wish.x * 3 * dt; dz += wish.z * 3 * dt; const l = Math.hypot(dx, dz) || 1; dx /= l; dz /= l; }
+    const ns = Math.max(RUN, hs - 2 * dt);
+    B.vel.x = dx * ns; B.vel.z = dz * ns;
+    if (B.buffer > 0 && B.rollT > 0.12 && (B.onGround || B.coyote > 0)) { B.state = 'normal'; doJump(B); }
+    else if (B.rollT > ROLL_TIME || B.frozen > 0) B.state = 'normal';
   } else if (B.state === 'slide') {
     B.slideT += dt;
     let dx = hs > 0.01 ? B.vel.x / hs : 0, dz = hs > 0.01 ? B.vel.z / hs : 0;
@@ -1135,14 +1170,14 @@ function physStep(B, dt, ctl) {
         if (B.slideCd <= 0) { const ns = Math.min(Math.max(hs, RUN) + SLIDE_BOOST, SLIDE_MAX); B.vel.x *= ns / hs; B.vel.z *= ns / hs; B.slideCd = SLIDE_CD; }
         B.events.push('slide');
       } else {
-        const maxS = B.h < H_STAND ? CROUCH_SPD : RUN;
+        const maxS = B.stumble > 0 ? RUN * 0.45 : B.h < H_STAND ? CROUCH_SPD : RUN;
         let tgt = maxS, acc = wish.has ? ACCEL : FRICTION;
         if (hs > maxS + 0.05 && wish.has && B.h >= H_STAND) { tgt = Math.max(maxS, hs - OVER_DECAY * dt); acc = 30; }
         approachH(B, wish.x * tgt, wish.z * tgt, acc * dt);
       }
       if (B.buffer > 0) doJump(B);
     } else {
-      if (wish.has) { const tgt = Math.max(RUN, hs); approachH(B, wish.x * tgt, wish.z * tgt, AIR_ACCEL * dt); }
+      if (wish.has && B.kickLock <= 0) { const tgt = Math.max(RUN, hs); approachH(B, wish.x * tgt, wish.z * tgt, AIR_ACCEL * dt); }
       if (B.buffer > 0 && B.coyote > 0) doJump(B);
     }
   }
@@ -1156,13 +1191,18 @@ function physStep(B, dt, ctl) {
   const res = moveAndCollide(B, dt);
   B.onGround = (res.landed && B.vel.y <= 0) || (B.vel.y <= 0 && onGroundProbe(B));
   if (B.onGround) {
-    if (!wasGround) { B.justLanded = true; B.landV = res.landV; if (res.landV > 3) B.events.push('land'); }
-    B.coyote = COYOTE; B.airT = 0; B.lastWallN = null; B.lastKickN = null;
-    if (B.state === 'wallrun') B.state = 'normal';
+    if (!wasGround) {
+      B.justLanded = true; B.landV = res.landV;
+      if (res.landV > ROLL_V && B.frozen <= 0 && (crouchHeld || B.crouchBuf > 0) && B.state !== 'slide') startRoll(B);
+      else if (res.landV > HARD_V && B.state !== 'slide') { B.stumble = STUMBLE; B.events.push('land', 'hardland'); }
+      else if (res.landV > 3) B.events.push('land');
+    }
+    B.coyote = COYOTE; B.airT = 0; B.lastWallN = null; B.lastKickN = null; B.climbUsed = false; B.coyClimb = false;
+    if (B.state === 'wallrun' || B.state === 'climb') B.state = 'normal';
   } else B.airT += dt;
 
   // vault / mantle
-  if (B.frozen <= 0 && B.state !== 'wallrun' && wish.has) {
+  if (B.frozen <= 0 && B.state !== 'wallrun' && B.state !== 'roll' && wish.has) {
     for (const c of res.contacts) {
       const into = -(wish.x * c.nx + wish.z * c.nz);
       if (into < 0.45) continue;
@@ -1199,9 +1239,20 @@ function physStep(B, dt, ctl) {
       B.vel.y = clamp(B.vel.y, 1.2, 3.2); B.events.push('wallrun');
     }
   }
+  // wall climb: jump straight at a tall wall while holding toward it -> run up it (once per air time)
+  if (!B.onGround && B.state === 'normal' && !B.climbUsed && wish.has && B.frozen <= 0 && !crouchHeld && B.vel.y > -3 && B.buffer <= 0) {
+    for (const w of nearWalls(B)) {
+      if (w.b.kind === 'post' || w.b.kind === 'outer') continue;
+      if (-(wish.x * w.nx + wish.z * w.nz) < 0.8 || w.b.y1 - B.pos.y <= MANTLE_H) continue;
+      if (B.vel.x * w.nx + B.vel.z * w.nz > 2) continue;
+      B.state = 'climb'; B.climbT = 0; B.climbN = { nx: w.nx, nz: w.nz }; B.climbUsed = true; B.events.push('climb');
+      break;
+    }
+  }
   // air jump: wall-jump off nearby wall (incl. after wall-run ended)
   if (B.buffer > 0 && !B.onGround && B.state === 'normal' && B.frozen <= 0) {
-    if (B.wallCoy > 0 && B.wallCoyN) wallJump(B, B.wallCoyN, wish);
+    if (B.wallCoy > 0 && B.wallCoyN && B.coyClimb) turnKick(B, B.wallCoyN);
+    else if (B.wallCoy > 0 && B.wallCoyN) wallJump(B, B.wallCoyN, wish);
     else {
       const ws = nearWalls(B).filter(w => w.b.kind !== 'post' && !sameN(w, B.lastKickN));
       if (ws.length) wallJump(B, ws[0], wish);
@@ -1396,6 +1447,8 @@ function armTarget(a, t) {
   const st = animState();
   if (B.trav && B.trav.type === 'vault') { const k = B.trav.t; p = P(0.17, -0.3, -0.02 + k * 0.25, -0.75, 0.1, 0, 0.1, 0.6); }
   else if (B.trav) { const k = B.trav.t; p = k < 0.55 ? P(0.2, -0.12, 0.02, 0.6, 0.08, 0, 0.1, -0.2) : P(0.2, -0.34, -0.05, -0.8, 0.1, 0, 0.1, 0.8); }
+  else if (st === 8) { const ph = Math.sin(B.climbT * 17) * s; p = P(0.2, -0.08 + 0.1 * ph, -0.04, 1.0 + 0.4 * ph, 0.12, 0, 0.15, -0.5); }
+  else if (st === 9) { p = P(0.22, -0.62, 0.12, -1.1, 0.25, 0, 1.3, 0.4); }
   else if (st === 2) { p = s === 1 ? P(0.33, -0.45, 0.1, -0.9, -0.2, 0, 0.1) : P(0.22, -0.22, 0.02, 0.15, 0.3, 0.2, 0.2); }
   else if (st === 3) {
     const wallSide = wrSide();
@@ -1542,7 +1595,7 @@ function animateAvatar(A, s, dt, t, isIt, frozenLeft) {
   const hs = Math.min(Math.hypot(v.x, v.z), 20);
   A.hs = damp(A.hs || 0, hs, 10, dt);
   const anim = s.anim;
-  const tYaw = A.hs > 1.5 && anim !== 4 && anim !== 5 ? Math.atan2(-v.x, -v.z) : s.yaw;
+  const tYaw = A.hs > 1.5 && anim !== 4 && anim !== 5 && anim !== 8 ? Math.atan2(-v.x, -v.z) : s.yaw;
   A.bodyYaw = angLerp(A.bodyYaw, tYaw, 1 - Math.exp(-12 * dt));
   A.root.rotation.y = A.bodyYaw;
   A.head.rotation.y = clamp(wrapA(s.yaw - A.bodyYaw), -1.1, 1.1);
@@ -1562,6 +1615,11 @@ function animateAvatar(A, s, dt, t, isIt, frozenLeft) {
     Object.assign(J, { hipsY: 0.9, hipsX: 0, hipsZ: 0.5, spineX: -0.5, aLx: 1.0, aLz: 0, aLe: 0.1, aRx: 1.0, aRz: 0, aRe: 0.1, lLx: 1.2, lLk: -1.4, lRx: 0.6, lRk: -0.8 });
   } else if (anim === 5) { // mantle
     Object.assign(J, { hipsY: 0.85, hipsX: 0, hipsZ: 0, spineX: -0.35, aLx: 2.7, aLz: 0, aLe: 0.2, aRx: 2.7, aRz: 0, aRe: 0.2, lLx: 0.9, lLk: -1.3, lRx: 0.2, lRk: -0.5 });
+  } else if (anim === 8) { // wall climb
+    const c = Math.sin(t * 16);
+    Object.assign(J, { hipsY: 0.95, hipsX: 0, hipsZ: 0, spineX: -0.15, aLx: 2.6 + c * 0.4, aLz: -0.1, aLe: 0.3, aRx: 2.6 - c * 0.4, aRz: 0.1, aRe: 0.3, lLx: 0.6 + c * 0.7, lLk: -1.2, lRx: 0.6 - c * 0.7, lRk: -1.2 });
+  } else if (anim === 9) { // landing roll (tucked)
+    Object.assign(J, { hipsY: 0.45, hipsX: 1.9, hipsZ: 0, spineX: 0.6, aLx: 1.4, aLz: -0.3, aLe: 1.6, aRx: 1.4, aRz: 0.3, aRe: 1.6, lLx: 2.0, lLk: -2.2, lRx: 1.8, lRk: -2.2 });
   } else if (anim === 1) { // air
     Object.assign(J, { hipsY: 0.95, hipsX: 0, hipsZ: 0, spineX: -0.1, aLx: 0.5, aLz: -0.7, aLe: 0.8, aRx: 0.5, aRz: 0.7, aRe: 0.8, lLx: 0.95, lLk: -1.3, lRx: -0.25, lRk: -0.7 });
   } else if (anim === 7) { // crouch
@@ -1648,6 +1706,8 @@ function animState() {
   if (B.trav) return B.trav.type === 'vault' ? 4 : 5;
   if (B.state === 'slide') return 2;
   if (B.state === 'wallrun') return 3;
+  if (B.state === 'climb') return 8;
+  if (B.state === 'roll') return 9;
   if (!B.onGround) return 1;
   if (B.h < H_STAND) return 7;
   return 0;
@@ -2030,6 +2090,7 @@ function footstep(v) {
   }
   if (hs > 7 && Math.random() < 0.3) puff(1, 0.5, 0.3, 0.45, 0.5);
 }
+let turnRem = 0, rollSpin = 0, rollVis = -1;
 let eye = EYE_STAND, dip = 0, dipV = 0, roll = 0, curFov = SET.fov, fovPunch = 0, shakeAmt = 0, flashA = 0, flashCol = '#fff';
 const camShake = new THREE.Vector3();
 function shake(a) { shakeAmt = Math.max(shakeAmt, a); }
@@ -2045,6 +2106,13 @@ function handleEvents() {
     else if (e === 'mantle') { Sfx.mantle(); dipV -= 0.6; Sfx.breath(0.13 + exert * 0.06, false); }
     else if (e === 'walljump') { Sfx.walljump(); fovPunch = Math.max(fovPunch, 5); Sfx.breath(0.11 + exert * 0.06, false); }
     else if (e === 'wallrun') Sfx.wallrun();
+    else if (e === 'climb') { Sfx.mantle(); Sfx.breath(0.1 + exert * 0.06, false); fovPunch = Math.max(fovPunch, 2); }
+    else if (e === 'turnkick') {
+      Sfx.walljump(); fovPunch = Math.max(fovPunch, 6); Sfx.breath(0.12 + exert * 0.06, false);
+      const n = me.kickN; turnRem = wrapA(Math.atan2(-n.nx, -n.nz) - yaw);
+    }
+    else if (e === 'roll') { rollVis = 0; Sfx.land(6); Sfx.slide(); fovPunch = Math.max(fovPunch, 4); puff(8, 1.8, 0.4, 0.6); Sfx.breath(0.1 + exert * 0.05, false); }
+    else if (e === 'hardland') { shake(0.3); dipV -= 1.4; Sfx.breath(0.16, false); }
     else if (e === 'slide') { Sfx.slide(); fovPunch = Math.max(fovPunch, 4); puff(6, 2, 0.5, 0.6); }
   }
   me.events.length = 0;
@@ -2064,6 +2132,10 @@ function updateCamera(dt, alpha, t) {
     if (Math.floor(prev / Math.PI) !== Math.floor(runPhase / Math.PI)) footstep(0.8);
     const a = clamp(hs / RUN, 0, 1.2);
     bobY = Math.abs(Math.sin(runPhase)) * 0.045 * a - 0.02 * a; bobX = Math.cos(runPhase) * 0.022 * a;
+  } else if (B.state === 'climb') {
+    const prev = runPhase; runPhase += dt * 17;
+    if (Math.floor(prev / Math.PI) !== Math.floor(runPhase / Math.PI)) footstep(0.55);
+    bobY = Math.abs(Math.sin(runPhase)) * 0.03;
   } else if (B.state === 'wallrun') {
     const prev = runPhase; runPhase += hs * dt * 2.1;
     if (Math.floor(prev / Math.PI) !== Math.floor(runPhase / Math.PI)) footstep(0.6);
@@ -2078,7 +2150,9 @@ function updateCamera(dt, alpha, t) {
   camShake.set(rand(-1, 1), rand(-1, 1), 0).multiplyScalar(shakeAmt * 0.06);
   const sy = Math.sin(yaw), cy = Math.cos(yaw);
   camera.position.set(px + cy * bobX + camShake.x, py + eye + B.stepOff + bobY + dip + camShake.y, pz - sy * bobX);
-  camera.rotation.set(pitch + camShake.y * 0.3, yaw, roll);
+  if (turnRem) { const st = Math.sign(turnRem) * Math.min(Math.abs(turnRem), dt * Math.PI / 0.2); yaw += st; turnRem -= st; if (Math.abs(turnRem) < 1e-4) turnRem = 0; }
+  if (rollVis >= 0) { rollVis += dt; const k = clamp(rollVis / ROLL_TIME, 0, 1); rollSpin = -Math.PI * 2 * (k * k * (3 - 2 * k)); if (k >= 1) rollVis = -1; } else rollSpin = 0;
+  camera.rotation.set(pitch + rollSpin + camShake.y * 0.3, yaw, roll);
   fovPunch = damp(fovPunch, 0, 6, dt);
   const tf = SET.fov + clamp((hs - RUN) / 5, 0, 1) * 13 + clamp(hs / RUN, 0, 1) * 3 + fovPunch;
   curFov = damp(curFov, tf, 8, dt);
