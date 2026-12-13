@@ -54,6 +54,7 @@ kbd{display:inline-block;min-width:26px;text-align:center;font:800 12px 'Segoe U
 #timer{position:absolute;top:18px;left:50%;transform:translateX(-50%);font-size:60px;font-weight:900;font-style:italic;text-shadow:0 4px 18px rgba(0,0,0,.6);letter-spacing:1px}
 #timer.it{color:#ff6a7a}
 #timer.low{color:#ff3d5a;animation:pulse 1s infinite}
+#timer .bonus{font-size:30px;color:#ffd27a;margin-left:8px;vertical-align:top;font-style:normal}
 #timer small{display:block;font-size:13px;letter-spacing:3px;font-style:normal;text-align:center;opacity:.8;margin-top:-6px}
 .pl .clk{margin-left:auto;font-variant-numeric:tabular-nums;opacity:.85}
 .pl.itnow .clk{color:#ff6a7a;opacity:1}
@@ -244,6 +245,8 @@ const SLIDE_MIN = 5.5, SLIDE_BOOST = 3.4, SLIDE_MAX = 14, SLIDE_FRIC = 4.5, SLID
 const WR_MIN = 5.2, WR_TIME = 1.35, WR_GRAV = 7.5, VAULT_H = 1.25, MANTLE_H = 2.7;
 const CLIMB_V = 7.4, CLIMB_TIME = 0.62, ROLL_TIME = 0.5, ROLL_V = 11, HARD_V = 15, STUMBLE = 0.38;
 const MAX_SPEED = 17, TAG_REACH = 2.2, TAG_CD = 0.55, FREEZE = 1.5, IT_CLOCK = 30, ROUNDS = 5, COUNTDOWN = 3;
+// whoever starts a round as IT gets a bonus that drains before their own clock, and is lost once they tag someone
+const START_BONUS = 10;
 const SPAWNS = [[13, 13], [-13, 13], [-13, -13], [13, -13]];
 
 // ======================= renderer / scene =======================
@@ -648,37 +651,178 @@ const bevelLine = (g, x0, y0, x1, y1, w) => {
   g.strokeStyle = '#2a2a2a'; g.lineWidth = w * 1.3; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke();
   g.strokeStyle = '#000'; g.lineWidth = w * 0.6; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke();
 };
-// obstacle panels: 512px = 2m, 2x2 plates, inset detail, rivets
-const panelPBR = makePBR(512, (g, s) => {
-  g.fillStyle = '#e8e8e8'; g.fillRect(0, 0, s, s);
-  const h = s / 2;
-  for (const [px, py] of [[0, 0], [h, 0], [0, h], [h, h]]) {
-    if (Math.random() < 0.6) { g.strokeStyle = '#b8b8b8'; g.lineWidth = 5; g.strokeRect(px + 34, py + 34, h - 68, h - 68); g.strokeStyle = '#f8f8f8'; g.lineWidth = 2; g.strokeRect(px + 37, py + 37, h - 74, h - 74); }
-    for (const [rx, ry] of [[14, 14], [h - 14, 14], [14, h - 14], [h - 14, h - 14]]) {
-      g.fillStyle = '#9a9a9a'; g.beginPath(); g.arc(px + rx, py + ry, 6, 0, 7); g.fill();
-      g.fillStyle = '#ffffff'; g.beginPath(); g.arc(px + rx - 1, py + ry - 1, 3.5, 0, 7); g.fill();
+// ---------- per-map texture sets: each map gets its own floor, obstacle and wall surfaces ----------
+// generic albedo / roughness shapers (albedo is greyscale; the map palette tints it)
+const albG = (lo, hk, gk = 0.24, wk = 0.03) => (hh, gn, wn) => { const c = clamp((lo + hh * hk) * (1 - gk / 2 + gn * gk) + (wn - 0.5) * wk, 0, 1) * 255; return [c, c, c]; };
+const rghG = (base, hk, gk = 0.3) => (hh, gn, wn) => base + (1 - hh) * hk + (gn - 0.5) * gk + wn * 0.04;
+const grey = v => { const c = Math.round(clamp(v, 0, 1) * 255); return `rgb(${c},${c},${c})`; };
+// shared drawing helpers
+function drawCracks(g, s, n, w = 1.5) {
+  for (let i = 0; i < n; i++) {
+    let x = rand(0, s), y = rand(0, s), a = rand(0, Math.PI * 2);
+    g.strokeStyle = 'rgba(0,0,0,.75)'; g.lineWidth = w; g.beginPath(); g.moveTo(x, y);
+    for (let k = 0, L = rand(8, 22); k < L; k++) { a += rand(-0.7, 0.7); x += Math.cos(a) * rand(4, 12); y += Math.sin(a) * rand(4, 12); g.lineTo(x, y); }
+    g.stroke();
+  }
+}
+function drawBlocks(g, s, rows, minW, maxW, mortar, jitter) {
+  g.fillStyle = '#1a1a1a'; g.fillRect(0, 0, s, s);
+  const rh = s / rows;
+  for (let r = 0; r < rows; r++) {
+    let x = -rand(0, maxW);
+    while (x < s) {
+      const w = Math.round(rand(minW, maxW)), y = r * rh;
+      const v = 0.62 + rand(-jitter, jitter);
+      for (const ox of [0, s]) { // wrap horizontally so it tiles
+        const gr = g.createLinearGradient(0, y, 0, y + rh);
+        gr.addColorStop(0, grey(v + 0.12)); gr.addColorStop(0.5, grey(v)); gr.addColorStop(1, grey(v - 0.1));
+        g.fillStyle = gr; g.fillRect(x - ox + mortar, y + mortar, w - mortar * 2, rh - mortar * 2);
+      }
+      x += w;
     }
   }
-  for (let i = 0; i < 40; i++) { g.strokeStyle = `rgba(150,150,150,${rand(.1, .35)})`; g.lineWidth = 1; const x = rand(0, s), y = rand(0, s); g.beginPath(); g.moveTo(x, y); g.lineTo(x + rand(-30, 30), y + rand(-8, 8)); g.stroke(); }
-  for (const p of [0, h, s]) { bevelLine(g, p, 0, p, s, 4); bevelLine(g, 0, p, s, p, 4); }
-}, (hh, gn, wn) => { const v = (0.58 + hh * 0.22) * (0.86 + gn * 0.22) + (wn - 0.5) * 0.03; const c = clamp(v, 0, 1) * 255; return [c, c, c * 1.02]; },
-  (hh, gn, wn) => 0.32 + (1 - hh) * 0.35 + (gn - 0.5) * 0.3 + wn * 0.04);
-// floor: 512px = 2m, 1m tiles, glossy polished concrete
-const floorPBR = makePBR(512, (g, s) => {
-  g.fillStyle = '#e0e0e0'; g.fillRect(0, 0, s, s);
-  for (let i = 0; i < 1400; i++) { g.fillStyle = `rgba(${Math.random() < .5 ? 0 : 255},${Math.random() < .5 ? 0 : 255},128,.05)`; g.fillRect(rand(0, s), rand(0, s), 2, 2); }
-  const h = s / 2;
-  for (const p of [0, h, s]) { bevelLine(g, p, 0, p, s, 3); bevelLine(g, 0, p, s, p, 3); }
-}, (hh, gn, wn) => { const v = (0.8 + hh * 0.16) * (0.88 + gn * 0.24) + (wn - 0.5) * 0.04; const c = clamp(v, 0, 1) * 255; return [c, c, c]; },
-  (hh, gn, wn) => 0.18 + (1 - hh) * 0.5 + (gn - 0.5) * 0.35, 3);
-// arena walls: 512px = 4m, tall vertical plates
-const wallPBR = makePBR(512, (g, s) => {
-  g.fillStyle = '#d0d0d0'; g.fillRect(0, 0, s, s);
-  for (let x = 0; x <= s; x += s / 4) bevelLine(g, x, 0, x, s, 3);
-  bevelLine(g, 0, 0, s, 0, 4); bevelLine(g, 0, s, s, s, 4); bevelLine(g, 0, s * 0.62, s, s * 0.62, 2);
-  for (let x = s / 8; x < s; x += s / 4) for (let y = 30; y < s; y += 60) { g.fillStyle = '#f2f2f2'; g.fillRect(x - 10, y, 20, 3); }
-}, (hh, gn) => { const v = (0.72 + hh * 0.22) * (0.88 + gn * 0.24); const c = clamp(v, 0, 1) * 255; return [c, c, c]; },
-  (hh, gn) => 0.35 + (1 - hh) * 0.4 + (gn - 0.5) * 0.3);
+  for (let i = 0; i < s * 6; i++) { g.fillStyle = `rgba(${Math.random() < .5 ? 0 : 255},${Math.random() < .5 ? 0 : 255},128,.06)`; g.fillRect(rand(0, s), rand(0, s), 2, 2); }
+}
+function drawPlanks(g, s, n, vertical, gap) {
+  const pw = s / n;
+  for (let i = 0; i < n; i++) {
+    const v = 0.6 + rand(-0.1, 0.1);
+    g.fillStyle = grey(v);
+    if (vertical) g.fillRect(i * pw, 0, pw, s); else g.fillRect(0, i * pw, s, pw);
+    // grain: long wavy lines along the plank
+    for (let k = 0; k < 14; k++) {
+      const off = rand(4, pw - 4), amp = rand(1, 4), f = rand(2, 6) * Math.PI * 2 / s, ph = rand(0, 7);
+      g.strokeStyle = `rgba(${Math.random() < .6 ? 0 : 255},${Math.random() < .6 ? 0 : 255},128,${rand(.08, .22)})`; g.lineWidth = rand(0.8, 2);
+      g.beginPath();
+      for (let t = 0; t <= s; t += 8) { const o = i * pw + off + Math.sin(t * f + ph) * amp; vertical ? g.lineTo(o, t) : g.lineTo(t, o); }
+      g.stroke();
+    }
+    // knots
+    if (Math.random() < 0.6) { const a = rand(0, s), b = i * pw + rand(pw * 0.3, pw * 0.7); g.fillStyle = 'rgba(0,0,0,.35)'; g.beginPath(); vertical ? g.ellipse(b, a, 4, 7, 0, 0, 7) : g.ellipse(a, b, 7, 4, 0, 0, 7); g.fill(); }
+    // gap + nails
+    g.fillStyle = '#000'; if (vertical) g.fillRect(i * pw, 0, gap, s); else g.fillRect(0, i * pw, s, gap);
+    for (const t of [s * 0.25, s * 0.75]) { g.fillStyle = '#ddd'; g.beginPath(); vertical ? g.arc(i * pw + pw / 2, t, 3, 0, 7) : g.arc(t, i * pw + pw / 2, 3, 0, 7); g.fill(); }
+  }
+}
+const TEXDEFS = {
+  // The Yard: polished concrete tiles, riveted steel panels, tall wall plates
+  yard: {
+    panel: () => makePBR(512, (g, s) => {
+      g.fillStyle = '#e8e8e8'; g.fillRect(0, 0, s, s);
+      const h = s / 2;
+      for (const [px, py] of [[0, 0], [h, 0], [0, h], [h, h]]) {
+        if (Math.random() < 0.6) { g.strokeStyle = '#b8b8b8'; g.lineWidth = 5; g.strokeRect(px + 34, py + 34, h - 68, h - 68); g.strokeStyle = '#f8f8f8'; g.lineWidth = 2; g.strokeRect(px + 37, py + 37, h - 74, h - 74); }
+        for (const [rx, ry] of [[14, 14], [h - 14, 14], [14, h - 14], [h - 14, h - 14]]) {
+          g.fillStyle = '#9a9a9a'; g.beginPath(); g.arc(px + rx, py + ry, 6, 0, 7); g.fill();
+          g.fillStyle = '#ffffff'; g.beginPath(); g.arc(px + rx - 1, py + ry - 1, 3.5, 0, 7); g.fill();
+        }
+      }
+      for (let i = 0; i < 40; i++) { g.strokeStyle = `rgba(150,150,150,${rand(.1, .35)})`; g.lineWidth = 1; const x = rand(0, s), y = rand(0, s); g.beginPath(); g.moveTo(x, y); g.lineTo(x + rand(-30, 30), y + rand(-8, 8)); g.stroke(); }
+      for (const p of [0, h, s]) { bevelLine(g, p, 0, p, s, 4); bevelLine(g, 0, p, s, p, 4); }
+    }, (hh, gn, wn) => { const v = (0.58 + hh * 0.22) * (0.86 + gn * 0.22) + (wn - 0.5) * 0.03; const c = clamp(v, 0, 1) * 255; return [c, c, c * 1.02]; },
+      (hh, gn, wn) => 0.32 + (1 - hh) * 0.35 + (gn - 0.5) * 0.3 + wn * 0.04),
+    floor: () => makePBR(512, (g, s) => {
+      g.fillStyle = '#e0e0e0'; g.fillRect(0, 0, s, s);
+      for (let i = 0; i < 1400; i++) { g.fillStyle = `rgba(${Math.random() < .5 ? 0 : 255},${Math.random() < .5 ? 0 : 255},128,.05)`; g.fillRect(rand(0, s), rand(0, s), 2, 2); }
+      const h = s / 2;
+      for (const p of [0, h, s]) { bevelLine(g, p, 0, p, s, 3); bevelLine(g, 0, p, s, p, 3); }
+    }, (hh, gn, wn) => { const v = (0.8 + hh * 0.16) * (0.88 + gn * 0.24) + (wn - 0.5) * 0.04; const c = clamp(v, 0, 1) * 255; return [c, c, c]; },
+      (hh, gn, wn) => 0.18 + (1 - hh) * 0.5 + (gn - 0.5) * 0.35, 3),
+    wall: () => makePBR(512, (g, s) => {
+      g.fillStyle = '#d0d0d0'; g.fillRect(0, 0, s, s);
+      for (let x = 0; x <= s; x += s / 4) bevelLine(g, x, 0, x, s, 3);
+      bevelLine(g, 0, 0, s, 0, 4); bevelLine(g, 0, s, s, s, 4); bevelLine(g, 0, s * 0.62, s, s * 0.62, 2);
+      for (let x = s / 8; x < s; x += s / 4) for (let y = 30; y < s; y += 60) { g.fillStyle = '#f2f2f2'; g.fillRect(x - 10, y, 20, 3); }
+    }, (hh, gn) => { const v = (0.72 + hh * 0.22) * (0.88 + gn * 0.24); const c = clamp(v, 0, 1) * 255; return [c, c, c]; },
+      (hh, gn) => 0.35 + (1 - hh) * 0.4 + (gn - 0.5) * 0.3),
+  },
+  // Container Docks: cracked concrete slabs, corrugated container steel, ribbed shed siding
+  docks: {
+    panel: () => makePBR(512, (g, s) => {
+      for (let x = 0; x < s; x++) { const p = (x / s) * 14 * Math.PI * 2; g.fillStyle = grey(0.5 + 0.42 * Math.sign(Math.sin(p)) * Math.pow(Math.abs(Math.sin(p)), 0.5)); g.fillRect(x, 0, 1, s); }
+      bevelLine(g, 0, 0, s, 0, 5); bevelLine(g, 0, s, s, s, 5);
+      for (let i = 0; i < 6; i++) { const x = rand(0, s), y = rand(0, s), r = rand(10, 30); const gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, 'rgba(0,0,0,.35)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(x - r, y - r, r * 2, r * 2); }
+    }, albG(0.5, 0.3, 0.4, 0.04), rghG(0.3, 0.3, 0.45), 4),
+    floor: () => makePBR(512, (g, s) => {
+      g.fillStyle = '#c8c8c8'; g.fillRect(0, 0, s, s);
+      for (let i = 0; i < 4000; i++) { g.fillStyle = `rgba(${Math.random() < .5 ? 0 : 255},${Math.random() < .5 ? 0 : 255},128,.07)`; g.fillRect(rand(0, s), rand(0, s), rand(1, 3), rand(1, 3)); }
+      drawCracks(g, s, 5);
+      bevelLine(g, 0, 0, s, 0, 4); bevelLine(g, 0, 0, 0, s, 4);
+      g.strokeStyle = 'rgba(0,0,0,.25)'; g.lineWidth = 2; g.beginPath(); g.moveTo(s / 2, 0); g.lineTo(s / 2, s); g.stroke();
+    }, albG(0.62, 0.3, 0.5, 0.05), rghG(0.55, 0.3, 0.3), 3),
+    wall: () => makePBR(512, (g, s) => {
+      for (let x = 0; x < s; x++) { const p = (x / s) * 10 * Math.PI * 2, v = Math.sin(p); g.fillStyle = grey(0.55 + 0.35 * (v > 0.6 ? 1 : v < -0.6 ? -1 : v / 0.6)); g.fillRect(x, 0, 1, s); }
+      bevelLine(g, 0, s * 0.5, s, s * 0.5, 3);
+      for (let x = 0; x < s; x += s / 10) for (const y of [8, s / 2 - 8, s / 2 + 8, s - 8]) { g.fillStyle = '#fff'; g.beginPath(); g.arc(x + s / 20, y, 3, 0, 7); g.fill(); }
+    }, albG(0.55, 0.3, 0.45), rghG(0.35, 0.3, 0.4), 4),
+  },
+  // Sun Garden: grass lawn, cut stone blocks, big ashlar courtyard walls
+  garden: {
+    panel: () => makePBR(512, (g, s) => drawBlocks(g, s, 4, 110, 220, 4, 0.12), albG(0.5, 0.4, 0.3, 0.06), rghG(0.6, 0.3, 0.2), 4),
+    floor: () => makePBR(512, (g, s) => {
+      g.fillStyle = '#7a7a7a'; g.fillRect(0, 0, s, s);
+      for (let i = 0; i < 9000; i++) {
+        const x = rand(0, s), y = rand(0, s), l = rand(5, 14), a = -Math.PI / 2 + rand(-0.6, 0.6);
+        g.strokeStyle = grey(rand(0.3, 1)); g.lineWidth = rand(1, 2.2);
+        for (const [ox, oy] of [[0, 0], [s, 0], [-s, 0], [0, s], [0, -s]]) { g.beginPath(); g.moveTo(x + ox, y + oy); g.lineTo(x + ox + Math.cos(a) * l, y + oy + Math.sin(a) * l); g.stroke(); }
+      }
+    }, albG(0.55, 0.55, 0.5, 0.1), rghG(0.85, 0.1, 0.1), 2),
+    wall: () => makePBR(512, (g, s) => drawBlocks(g, s, 6, 90, 200, 3, 0.1), albG(0.52, 0.36, 0.28, 0.05), rghG(0.6, 0.3, 0.2), 4),
+  },
+  // Sunset Rooftops: tar-and-gravel roofing, red brick, small brick parapets
+  roofs: {
+    panel: () => makePBR(512, (g, s) => {
+      g.fillStyle = '#202020'; g.fillRect(0, 0, s, s);
+      const rows = 24, cols = 8, bh = s / rows, bw = s / cols;
+      for (let r = 0; r < rows; r++) for (let c = -1; c < cols; c++) {
+        const x = c * bw + (r & 1 ? bw / 2 : 0), v = 0.6 + rand(-0.13, 0.13);
+        g.fillStyle = grey(v); g.fillRect(x + 2, r * bh + 2, bw - 4, bh - 4);
+        g.fillStyle = 'rgba(255,255,255,.12)'; g.fillRect(x + 2, r * bh + 2, bw - 4, 2);
+      }
+      for (let i = 0; i < 2500; i++) { g.fillStyle = `rgba(0,0,0,${rand(.05, .25)})`; g.fillRect(rand(0, s), rand(0, s), 2, 2); }
+    }, albG(0.45, 0.45, 0.3, 0.05), rghG(0.65, 0.25, 0.2), 5),
+    floor: () => makePBR(512, (g, s) => {
+      g.fillStyle = '#909090'; g.fillRect(0, 0, s, s);
+      for (let i = 0; i < 7000; i++) { g.fillStyle = grey(rand(0.25, 1)); g.beginPath(); g.arc(rand(0, s), rand(0, s), rand(1, 3), 0, 7); g.fill(); }
+      g.fillStyle = '#2a2a2a'; g.fillRect(0, 0, s, 10); g.fillRect(0, s / 2 - 5, s, 10);
+    }, albG(0.55, 0.4, 0.4, 0.08), rghG(0.7, 0.2, 0.2), 3),
+    wall: () => makePBR(512, (g, s) => {
+      g.fillStyle = '#202020'; g.fillRect(0, 0, s, s);
+      const rows = 40, cols = 12, bh = s / rows, bw = s / cols;
+      for (let r = 0; r < rows; r++) for (let c = -1; c < cols; c++) {
+        const x = c * bw + (r & 1 ? bw / 2 : 0); g.fillStyle = grey(0.6 + rand(-0.12, 0.12)); g.fillRect(x + 1.5, r * bh + 1.5, bw - 3, bh - 3);
+      }
+      g.fillStyle = '#d8d8d8'; g.fillRect(0, 0, s, 18);
+    }, albG(0.48, 0.42, 0.3, 0.05), rghG(0.65, 0.25, 0.2), 4),
+  },
+  // Frostbite: packed snow, painted wooden planks, log-cabin walls
+  frost: {
+    panel: () => makePBR(512, (g, s) => drawPlanks(g, s, 6, true, 4), albG(0.5, 0.42, 0.3, 0.05), rghG(0.6, 0.3, 0.2), 4),
+    floor: () => makePBR(512, (g, s) => {
+      g.fillStyle = '#c0c0c0'; g.fillRect(0, 0, s, s);
+      for (let i = 0; i < 220; i++) {
+        const x = rand(0, s), y = rand(0, s), r = rand(8, 60), v = Math.random() < 0.5 ? 0 : 255;
+        for (const [ox, oy] of [[0, 0], [s, 0], [-s, 0], [0, s], [0, -s]]) { const gr = g.createRadialGradient(x + ox, y + oy, 0, x + ox, y + oy, r); gr.addColorStop(0, `rgba(${v},${v},${v},.18)`); gr.addColorStop(1, `rgba(${v},${v},${v},0)`); g.fillStyle = gr; g.fillRect(x + ox - r, y + oy - r, r * 2, r * 2); }
+      }
+      for (let i = 0; i < 8; i++) { const x = rand(20, s - 20), y = rand(20, s - 20), a = rand(0, 7); g.fillStyle = 'rgba(0,0,0,.22)'; g.beginPath(); g.ellipse(x, y, 7, 13, a, 0, 7); g.fill(); }
+    }, (hh, gn, wn) => { const c = clamp(0.86 + hh * 0.1 + (gn - 0.5) * 0.06 + (wn > 0.995 ? 0.1 : 0), 0, 1) * 255; return [c, c, c]; }, rghG(0.8, 0.1, 0.1), 2),
+    wall: () => makePBR(512, (g, s) => {
+      const n = 8, lh = s / n;
+      for (let i = 0; i < n; i++) {
+        const gr = g.createLinearGradient(0, i * lh, 0, (i + 1) * lh);
+        gr.addColorStop(0, '#1a1a1a'); gr.addColorStop(0.15, grey(0.55)); gr.addColorStop(0.45, grey(0.78)); gr.addColorStop(0.85, grey(0.5)); gr.addColorStop(1, '#141414');
+        g.fillStyle = gr; g.fillRect(0, i * lh, s, lh);
+        for (let k = 0; k < 10; k++) { const y = i * lh + rand(8, lh - 8); g.strokeStyle = `rgba(0,0,0,${rand(.06, .18)})`; g.lineWidth = 1; g.beginPath(); g.moveTo(0, y); for (let x = 0; x <= s; x += 16) g.lineTo(x, y + Math.sin(x * 0.02 + k) * 2); g.stroke(); }
+      }
+    }, albG(0.42, 0.5, 0.3, 0.05), rghG(0.65, 0.25, 0.2), 5),
+  },
+};
+const texCache = {};
+function texSet(M) {
+  const id = TEXDEFS[M.id] ? M.id : 'yard';
+  if (!texCache[id]) { const d = TEXDEFS[id]; texCache[id] = { panel: d.panel(), floor: d.floor(), wall: d.wall() }; }
+  return texCache[id];
+}
 
 function worldUV(geo, ox, oy, oz, tileU, tileV = tileU) {
   const n = geo.attributes.normal, uv = geo.attributes.uv, p = geo.attributes.position;
@@ -701,6 +845,7 @@ const add = o => { mapGroup.add(o); return o; };
 function ownTex(t) { mapTexs.push(t); return t; }
 function buildMapVisuals(M) {
   const T = M.theme, A = M.A, S = A * 2;
+  const { floor: floorPBR, panel: panelPBR, wall: wallPBR } = texSet(M);
   // ---- floor ----
   const ft = {};
   for (const k in floorPBR) { if (k === 'roughnessMap' && T.floorMatte) continue; ft[k] = ownTex(floorPBR[k].clone()); ft[k].needsUpdate = true; ft[k].repeat.set(S / 2, S / 2); }
@@ -1689,7 +1834,7 @@ function burst(pos) {
 }
 
 // ======================= game state =======================
-const G = { mode: 'menu', phase: 'none', players: [], my: 0, alive: [], it: -1, round: 0, endAt: 0, cdEnd: 0, lastCdShown: -1, spectate: -1, frozenUntil: [], stats: [], clock: [] };
+const G = { mode: 'menu', phase: 'none', players: [], my: 0, alive: [], it: -1, round: 0, endAt: 0, cdEnd: 0, lastCdShown: -1, spectate: -1, frozenUntil: [], stats: [], clock: [], bonus: 0 };
 const avatars = [];
 const snaps = [[], [], [], []];
 const inRound = () => G.phase === 'countdown' || G.phase === 'play' || G.phase === 'results' || G.phase === 'champion';
@@ -1801,7 +1946,7 @@ function hostOnClose(conn) {
     const left = H.alive.map((a, k) => a ? k : -1).filter(k => k >= 0);
     if (left.length < 2) { hostChampion(); return; }
     if (H.it === i && (H.phase === 'play' || H.phase === 'countdown')) {
-      const ni = left[Math.floor(Math.random() * left.length)]; H.it = ni; emit({ t: 'tag', from: -1, to: ni });
+      const ni = left[Math.floor(Math.random() * left.length)]; H.it = ni; H.bonus = 0; emit({ t: 'tag', from: -1, to: ni });
     }
   }
 }
@@ -1819,10 +1964,11 @@ function hostStartRound() {
   H.it = H.nextIt >= 0 && H.alive[H.nextIt] ? H.nextIt : alive[Math.floor(Math.random() * alive.length)];
   const M = pickRoundMap(); H.lastMap = M.id;
   H.clock = G.players.map((_, k) => H.alive[k] ? IT_CLOCK : 0);
+  H.bonus = START_BONUS;
   const corners = SPAWNS.slice().sort(() => Math.random() - 0.5);
   const spawns = G.players.map((_, k) => k === H.it ? M.it : (() => { const c = corners.pop(); return [c[0], 0.01, c[1]]; })());
   H.phase = 'countdown'; H.cdEnd = now() + COUNTDOWN * 1000;
-  emit({ t: 'round', round: H.round, it: H.it, alive: H.alive, spawns, cd: COUNTDOWN, map: M.id, clock: H.clock });
+  emit({ t: 'round', round: H.round, it: H.it, alive: H.alive, spawns, cd: COUNTDOWN, map: M.id, clock: H.clock, bonus: H.bonus });
 }
 function pickRoundMap() {
   const c = H.mapChoice;
@@ -1837,7 +1983,7 @@ function hostTryTag(from, to) {
   if (!a || !b) return;
   const d = Math.hypot(a.x - b.x, a.z - b.z);
   if (d > TAG_REACH + 1.4 || Math.abs(a.y - b.y) > 2.6) return;
-  H.it = to; H.stats[from].tags++;
+  H.it = to; H.stats[from].tags++; H.bonus = 0;
   emit({ t: 'tag', from, to });
 }
 function hostEndRound() {
@@ -1861,8 +2007,12 @@ function hostTick() {
   else if (H.phase === 'play') {
     if (H.stats[H.it]) H.stats[H.it].itTime += dt;
     // only the IT player's own clock drains (paused during the post-tag freeze)
-    if (!(G.frozenUntil[H.it] && t < G.frozenUntil[H.it])) H.clock[H.it] = Math.max(0, (H.clock[H.it] || 0) - dt);
-    G.clock = H.clock.slice();
+    if (!(G.frozenUntil[H.it] && t < G.frozenUntil[H.it])) {
+      // the starting IT's bonus time burns first
+      if (H.bonus > 0) { const use = Math.min(H.bonus, dt); H.bonus -= use; H.clock[H.it] = Math.max(0, (H.clock[H.it] || 0) - (dt - use)); }
+      else H.clock[H.it] = Math.max(0, (H.clock[H.it] || 0) - dt);
+    }
+    G.clock = H.clock.slice(); G.bonus = H.bonus;
     if (H.clock[H.it] <= 0) hostEndRound();
   } else if (H.phase === 'results' && t >= H.next) {
     if (H.alive.filter(Boolean).length > 1 && H.round < ROUNDS) hostStartRound(); else hostChampion();
@@ -1935,7 +2085,7 @@ function netTick(dt) {
     H.latest[0] = G.alive[0] ? myState() : null;
     const a = [];
     for (let i = 0; i < G.players.length; i++) if (H.latest[i] && H.alive[i]) a.push([i, ...H.latest[i]]);
-    sendAll({ t: 'S', a, cl: H.clock.map(v => Math.round(v * 100) / 100) });
+    sendAll({ t: 'S', a, cl: H.clock.map(v => Math.round(v * 100) / 100), bn: Math.round((H.bonus || 0) * 100) / 100 });
   }
 }
 
@@ -1961,7 +2111,7 @@ function onMsg(d) {
       break;
     case 'S':
       for (const e of d.a) { const i = e[0]; if (i !== G.my) pushSnap(i, e.slice(1)); }
-      if (Array.isArray(d.cl) && NET.mode !== 'host') G.clock = d.cl.slice();
+      if (Array.isArray(d.cl) && NET.mode !== 'host') { G.clock = d.cl.slice(); G.bonus = +d.bn || 0; }
       break;
     case 'tag': applyTag(d.from, d.to); break;
     case 'end': showRoundEnd(d); break;
@@ -1982,7 +2132,7 @@ function onMsg(d) {
 function applyRound(d) {
   G.round = d.round; G.it = d.it; G.alive = d.alive.slice(); G.phase = 'countdown';
   G.cdEnd = now() + d.cd * 1000; G.lastCdShown = -1; G.endAt = 0; G.frozenUntil = [];
-  G.clock = (d.clock || []).slice();
+  G.clock = (d.clock || []).slice(); G.bonus = +d.bonus || 0;
   if (d.map && loadMap(d.map)) for (const a of avatars) if (a) a.root.visible = false;
   $('results').classList.add('hidden'); $('lobby').classList.add('hidden');
   for (let i = 0; i < 4; i++) snaps[i].length = 0;
@@ -1992,14 +2142,15 @@ function applyRound(d) {
     me.frozen = 0;
   } else { G.spectate = -1; cycleSpectate(); }
   showHUD();
-  const itTxt = G.it === G.my ? '<div style="font-size:54px;color:#ff3d5a">YOU\'RE IT!</div>' : `<div style="font-size:44px">${nameHTML(G.it)} is IT</div>`;
+  const itTxt = G.it === G.my ? `<div style="font-size:54px;color:#ff3d5a">YOU'RE IT!</div><div style="font-size:20px;color:#ffd27a">+${START_BONUS}s BONUS · gone once you tag</div>` : `<div style="font-size:44px">${nameHTML(G.it)} is IT</div>`;
   popCenter(`<div style="font-size:18px;letter-spacing:6px;color:#9fb3ff">ROUND ${G.round} · ${esc(MAP.name.toUpperCase())}</div>${itTxt}`);
   if (G.it === G.my) Sfx.youreIt();
   updateScreens();
 }
 function applyTag(from, to) {
   const prevIt = G.it;
-  G.it = to;
+  if (G.bonus > 0 && from === G.my) feed('<span style="color:#ffd27a">bonus time gone</span>');
+  G.it = to; G.bonus = 0;
   G.frozenUntil[to] = now() + FREEZE * 1000;
   const pos = to === G.my ? me.pos.clone() : (avatars[to] ? avatars[to].root.position.clone() : null);
   if (pos) { pos.y += 1.2; burst(pos); }
@@ -2212,10 +2363,11 @@ function updateHUD(dt, t) {
     if (left !== G.lastCdShown && left > 0 && left <= COUNTDOWN) { G.lastCdShown = left; Sfx.beep(); if (t > G.cdEnd - (COUNTDOWN - 0.6) * 1000) popCenter(`<div style="font-size:120px">${left}</div>`); }
   } else if (online && G.phase === 'play') {
     const sec = Math.ceil(myClk);
-    hudEls.timer.innerHTML = clkTxt(myClk) + `<small>${amSpectating() ? esc(pname(G.spectate)).toUpperCase() + '\'S CLOCK' : imIt ? 'TICKING · TAG SOMEONE' : 'YOUR IT CLOCK'}</small>`;
+    const watchIt = G.it === (amSpectating() ? G.spectate : G.my), bon = watchIt && G.bonus > 0;
+    hudEls.timer.innerHTML = clkTxt(myClk) + (bon ? `<span class="bonus">+${clkTxt(G.bonus)}</span>` : '') + `<small>${amSpectating() ? esc(pname(G.spectate)).toUpperCase() + '\'S CLOCK' : bon ? 'BONUS TIME FIRST · TAG SOMEONE' : imIt ? 'TICKING · TAG SOMEONE' : 'YOUR IT CLOCK'}</small>`;
     hudEls.timer.classList.toggle('it', imIt);
-    hudEls.timer.classList.toggle('low', imIt && myClk <= 10);
-    if (imIt && myClk <= 10 && sec !== lastTick) { lastTick = sec; if (sec > 0) Sfx.tick(); }
+    hudEls.timer.classList.toggle('low', imIt && myClk <= 10 && !(G.bonus > 0));
+    if (imIt && myClk <= 10 && !(G.bonus > 0) && sec !== lastTick) { lastTick = sec; if (sec > 0) Sfx.tick(); }
   } else if (online) { hudEls.timer.textContent = ''; hudEls.timer.classList.remove('low', 'it'); }
   else { hudEls.timer.textContent = ''; hudEls.timer.classList.remove('low', 'it'); }
   hudEls.round.textContent = online ? `ROUND ${G.round}/${ROUNDS}` : practice ? 'PRACTICE' : '';
