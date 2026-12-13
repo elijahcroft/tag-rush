@@ -85,6 +85,22 @@ kbd{display:inline-block;min-width:26px;text-align:center;font:800 12px 'Segoe U
 #arrow{position:absolute;left:0;top:0;width:0;height:0}
 #arrow .a{position:absolute;left:-16px;top:-16px;width:32px;height:32px;display:flex;align-items:center;justify-content:center;font-size:30px;color:#ff2a4a;text-shadow:0 0 12px #ff2a4a}
 #arrow .d{position:absolute;left:-30px;top:18px;width:60px;text-align:center;font-weight:900;font-size:13px;color:#ffb0bc}
+#trick{position:absolute;left:50%;top:60%;transform:translateX(-50%);text-align:center;pointer-events:none;transition:opacity .35s}
+#trick .nm{font-weight:900;font-style:italic;font-size:22px;letter-spacing:1px;color:#fff;text-shadow:0 2px 10px rgba(0,0,0,.7)}
+#trick .nm.big{color:#ffd27a}
+#trick .cb{font-weight:900;font-size:13px;letter-spacing:3px;color:#c9d4ff;text-shadow:0 2px 8px #000;margin-top:2px}
+#trick .cb b{font-size:18px;color:#fff;letter-spacing:1px}
+#trick .bar{width:120px;height:3px;margin:5px auto 0;background:rgba(255,255,255,.15);border-radius:2px;overflow:hidden}
+#trick .bar i{display:block;height:100%;background:#c9d4ff}
+#trick.done .cb{color:#ffd27a}
+#techs{position:absolute;left:18px;bottom:22px;background:rgba(10,14,35,.55);padding:10px 14px;border-radius:10px;font-size:13px;font-weight:700;line-height:1.55;min-width:190px}
+#techs h5{font-size:11px;letter-spacing:3px;color:#9fb3ff;margin-bottom:4px}
+#techs div{color:#7f89b3}
+#techs div.got{color:#fff}
+#techs div.got::before{content:'✓ ';color:#3ee07a}
+#techs div:not(.got)::before{content:'· ';}
+#techs .best{margin-top:6px;color:#ffd27a;font-size:12px;letter-spacing:1px}
+@media (max-width:900px),(max-height:560px){#techs{display:none}}
 #hint{position:absolute;bottom:64px;left:50%;transform:translateX(-50%);font-weight:800;font-size:15px;color:#c9d4ff;text-shadow:0 2px 8px #000;white-space:nowrap}
 #results{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:15;pointer-events:none;width:560px;text-align:center}
 #results h2{font-size:46px;font-weight:900;font-style:italic;line-height:1}
@@ -118,6 +134,8 @@ input[type=range]{width:100%;accent-color:#ff3d6e}
   <div id="arrow" class="hidden"><div class="a">▲</div><div class="d"></div></div>
   <div id="center"></div>
   <div id="hint"></div>
+  <div id="trick" style="opacity:0"><div class="nm"></div><div class="cb"></div><div class="bar"><i></i></div></div>
+  <div id="techs" class="hidden"></div>
   <div id="speedo"><div id="spdTxt">0<small>m/s</small></div><div id="spdBar"><i></i></div></div>
 </div>
 <div id="results" class="panel hidden"></div>
@@ -150,6 +168,8 @@ input[type=range]{width:100%;accent-color:#ff3d6e}
       </div>
       <h4>MOVES</h4>
       Run into low boxes to <b>vault</b>. Jump at ledges to <b>mantle</b> up. Jump alongside a wall to <b>wall-run</b>, then Space to <b>wall-jump</b>. Jump <b>straight at</b> a tall wall to <b>climb</b> it, Space mid-climb to <b>kick off 180°</b>. Hold Shift when landing a big drop to <b>slide out</b> and keep your speed. <b>Slide-jump</b> to keep your speed.
+      <h4>TECHS</h4>
+      Chain moves together to build a <b>combo</b>. Show-off moves: <b>Perfect hop</b> (jump the instant you land to keep and build speed, chain them). <b>Slide hop</b> (jump right as a slide starts). <b>Wall chain</b> (wall-jump again before touching the ground; each kick adds speed). <b>Kong vault</b> (hit a vault box fast or mid-slide). <b>Vault pop</b> / <b>ledge pop</b> (press Space at the end of a vault or mantle to launch out). <b>Drop slide</b> (hold Shift landing a big drop).
       <h4>MAP COLORS</h4>
       <div class="legend">
         <span><i class="sw" style="color:#4f8fb3;background:#4f8fb3"></i>Wall-run walls</span>
@@ -192,6 +212,7 @@ input[type=range]{width:100%;accent-color:#ff3d6e}
   <div class="panel">
     <h2>SETTINGS</h2>
     <div class="slider"><span>Mouse sensitivity</span><input type="range" id="sSens" min="0.2" max="3" step="0.05"><span id="vSens"></span></div>
+    <div class="slider"><span>Camera motion</span><input type="range" id="sCam" min="0" max="1" step="0.05"><span id="vCam"></span></div>
     <div class="slider"><span>Field of view</span><input type="range" id="sFov" min="70" max="115" step="1"><span id="vFov"></span></div>
     <div class="slider"><span>Volume</span><input type="range" id="sVol" min="0" max="1" step="0.05"><span id="vVol"></span></div>
     <div class="slider"><span>Graphics</span><select id="sQual" style="font:inherit;font-weight:800;padding:6px 10px;border-radius:8px;background:#1a2045;color:#fff;border:1px solid rgba(140,170,255,.4)"><option value="ultra">Ultra (best looking)</option><option value="high">High</option><option value="low">Low (fastest)</option></select><span></span></div>
@@ -225,7 +246,7 @@ const angLerp = (a, b, t) => a + wrapA(b - a) * t;
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 // ======================= settings =======================
-const SET = Object.assign({ sens: 1, fov: 92, vol: 0.8, quality: 'ultra', autoQ: true, name: '' }, JSON.parse(localStorage.getItem('tagrush-set') || '{}'));
+const SET = Object.assign({ sens: 1, fov: 92, vol: 0.8, camFx: 0.5, quality: 'ultra', autoQ: true, name: '' }, JSON.parse(localStorage.getItem('tagrush-set') || '{}'));
 const saveSet = () => localStorage.setItem('tagrush-set', JSON.stringify(SET));
 if (!SET.name) { SET.name = 'Runner' + Math.floor(rand(10, 99)); saveSet(); }
 
@@ -244,6 +265,8 @@ const GRAV = 25, GRAV_FALL = 32, JUMP_V = 8.4, COYOTE = 0.12, BUFFER = 0.14, STE
 const SLIDE_MIN = 5.5, SLIDE_BOOST = 3.4, SLIDE_MAX = 14, SLIDE_FRIC = 4.5, SLIDE_TIME = 1.05, SLIDE_CD = 0.65;
 const WR_MIN = 5.2, WR_TIME = 1.35, WR_GRAV = 7.5, VAULT_H = 1.25, MANTLE_H = 2.7;
 const CLIMB_V = 7.4, CLIMB_TIME = 0.62, ROLL_TIME = 0.5, ROLL_V = 11, HARD_V = 15, STUMBLE = 0.38;
+// techs: perfect hop timing window and speed cap, wall-chain bonus per kick, kong vault speed threshold
+const HOP_WIN = 0.085, HOP_GAIN = 0.7, HOP_CAP = 14.5, CHAIN_GAIN = 0.6, KONG_SPD = 10.5;
 const MAX_SPEED = 17, TAG_REACH = 2.2, TAG_CD = 0.55, FREEZE = 1.5, IT_CLOCK = 30, ROUNDS = 5, COUNTDOWN = 3;
 // whoever starts a round as IT gets a bonus that drains before their own clock, and is lost once they tag someone
 const START_BONUS = 10;
@@ -1128,6 +1151,7 @@ function makeBody() {
     pos: new THREE.Vector3(), prev: new THREE.Vector3(), vel: new THREE.Vector3(), h: H_STAND, onGround: false, state: 'normal',
     coyote: 0, buffer: 0, jumpCut: false, slideT: 0, slideCd: 0, wrT: 0, wrN: null, wrCd: 0, wallCoy: 0, wallCoyN: null,
     lastWallN: null, lastKickN: null, trav: null, frozen: 0, airT: 0, stepOff: 0, justLanded: false, landV: 0, events: [],
+    pressAge: 9, landAge: 9, lastAir: 0, hopChain: 0, wallChain: 0, tricks: [],
     climbT: 0, climbN: null, climbUsed: false, crouchBuf: 0, rollT: 0, rollSpd: 0, stumble: 0, kickLock: 0, kickN: null, coyClimb: false,
   };
 }
@@ -1149,13 +1173,21 @@ function approachH(B, tx, tz, maxD) {
   const dx = tx - B.vel.x, dz = tz - B.vel.z, l = Math.hypot(dx, dz);
   if (l <= maxD || l < 1e-6) { B.vel.x = tx; B.vel.z = tz; } else { B.vel.x += dx / l * maxD; B.vel.z += dz / l * maxD; }
 }
+const trick = (B, name) => B.tricks.push(name);
 function doJump(B) {
-  B.vel.y = JUMP_V; B.onGround = false; B.coyote = 0; B.buffer = 0; B.jumpCut = true;
+  const hs = Math.hypot(B.vel.x, B.vel.z);
+  const scale = ns => { if (hs > 0.1) { B.vel.x *= ns / hs; B.vel.z *= ns / hs; } };
   if (B.state === 'slide') {
     B.state = 'normal';
-    const hs = Math.hypot(B.vel.x, B.vel.z);
-    if (hs > 0.1) { const ns = Math.min(hs + 0.6, SLIDE_MAX); B.vel.x *= ns / hs; B.vel.z *= ns / hs; }
-  }
+    // slide hop: jump right as the slide starts for a bigger kick
+    if (B.slideT < 0.18) { scale(Math.min(hs + 1.6, SLIDE_MAX)); trick(B, 'SLIDE HOP'); }
+    else scale(Math.min(hs + 0.6, SLIDE_MAX));
+  } else if (B.state === 'normal' && B.landAge < HOP_WIN && B.pressAge < HOP_WIN && B.lastAir > 0.3 && hs > 7) {
+    // perfect hop: jump the instant you touch down to keep (and build) speed
+    B.hopChain++; scale(hs >= HOP_CAP ? hs : Math.min(hs + HOP_GAIN, HOP_CAP));
+    trick(B, B.hopChain > 1 ? 'PERFECT HOP x' + B.hopChain : 'PERFECT HOP');
+  } else B.hopChain = 0;
+  B.vel.y = JUMP_V; B.onGround = false; B.coyote = 0; B.buffer = 0; B.jumpCut = true;
   B.events.push('jump');
 }
 function wallJump(B, n, wish) {
@@ -1164,16 +1196,19 @@ function wallJump(B, n, wish) {
   let tx = -n.nz * along * 0.92, tz = n.nx * along * 0.92;
   tx += n.nx * 6.8; tz += n.nz * 6.8;
   if (wish.has) { tx += wish.x * 2.5; tz += wish.z * 2.5; }
-  const ns = Math.hypot(tx, tz), target = Math.max(ns, Math.min(Math.max(hs, RUN), MAX_SPEED));
+  // wall chain: every wall-jump in a row without touching the ground adds speed
+  B.wallChain++;
+  const bonus = Math.min(B.wallChain - 1, 3) * CHAIN_GAIN;
+  const ns = Math.hypot(tx, tz), target = Math.max(ns, Math.min(Math.max(hs, RUN) + bonus, MAX_SPEED));
   B.vel.x = tx / ns * target; B.vel.z = tz / ns * target; B.vel.y = 8.2;
   B.state = 'normal'; B.wrCd = 0.22; B.buffer = 0; B.wallCoy = 0; B.lastWallN = n; B.lastKickN = n; B.jumpCut = false;
-  B.events.push('walljump');
+  B.events.push('walljump'); trick(B, B.wallChain > 1 ? 'WALL CHAIN x' + B.wallChain : 'WALL JUMP');
 }
 // 180° kick off a wall you were climbing / facing: launches away from it and turns the view around
 function turnKick(B, n) {
   B.vel.x = n.nx * 7.6; B.vel.z = n.nz * 7.6; B.vel.y = 8.4;
   B.state = 'normal'; B.buffer = 0; B.wallCoy = 0; B.coyClimb = false; B.lastWallN = n; B.lastKickN = n; B.wrCd = 0.18; B.jumpCut = false; B.kickLock = 0.22;
-  B.kickN = n; B.events.push('turnkick');
+  B.wallChain++; B.kickN = n; B.events.push('turnkick'); trick(B, 'TURN KICK');
 }
 function startRoll(B) {
   let hs = Math.hypot(B.vel.x, B.vel.z), dx, dz;
@@ -1185,11 +1220,13 @@ function startRoll(B) {
 }
 function startTrav(B, type, to, dur, exit, top) {
   B.trav = { type, from: B.pos.clone(), to, t: 0, dur, exit, top };
-  B.state = 'normal'; B.vel.set(0, 0, 0);
+  B.state = 'normal'; B.vel.set(0, 0, 0); B.buffer = 0;
   B.events.push(type);
 }
 function stepTrav(B, dt) {
   const T = B.trav; T.t += dt / T.dur;
+  // vault pop / ledge pop: press jump late in a vault or mantle to launch out of it
+  if (B.buffer > 0 && !T.pop && T.t > (T.type === 'vault' ? 0.45 : 0.55)) { T.pop = true; B.buffer = 0; }
   const k = Math.min(1, T.t);
   if (T.type === 'vault') {
     const e = k;
@@ -1204,6 +1241,12 @@ function stepTrav(B, dt) {
   if (T.t >= 1) {
     B.pos.copy(T.to); B.vel.copy(T.exit); B.trav = null; B.onGround = onGroundProbe(B);
     if (!spaceFree(B.pos.x, B.pos.y, B.pos.z, H_STAND)) B.h = H_LOW;
+    if (T.pop) {
+      const ex = Math.hypot(T.exit.x, T.exit.z) || 1, sp = T.type === 'vault' ? Math.max(ex, 8) : 7.6;
+      B.vel.x = T.exit.x / ex * sp; B.vel.z = T.exit.z / ex * sp; B.vel.y = T.type === 'vault' ? JUMP_V : 7.4;
+      B.onGround = false; B.coyote = 0; B.jumpCut = true; B.events.push('jump');
+      trick(B, T.type === 'vault' ? 'VAULT POP' : 'LEDGE POP');
+    }
   }
 }
 
@@ -1244,9 +1287,10 @@ function resolveH(B, axis, contacts) {
 function physStep(B, dt, ctl) {
   B.prev.copy(B.pos);
   B.slideCd -= dt; B.wrCd -= dt; B.coyote -= dt; B.buffer -= dt; B.wallCoy -= dt; B.crouchBuf -= dt; B.stumble -= dt; B.kickLock -= dt;
+  B.pressAge += dt; B.landAge += dt;
   let crouchEdge = false;
   if (ctl) {
-    if (input.jumpEdge) B.buffer = BUFFER;
+    if (input.jumpEdge) { B.buffer = BUFFER; B.pressAge = 0; }
     crouchEdge = input.crouchEdge;
     if (crouchEdge) B.crouchBuf = 0.3;
   }
@@ -1313,7 +1357,7 @@ function physStep(B, dt, ctl) {
       if ((crouchEdge || (crouchHeld && B.justLanded)) && hs > SLIDE_MIN) {
         B.state = 'slide'; B.slideT = 0; B.h = H_LOW;
         if (B.slideCd <= 0) { const ns = Math.min(Math.max(hs, RUN) + SLIDE_BOOST, SLIDE_MAX); B.vel.x *= ns / hs; B.vel.z *= ns / hs; B.slideCd = SLIDE_CD; }
-        B.events.push('slide');
+        B.events.push('slide'); trick(B, 'SLIDE');
       } else {
         const maxS = B.stumble > 0 ? RUN * 0.45 : B.h < H_STAND ? CROUCH_SPD : RUN;
         let tgt = maxS, acc = wish.has ? ACCEL : FRICTION;
@@ -1345,11 +1389,13 @@ function physStep(B, dt, ctl) {
         const ns = Math.min(Math.max(hs2, RUN) + 1.2, SLIDE_MAX);
         B.vel.x = dx * ns; B.vel.z = dz * ns;
         B.state = 'slide'; B.slideT = 0; B.h = H_LOW; B.crouchBuf = 0; B.stumble = 0;
-        B.events.push('land', 'slide');
+        B.events.push('land', 'slide'); trick(B, 'DROP SLIDE');
       }
       else if (res.landV > HARD_V && B.state !== 'slide') { B.stumble = STUMBLE; B.events.push('land', 'hardland'); }
       else if (res.landV > 3) B.events.push('land');
     }
+    if (!wasGround) { B.lastAir = B.airT; B.landAge = 0; }
+    B.wallChain = 0;
     B.coyote = COYOTE; B.airT = 0; B.lastWallN = null; B.lastKickN = null; B.climbUsed = false; B.coyClimb = false;
     if (B.state === 'wallrun' || B.state === 'climb') B.state = 'normal';
   } else B.airT += dt;
@@ -1368,12 +1414,16 @@ function physStep(B, dt, ctl) {
       if (top <= VAULT_H && preHs > 3.2 && (wasGround || B.coyote > 0 || B.airT < 0.4)) {
         let dx = preVx, dz = preVz; const l = Math.hypot(dx, dz) || 1; dx /= l; dz /= l;
         if (-(dx * c.nx + dz * c.nz) < 0.3) { dx = -c.nx; dz = -c.nz; }
-        const sp = Math.max(preHs, 7.8);
-        startTrav(B, 'vault', new THREE.Vector3(tx, ty, tz), 0.2 + top * 0.07, new THREE.Vector3(dx * sp, 2.2, dz * sp), top);
+        // kong vault: hit a vault box fast (or out of a slide) to fly over it quicker and faster
+        const kong = preHs >= KONG_SPD || B.state === 'slide';
+        const sp = kong ? Math.min(Math.max(preHs, 9) + 1.4, MAX_SPEED) : Math.max(preHs, 7.8);
+        startTrav(B, 'vault', new THREE.Vector3(tx, ty, tz), (0.2 + top * 0.07) * (kong ? 0.8 : 1), new THREE.Vector3(dx * sp, kong ? 1.4 : 2.2, dz * sp), top);
+        trick(B, kong ? 'KONG VAULT' : 'VAULT');
         B.h = h; return;
       }
       if (top <= MANTLE_H && top > 0.6 && (!wasGround || B.buffer > 0)) {
         startTrav(B, 'mantle', new THREE.Vector3(tx, ty, tz), 0.26 + top * 0.07, new THREE.Vector3(-c.nx * 5.5, 0, -c.nz * 5.5), top);
+        trick(B, 'MANTLE');
         B.buffer = 0; B.h = h; return;
       }
     }
@@ -1389,7 +1439,7 @@ function physStep(B, dt, ctl) {
     }
     if (best) {
       B.state = 'wallrun'; B.wrT = 0; B.wrN = { nx: best.nx, nz: best.nz };
-      B.vel.y = clamp(B.vel.y, 1.2, 3.2); B.events.push('wallrun');
+      B.vel.y = clamp(B.vel.y, 1.2, 3.2); B.events.push('wallrun'); trick(B, 'WALL RUN');
     }
   }
   // wall climb: jump straight at a tall wall while holding toward it -> run up it (once per air time)
@@ -1398,7 +1448,7 @@ function physStep(B, dt, ctl) {
       if (w.b.kind === 'post' || w.b.kind === 'outer') continue;
       if (-(wish.x * w.nx + wish.z * w.nz) < 0.8 || w.b.y1 - B.pos.y <= MANTLE_H) continue;
       if (B.vel.x * w.nx + B.vel.z * w.nz > 2) continue;
-      B.state = 'climb'; B.climbT = 0; B.climbN = { nx: w.nx, nz: w.nz }; B.climbUsed = true; B.events.push('climb');
+      B.state = 'climb'; B.climbT = 0; B.climbN = { nx: w.nx, nz: w.nz }; B.climbUsed = true; B.events.push('climb'); trick(B, 'WALL CLIMB');
       break;
     }
   }
@@ -1525,6 +1575,7 @@ const Sfx = (() => {
     swipe() { noise(0.13, 0.22, 3200, 'bandpass', 2, 0, 1100); },
     tag(v = 1) { tone(55, 0.5, 'sine', 0.9 * v, 28); noise(0.45, 0.6 * v, 1300); tone(880, 0.25, 'square', 0.07 * v, 220); tone(440, 0.35, 'sawtooth', 0.07 * v, 110, 0.03); },
     youreIt() { [0, 0.15, 0.3, 0.45].forEach((d, i) => tone(i % 2 ? 520 : 780, 0.13, 'square', 0.1, null, d + 0.1)); },
+    trick(n, big) { const f = 440 * Math.pow(2, Math.min(n, 12) / 12); tone(f, big ? 0.16 : 0.09, 'triangle', big ? 0.07 : 0.035, null); if (big) tone(f * 1.5, 0.14, 'triangle', 0.04, null, 0.06); },
     beep() { tone(660, 0.12, 'square', 0.12); }, go() { tone(990, 0.4, 'square', 0.13); tone(1480, 0.4, 'square', 0.07, null, 0.05); },
     tick() { tone(1250, 0.05, 'square', 0.06); },
     heart(v) { tone(62, 0.13, 'sine', 0.55 * v, 40); tone(56, 0.13, 'sine', 0.42 * v, 35, 0.17); },
@@ -1871,7 +1922,7 @@ function wrSide() {
   return Math.sign(-B.wrN.nx * -dz + -B.wrN.nz * dx) || 1;
 }
 function spawnMe(x, y, z, faceCenter = true) {
-  me.pos.set(x, y, z); me.prev.copy(me.pos); me.vel.set(0, 0, 0); me.state = 'normal'; me.trav = null; me.h = H_STAND; me.onGround = false;
+  me.pos.set(x, y, z); me.prev.copy(me.pos); me.vel.set(0, 0, 0); me.state = 'normal'; me.trav = null; me.h = H_STAND; me.onGround = false; me.tricks.length = 0; me.hopChain = 0; me.wallChain = 0; endCombo(true);
   if (faceCenter) { yaw = Math.atan2(x, z); pitch = -0.05; }
 }
 
@@ -1942,6 +1993,7 @@ function hostOnData(conn, d) {
     if (H.stats[i]) H.stats[i].top = Math.max(H.stats[i].top, Math.min(+d.s[7] || 0, MAX_SPEED + 1));
   }
   else if (d.t === 'tagreq') hostTryTag(i, d.to | 0);
+  else if (d.t === 'combo' && H.phase === 'play') hostCombo(i, +d.n || 0);
 }
 function hostOnClose(conn) {
   if (!NET.conns.includes(conn)) return;
@@ -1961,7 +2013,7 @@ function hostOnClose(conn) {
 function hostStartMatch() {
   if (NET.mode !== 'host' || G.players.length < 2 || H.phase !== 'lobby') return;
   H.alive = G.players.map(() => true); H.round = 0; H.nextIt = -1;
-  H.stats = G.players.map(() => ({ tags: 0, itTime: 0, top: 0, outs: 0 }));
+  H.stats = G.players.map(() => ({ tags: 0, itTime: 0, top: 0, outs: 0, combo: 0 }));
   emit({ t: 'start', players: G.players });
   hostStartRound();
 }
@@ -2122,6 +2174,7 @@ function onMsg(d) {
       if (Array.isArray(d.cl) && NET.mode !== 'host') { G.clock = d.cl.slice(); G.bonus = +d.bn || 0; }
       break;
     case 'tag': applyTag(d.from, d.to); break;
+    case 'combo': feed(`${d.i === G.my ? '<b>You</b>' : nameHTML(d.i)} pulled off a <b style="color:#ffd27a">${d.n | 0}-trick combo</b>`); break;
     case 'end': showRoundEnd(d); break;
     case 'champ': showChampion(d); break;
     case 'lobbyBack':
@@ -2179,7 +2232,7 @@ function applyTag(from, to) {
 }
 function statsTable(st) {
   const rows = G.players.map((p, i) => ({ i, s: st[i] || { tags: 0, itTime: 0, top: 0, outs: 0 } }));
-  return `<table class="st"><tr><th>PLAYER</th><th>CLOCK-OUTS</th><th>TAGS</th><th>TIME AS IT</th><th>TOP SPEED</th></tr>${rows.map(r => `<tr><td>${nameHTML(r.i)}${G.alive[r.i] ? '' : ' <span style="color:#7a84ad;font-size:12px">LEFT</span>'}</td><td>${r.s.outs || 0}</td><td>${r.s.tags}</td><td>${r.s.itTime.toFixed(1)}s</td><td>${(+r.s.top).toFixed(1)} m/s</td></tr>`).join('')}</table>`;
+  return `<table class="st"><tr><th>PLAYER</th><th>CLOCK-OUTS</th><th>TAGS</th><th>TIME AS IT</th><th>TOP SPEED</th><th>BEST COMBO</th></tr>${rows.map(r => `<tr><td>${nameHTML(r.i)}${G.alive[r.i] ? '' : ' <span style="color:#7a84ad;font-size:12px">LEFT</span>'}</td><td>${r.s.outs || 0}</td><td>${r.s.tags}</td><td>${r.s.itTime.toFixed(1)}s</td><td>${(+r.s.top).toFixed(1)} m/s</td><td>${r.s.combo || 0}</td></tr>`).join('')}</table>`;
 }
 function showRoundEnd(d) {
   G.phase = 'results'; G.stats = d.stats;
@@ -2249,7 +2302,7 @@ function footstep(v) {
   }
   if (hs > 7 && Math.random() < 0.3) puff(1, 0.5, 0.3, 0.45, 0.5);
 }
-let turnRem = 0, rollSpin = 0, rollVis = -1;
+let turnRem = 0, turnK = 0, turnTot = 0, rollSpin = 0, rollVis = -1;
 let eye = EYE_STAND, dip = 0, dipV = 0, roll = 0, curFov = SET.fov, fovPunch = 0, shakeAmt = 0, flashA = 0, flashCol = '#fff';
 const camShake = new THREE.Vector3();
 function shake(a) { shakeAmt = Math.max(shakeAmt, a); }
@@ -2268,53 +2321,121 @@ function handleEvents() {
     else if (e === 'climb') { Sfx.mantle(); Sfx.breath(0.1 + exert * 0.06, false); fovPunch = Math.max(fovPunch, 2); }
     else if (e === 'turnkick') {
       Sfx.walljump(); fovPunch = Math.max(fovPunch, 6); Sfx.breath(0.12 + exert * 0.06, false);
-      const n = me.kickN; turnRem = wrapA(Math.atan2(-n.nx, -n.nz) - yaw);
+      const n = me.kickN; turnRem = wrapA(Math.atan2(-n.nx, -n.nz) - yaw); turnK = 0;
     }
     else if (e === 'roll') { rollVis = 0; Sfx.land(6); Sfx.slide(); fovPunch = Math.max(fovPunch, 4); puff(8, 1.8, 0.4, 0.6); Sfx.breath(0.1 + exert * 0.05, false); }
     else if (e === 'hardland') { shake(0.3); dipV -= 1.4; Sfx.breath(0.16, false); }
     else if (e === 'slide') { Sfx.slide(); fovPunch = Math.max(fovPunch, 4); puff(6, 2, 0.5, 0.6); }
   }
   me.events.length = 0;
+  for (const n of me.tricks) addTrick(n);
+  me.tricks.length = 0;
+}
+// ---------- tricks & combos ----------
+const TECHS = ['PERFECT HOP', 'SLIDE HOP', 'WALL CHAIN', 'KONG VAULT', 'VAULT POP', 'LEDGE POP', 'TURN KICK', 'DROP SLIDE'];
+const BIG_TRICKS = new Set(TECHS);
+const techKey = n => n.replace(/ x\d+$/, '');
+let techsGot = new Set(JSON.parse(localStorage.getItem('tagrush-techs') || '[]'));
+let bestCombo = +localStorage.getItem('tagrush-best') || 0;
+const combo = { n: 0, last: '', idle: 0, show: 0, tricks: [] };
+const COMBO_IDLE = 1.3;
+const trickEl = $('trick'), trickNm = trickEl.querySelector('.nm'), trickCb = trickEl.querySelector('.cb'), trickBar = trickEl.querySelector('.bar i');
+function addTrick(name) {
+  const key = techKey(name), big = BIG_TRICKS.has(key);
+  // repeating the exact same basic move back to back doesn't grow the combo
+  if (!big && key === techKey(combo.last)) { combo.idle = 0; return; }
+  combo.n++; combo.last = name; combo.idle = 0; combo.show = 1; combo.tricks.push(key);
+  trickEl.classList.remove('done');
+  trickNm.textContent = name; trickNm.classList.toggle('big', big);
+  trickNm.classList.remove('pop'); void trickNm.offsetWidth; trickNm.classList.add('pop');
+  trickCb.innerHTML = combo.n > 1 ? `COMBO <b>x${combo.n}</b>` : '';
+  if (big) {
+    Sfx.trick(combo.n, true);
+    if (!techsGot.has(key)) { techsGot.add(key); localStorage.setItem('tagrush-techs', JSON.stringify([...techsGot])); renderTechs(); if (G.mode === 'practice') feed(`New tech: <b style="color:#ffd27a">${key}</b>`); }
+  } else if (combo.n > 1) Sfx.trick(combo.n, false);
+}
+function endCombo(silent) {
+  const n = combo.n;
+  combo.n = 0; combo.last = ''; combo.idle = 0; combo.tricks = [];
+  if (silent || n < 2) return;
+  trickEl.classList.add('done'); trickNm.classList.remove('big');
+  trickNm.textContent = n >= 8 ? 'INSANE FLOW' : n >= 5 ? 'NICE FLOW' : 'COMBO';
+  trickCb.innerHTML = `<b>${n}</b> TRICKS`;
+  combo.show = 1.2;
+  if (n > bestCombo) { bestCombo = n; localStorage.setItem('tagrush-best', n); renderTechs(); if (n >= 4) trickCb.innerHTML += ' · NEW BEST'; }
+  if (n >= 6 && G.mode === 'online' && G.phase === 'play') shareCombo(n);
+}
+function updateCombo(dt) {
+  if (combo.n > 0) {
+    const grounded = me.onGround && !me.trav;
+    // the combo timer only runs while you're on the ground (or barely moving)
+    if (grounded || Math.hypot(me.vel.x, me.vel.z) < 2) combo.idle += dt * (Math.hypot(me.vel.x, me.vel.z) < 4 ? 2.5 : 1);
+    if (combo.idle >= COMBO_IDLE || me.frozen > 0) endCombo(false);
+  } else combo.show -= dt;
+  trickEl.style.opacity = combo.n > 0 ? 1 : clamp(combo.show, 0, 1);
+  trickBar.style.width = combo.n > 0 ? (1 - combo.idle / COMBO_IDLE) * 100 + '%' : '0%';
+}
+function renderTechs() {
+  $('techs').innerHTML = '<h5>TECHS · ' + TECHS.filter(k => techsGot.has(k)).length + '/' + TECHS.length + '</h5>' + TECHS.map(k => `<div class="${techsGot.has(k) ? 'got' : ''}">${k}</div>`).join('') + `<div class="best">BEST COMBO · ${bestCombo}</div>`;
+}
+renderTechs();
+function shareCombo(n) {
+  if (NET.mode === 'host') hostCombo(0, n);
+  else if (NET.conn && NET.conn.open) { try { NET.conn.send({ t: 'combo', n }); } catch (e) { } }
+}
+function hostCombo(i, n) {
+  n = clamp(n | 0, 0, 99);
+  if (H.stats[i]) H.stats[i].combo = Math.max(H.stats[i].combo || 0, n);
+  emit({ t: 'combo', i, n });
 }
 function updateCamera(dt, alpha, t) {
   if (amSpectating() || G.mode === 'menu' || (G.mode === 'online' && !inRound())) return updateOrbitCam(dt, t);
   const B = me;
   const px = lerp(B.prev.x, B.pos.x, alpha), py = lerp(B.prev.y, B.pos.y, alpha), pz = lerp(B.prev.z, B.pos.z, alpha);
   const hs = Math.hypot(B.vel.x, B.vel.z);
-  eye = damp(eye, B.h < H_STAND ? EYE_LOW : EYE_STAND, 14, dt);
-  B.stepOff = damp(B.stepOff, 0, 14, dt);
-  dipV += (-120 * dip - 14 * dipV) * dt; dip += dipV * dt; dip = clamp(dip, -0.5, 0.3);
+  // camera motion strength (Settings > Camera motion); 0.5 is the default, 1 is the old full-strength feel
+  const fx = clamp(+SET.camFx, 0, 1) * 2, fxS = Math.min(fx, 1);
+  eye = damp(eye, B.h < H_STAND ? EYE_LOW : EYE_STAND, 10, dt);
+  B.stepOff = damp(B.stepOff, 0, 11, dt);
+  // landing dip: critically damped spring, so it sinks and recovers without bouncing
+  dipV += (-80 * dip - 17.9 * dipV) * dt; dip += dipV * dt; dip = clamp(dip, -0.35, 0.15);
   let bobY = 0, bobX = 0;
   if (B.onGround && B.state === 'normal' && !B.trav && hs > 0.5) {
     const prev = runPhase;
     runPhase += hs * dt * 1.95;
     if (Math.floor(prev / Math.PI) !== Math.floor(runPhase / Math.PI)) footstep(0.8);
     const a = clamp(hs / RUN, 0, 1.2);
-    bobY = Math.abs(Math.sin(runPhase)) * 0.045 * a - 0.02 * a; bobX = Math.cos(runPhase) * 0.022 * a;
+    bobY = (Math.abs(Math.sin(runPhase)) * 0.045 * a - 0.02 * a) * fx * 0.5; bobX = Math.cos(runPhase) * 0.022 * a * fx * 0.4;
   } else if (B.state === 'climb') {
     const prev = runPhase; runPhase += dt * 17;
     if (Math.floor(prev / Math.PI) !== Math.floor(runPhase / Math.PI)) footstep(0.55);
-    bobY = Math.abs(Math.sin(runPhase)) * 0.03;
+    bobY = Math.abs(Math.sin(runPhase)) * 0.03 * fx * 0.5;
   } else if (B.state === 'wallrun') {
     const prev = runPhase; runPhase += hs * dt * 2.1;
     if (Math.floor(prev / Math.PI) !== Math.floor(runPhase / Math.PI)) footstep(0.6);
-    bobY = Math.abs(Math.sin(runPhase)) * 0.03;
+    bobY = Math.abs(Math.sin(runPhase)) * 0.03 * fx * 0.4;
   }
   const strafe = (input.r - input.l) * (locked ? 1 : 0);
-  let tRoll = -strafe * 0.018;
-  if (B.state === 'wallrun') tRoll = wrSide() * -0.13;
-  else if (B.state === 'slide') tRoll = 0.05;
-  roll = damp(roll, tRoll, 8, dt);
-  shakeAmt = Math.max(0, shakeAmt - dt * 1.6);
-  camShake.set(rand(-1, 1), rand(-1, 1), 0).multiplyScalar(shakeAmt * 0.06);
+  let tRoll = -strafe * 0.012;
+  if (B.state === 'wallrun') tRoll = wrSide() * -0.085;
+  else if (B.state === 'slide') tRoll = 0.03;
+  roll = damp(roll, tRoll * fx * 0.8, 4.5, dt);
+  shakeAmt = Math.max(0, shakeAmt - dt * 2.2);
+  camShake.set(rand(-1, 1), rand(-1, 1), 0).multiplyScalar(shakeAmt * 0.03 * fx);
   const sy = Math.sin(yaw), cy = Math.cos(yaw);
   camera.position.set(px + cy * bobX + camShake.x, py + eye + B.stepOff + bobY + dip + camShake.y, pz - sy * bobX);
-  if (turnRem) { const st = Math.sign(turnRem) * Math.min(Math.abs(turnRem), dt * Math.PI / 0.2); yaw += st; turnRem -= st; if (Math.abs(turnRem) < 1e-4) turnRem = 0; }
-  if (rollVis >= 0) { rollVis += dt; const k = clamp(rollVis / ROLL_TIME, 0, 1); rollSpin = -Math.PI * 2 * (k * k * (3 - 2 * k)); if (k >= 1) rollVis = -1; } else rollSpin = 0;
-  camera.rotation.set(pitch + rollSpin + camShake.y * 0.3, yaw, roll);
-  fovPunch = damp(fovPunch, 0, 6, dt);
-  const tf = SET.fov + clamp((hs - RUN) / 5, 0, 1) * 13 + clamp(hs / RUN, 0, 1) * 3 + fovPunch;
-  curFov = damp(curFov, tf, 8, dt);
+  // turn kick: ease the 180 in, so the view turns smoothly instead of snapping
+  if (turnRem) {
+    if (turnK === 0) turnTot = turnRem;
+    turnK = Math.min(1, turnK + dt / 0.36);
+    const e = turnK * turnK * (3 - 2 * turnK), left = turnTot * (1 - e);
+    yaw += turnRem - left; turnRem = left;
+    if (turnK >= 1) { turnRem = 0; turnK = 0; }
+  }
+  camera.rotation.set(pitch, yaw, roll);
+  fovPunch = damp(fovPunch, 0, 4, dt);
+  const tf = SET.fov + clamp((hs - RUN) / 6, 0, 1) * 8 * fxS + clamp(hs / RUN, 0, 1) * 2 * fxS + fovPunch * 0.55 * fx;
+  curFov = damp(curFov, tf, 4, dt);
   if (Math.abs(camera.fov - curFov) > 0.01) { camera.fov = curFov; camera.updateProjectionMatrix(); }
   // arms follow sway
   armRoot.position.x = damp(armRoot.position.x, clamp(-mouseDX * 0.0005, -0.05, 0.05), 10, dt);
@@ -2405,6 +2526,7 @@ function updateHUD(dt, t) {
   hudEls.bar.style.width = clamp(hs / 15, 0, 1) * 100 + '%';
   // hint
   let hint = '';
+  $('techs').classList.toggle('hidden', !practice);
   if (practice) hint = 'Practice mode · Esc for menu';
   else if (online && G.phase === 'play' && G.alive[G.my] && G.it === G.my && me.frozen <= 0) hint = 'Click to swipe-tag. You can also just run into them.';
   if (!locked && inMatchView()) hint = 'Click to play';
@@ -2527,15 +2649,16 @@ $('copyBtn').onclick = () => { navigator.clipboard && navigator.clipboard.writeT
 let settingsFrom = 'title';
 function openSettings(from) {
   settingsFrom = from;
-  $('sSens').value = SET.sens; $('sFov').value = SET.fov; $('sVol').value = SET.vol; $('sQual').value = SET.quality;
+  $('sCam').value = SET.camFx; $('sSens').value = SET.sens; $('sFov').value = SET.fov; $('sVol').value = SET.vol; $('sQual').value = SET.quality;
   refreshSetLabels();
   $('settings').classList.remove('hidden'); $('pause').classList.add('hidden');
   if (from === 'title') $('title').classList.add('hidden');
 }
-function refreshSetLabels() { $('vSens').textContent = (+SET.sens).toFixed(2); $('vFov').textContent = SET.fov + '°'; $('vVol').textContent = Math.round(SET.vol * 100) + '%'; }
+function refreshSetLabels() { $('vSens').textContent = (+SET.sens).toFixed(2); $('vFov').textContent = SET.fov + '°'; $('vVol').textContent = Math.round(SET.vol * 100) + '%'; $('vCam').textContent = SET.camFx <= 0 ? 'Off' : Math.round(SET.camFx * 100) + '%'; }
 $('setBtn1').onclick = () => openSettings('title');
 $('setBtn2').onclick = () => openSettings('pause');
 $('sSens').oninput = e => { SET.sens = +e.target.value; refreshSetLabels(); saveSet(); };
+$('sCam').oninput = e => { SET.camFx = +e.target.value; refreshSetLabels(); saveSet(); };
 $('sFov').oninput = e => { SET.fov = +e.target.value; refreshSetLabels(); saveSet(); };
 $('sVol').oninput = e => { SET.vol = +e.target.value; refreshSetLabels(); saveSet(); Sfx.setVol(SET.vol); };
 $('sQual').onchange = e => { SET.quality = e.target.value; SET.autoQ = false; saveSet(); applyQuality(); };
@@ -2600,6 +2723,7 @@ function frame() {
     while (acc >= PHYS_DT && n < 24) { physStep(me, PHYS_DT, ctl); acc -= PHYS_DT; n++; }
     if (n >= 24) acc = 0;
     handleEvents();
+    updateCombo(dt);
     if (me.pos.y < -20) spawnMe(13, 0.01, 13);
     const hsNow = Math.hypot(me.vel.x, me.vel.z);
     exert = clamp(exert + dt * (hsNow > 7 ? 0.2 : hsNow > 3 ? -0.04 : -0.15), 0, 1);
@@ -2653,7 +2777,7 @@ function frame() {
   if (window.__snapReq) { window.__snapReq(canvas.toDataURL('image/jpeg', 0.88)); window.__snapReq = null; }
 }
 frame();
-window.__tr = { me, G, H, NET, input, setLook: (y, p) => { yaw = y; pitch = p; }, boxes, physStep, startPractice, setLocked: v => { locked = v; updateScreens(); }, swipe, hostTryTag, pushSnap, loadMap, composer, gtao, grade, bloom, applyQuality, SET, renderer, scene, camera, makeAvatar, animateAvatar };
+window.__tr = { me, G, H, NET, input, combo, getYaw: () => yaw, setLook: (y, p) => { yaw = y; pitch = p; }, boxes, physStep, startPractice, setLocked: v => { locked = v; updateScreens(); }, swipe, hostTryTag, pushSnap, loadMap, composer, gtao, grade, bloom, applyQuality, SET, renderer, scene, camera, makeAvatar, animateAvatar };
 </script>
 </body>
 </html>
