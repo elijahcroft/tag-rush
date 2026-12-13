@@ -260,7 +260,9 @@ const SLOTS = [
 // ======================= tuning =======================
 const PHYS_DT = 1 / 120;
 const R = 0.34, H_STAND = 1.8, H_LOW = 0.95, EYE_STAND = 1.62, EYE_LOW = 0.82;
-const RUN = 8.6, CROUCH_SPD = 3.8, ACCEL = 72, FRICTION = 55, AIR_ACCEL = 22, OVER_DECAY = 8;
+const RUN = 8.6, CROUCH_SPD = 3.8, ACCEL = 72, FRICTION = 55, AIR_ACCEL = 28, OVER_DECAY = 8;
+// air strafe (hold A/D and turn the mouse the same way in the air to curve and gain speed)
+const AIR_STRAFE_CAP = 1.6, AIR_STRAFE_ACC = 90, AIR_STRAFE_MAX = 13.5;
 const GRAV = 25, GRAV_FALL = 32, JUMP_V = 8.4, COYOTE = 0.12, BUFFER = 0.14, STEP_H = 0.45;
 const SLIDE_MIN = 5.5, SLIDE_BOOST = 3.4, SLIDE_MAX = 14, SLIDE_FRIC = 4.5, SLIDE_TIME = 1.05, SLIDE_CD = 0.65;
 const WR_MIN = 5.2, WR_TIME = 1.35, WR_GRAV = 7.5, VAULT_H = 1.25, MANTLE_H = 2.7;
@@ -2162,7 +2164,26 @@ function physStep(B, dt, ctl) {
       }
       if (B.buffer > 0) doJump(B);
     } else {
-      if (wish.has && B.kickLock <= 0) { const tgt = Math.max(RUN, hs); approachH(B, wish.x * tgt, wish.z * tgt, AIR_ACCEL * dt); }
+      if (wish.has && B.kickLock <= 0) {
+        const fd = hs > 0.1 ? (B.vel.x * wish.x + B.vel.z * wish.z) / hs : 1;
+        if (hs < RUN || fd < -0.3) approachH(B, wish.x * Math.max(RUN, hs), wish.z * Math.max(RUN, hs), AIR_ACCEL * dt);
+        else {
+          // steer by rotating velocity toward wish so turning in the air never bleeds speed
+          const cur = Math.atan2(B.vel.z, B.vel.x); let d = Math.atan2(wish.z, wish.x) - cur;
+          d = Math.atan2(Math.sin(d), Math.cos(d));
+          const mx = AIR_ACCEL / hs * dt, na = cur + Math.max(-mx, Math.min(mx, d));
+          B.vel.x = Math.cos(na) * hs; B.vel.z = Math.sin(na) * hs;
+        }
+        // quake-style air strafe: only the part of velocity along wish is capped, so steering sideways
+        // into a turn adds speed. Gains stop at AIR_STRAFE_MAX so it can't run away.
+        const proj = B.vel.x * wish.x + B.vel.z * wish.z, add = AIR_STRAFE_CAP - proj;
+        if (add > 0 && proj > -1) {
+          const a = Math.min(AIR_STRAFE_ACC * dt, add), h0 = Math.hypot(B.vel.x, B.vel.z);
+          B.vel.x += wish.x * a; B.vel.z += wish.z * a;
+          const h1 = Math.hypot(B.vel.x, B.vel.z), lim = Math.max(h0, AIR_STRAFE_MAX);
+          if (h1 > lim) { B.vel.x *= lim / h1; B.vel.z *= lim / h1; }
+        }
+      }
       if (B.buffer > 0 && B.coyote > 0) doJump(B);
     }
   }
@@ -2218,9 +2239,9 @@ function physStep(B, dt, ctl) {
         B.h = h; return;
       }
       // mantle only on purpose: facing the ledge head-on, and either a fresh jump press on the ground
-      // or (airborne) holding/just pressed jump while not plummeting
-      const wantMantle = wasGround ? B.buffer > 0 : ((jumpHeld || B.pressAge < 0.45) && B.vel.y > -6);
-      if (top <= MANTLE_H && top > 0.6 && into >= 0.75 && wantMantle) {
+      // or (airborne) a jump pressed in the last 0.3 s (holding Space no longer counts), not falling, ledge in reach
+      const wantMantle = wasGround ? B.buffer > 0 : (B.pressAge < 0.3 && B.vel.y > -4 && top <= MANTLE_H - 0.4);
+      if (top <= MANTLE_H && top > 0.6 && into >= 0.85 && wantMantle) {
         startTrav(B, 'mantle', new THREE.Vector3(tx, ty, tz), 0.26 + top * 0.07, new THREE.Vector3(-c.nx * 5.5, 0, -c.nz * 5.5), top);
         trick(B, 'MANTLE');
         B.buffer = 0; B.h = h; return;
