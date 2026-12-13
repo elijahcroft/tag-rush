@@ -40,14 +40,14 @@ kbd{display:inline-block;min-width:26px;text-align:center;font:800 12px 'Segoe U
 .sw{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:7px;vertical-align:-1px;box-shadow:0 0 10px currentColor}
 #status{min-height:22px;margin-top:10px;font-size:14px;color:#c9d4ff}
 /* lobby */
-#lobby .panel{width:720px;text-align:center}
-#roomCode{font-size:84px;font-weight:900;letter-spacing:16px;color:#ffd23f;line-height:1;margin:6px 0;text-shadow:0 0 30px rgba(255,210,63,.4)}
-#cards{display:flex;gap:12px;justify-content:center;margin:20px 0}
-.card{width:150px;height:120px;border-radius:14px;background:rgba(255,255,255,.05);border:2px solid var(--c,#333);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
-.card .av{width:44px;height:44px;border-radius:10px;background:var(--c);box-shadow:0 0 20px var(--c)}
-.card b{font-size:16px;font-style:italic}
-.card small{font-size:11px;letter-spacing:2px;color:#9aa6d6;font-weight:800}
-.card.empty{border-style:dashed;border-color:#3a4373;opacity:.6}
+#lobby .panel{width:760px;max-width:95vw;text-align:center}
+#roomCode{font-size:80px;font-weight:900;letter-spacing:16px;color:#ffd23f;line-height:1;margin:6px 0;text-shadow:0 0 30px rgba(255,210,63,.4)}
+#cards{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:16px 0}
+.card{height:98px;border-radius:14px;background:rgba(255,255,255,.05);border:2px solid var(--c,#333);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:6px}
+.card .av{width:34px;height:34px;border-radius:9px;background:var(--c);box-shadow:0 0 18px var(--c)}
+.card b{font-size:15px;font-style:italic;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.card small{font-size:10px;letter-spacing:2px;color:#9aa6d6;font-weight:800}
+.card.empty{border-style:dashed;border-color:#3a4373;opacity:.55}
 #invite{font-size:13px;color:#9aa6d6;word-break:break-all;margin-top:4px}
 /* hud */
 #hud{position:fixed;inset:0;pointer-events:none;z-index:10}
@@ -58,6 +58,7 @@ kbd{display:inline-block;min-width:26px;text-align:center;font:800 12px 'Segoe U
 #timer small{display:block;font-size:13px;letter-spacing:3px;font-style:normal;text-align:center;opacity:.8;margin-top:-6px}
 .pl .clk{margin-left:auto;font-variant-numeric:tabular-nums;opacity:.85}
 .pl.itnow .clk{color:#ff6a7a;opacity:1}
+.pl.crownnow .clk{color:#ffd23f;opacity:1}
 @keyframes pulse{0%,100%{transform:translateX(-50%) scale(1)}50%{transform:translateX(-50%) scale(1.12)}}
 #roundLbl{position:absolute;top:8px;left:50%;transform:translateX(-50%);font-size:12px;font-weight:900;letter-spacing:4px;color:#9fb3ff}
 #banner{position:absolute;top:96px;left:50%;transform:translateX(-50%);font-size:22px;font-weight:900;font-style:italic;padding:6px 20px;border-radius:10px;white-space:nowrap;text-shadow:0 2px 10px rgba(0,0,0,.5)}
@@ -66,9 +67,13 @@ kbd{display:inline-block;min-width:26px;text-align:center;font:800 12px 'Segoe U
 #banner.run{background:rgba(10,14,35,.6)}
 #banner.inf{background:rgba(40,150,60,.85);box-shadow:0 0 24px rgba(60,200,80,.45)}
 #banner.ice{background:rgba(90,170,220,.8)}
+#banner.crown{background:linear-gradient(95deg,rgba(235,165,20,.92),rgba(255,214,68,.92));color:#1a1204;text-shadow:none;box-shadow:0 0 28px rgba(255,205,50,.55)}
 .pl .tagb.inf{background:#3fb84f}
 .pl .tagb.ice{background:#5ab4e0}
+.pl .tagb.crown{background:#ffd23f;color:#1a1204}
 #plist{position:absolute;top:16px;right:16px;display:flex;flex-direction:column;gap:6px}
+#plist.many{gap:4px}
+#plist.many .pl{padding:4px 10px 4px 7px;font-size:13px;min-width:162px}
 .pl{display:flex;align-items:center;gap:8px;background:rgba(10,14,35,.62);padding:6px 12px 6px 8px;border-radius:9px;font-weight:800;font-size:15px;min-width:170px;border-left:4px solid var(--c)}
 .pl .tagb{margin-left:auto;font-size:11px;font-weight:900;letter-spacing:1px;padding:2px 7px;border-radius:5px;background:#ff2a4a}
 .pl.out{opacity:.4;text-decoration:line-through}
@@ -135,6 +140,10 @@ input[type=range]{width:100%;accent-color:#ff3d6e}
 .wcard.r4:not(.lock){background:linear-gradient(160deg,rgba(255,79,216,.18),rgba(80,60,255,.14),rgba(32,216,255,.14))}
 .wcard.r3:not(.lock){background:linear-gradient(160deg,rgba(255,176,46,.16),rgba(255,90,20,.08))}
 #wdesc{min-height:22px;color:#c9d4ff;font-weight:700}
+.ltabs{display:flex;gap:8px;justify-content:center;margin:12px 0 0}
+.ltabs button{font:inherit;font-weight:900;font-style:italic;font-size:15px;letter-spacing:2px;padding:8px 22px;border-radius:10px;border:2px solid rgba(140,170,255,.35);background:rgba(255,255,255,.04);color:#9fb3ff;cursor:pointer}
+.ltabs button.on{background:#fff;color:#111;border-color:#fff}
+.wcard.tc img{border-radius:10px;background:#070a1c}
 #unlock{position:fixed;left:50%;top:7%;transform:translateX(-50%);z-index:40;pointer-events:none;text-align:center;opacity:0;transition:opacity .35s}
 #unlock.show{opacity:1}
 #unlock .uc{position:relative;width:300px;padding:14px 18px 18px;border-radius:20px;background:rgba(10,12,32,.9);border:3px solid var(--rc);box-shadow:0 0 50px var(--rc),0 20px 60px rgba(0,0,0,.6);animation:upop .55s cubic-bezier(.2,1.6,.4,1)}
@@ -178,14 +187,14 @@ input[type=range]{width:100%;accent-color:#ff3d6e}
   <div class="wrap">
     <div class="left">
       <div class="logo">TAG<br>RUSH</div>
-      <div class="sub">PARKOUR CHASE TAG · 2–4 PLAYERS</div>
+      <div class="sub">PARKOUR CHASE TAG · 2–8 PLAYERS</div>
       <label class="lbl">YOUR NAME</label>
       <input type="text" id="nameIn" maxlength="12" spellcheck="false">
       <button class="btn" id="hostBtn">CREATE ROOM</button>
       <div class="row"><input type="text" id="codeIn" maxlength="200" placeholder="ROOM CODE OR LINK" spellcheck="false" style="text-transform:uppercase;letter-spacing:4px"><button class="btn alt" id="joinBtn" style="width:150px;margin:0">JOIN</button></div>
       <button class="btn alt" id="practiceBtn">PRACTICE MOVEMENT</button>
       <div class="row" style="align-items:center;gap:10px"><label class="lbl" style="margin:0;white-space:nowrap">PRACTICE MAP</label><select id="mapPick" style="font:inherit;font-weight:800;font-size:16px;padding:9px 12px;border-radius:10px;background:#1a2045;color:#fff;border:1px solid rgba(140,170,255,.35);width:100%"></select></div>
-      <button class="btn alt" id="lockerBtn1">LOCKER · WEAPONS</button>
+      <button class="btn alt" id="lockerBtn1">LOCKER · WEAPONS &amp; TRAILS</button>
       <button class="btn ghost" id="setBtn1">SETTINGS</button>
       <div id="status"></div>
     </div>
@@ -205,7 +214,7 @@ input[type=range]{width:100%;accent-color:#ff3d6e}
       <h4>MOVES</h4>
       Run into low boxes to <b>vault</b>. Jump at ledges to <b>mantle</b> up. Jump alongside a wall to <b>wall-run</b>, then Space to <b>wall-jump</b>. Jump <b>straight at</b> a tall wall to <b>climb</b> it, Space mid-climb to <b>kick off 180°</b>. Hold Shift when landing a big drop to <b>slide out</b> and keep your speed. <b>Slide-jump</b> to keep your speed.
       <h4>TECHS</h4>
-      Chain moves together to build a <b>combo</b>. Show-off moves: <b>Perfect hop</b> (jump the instant you land to keep and build speed, chain them). <b>Slide hop</b> (jump right as a slide starts). <b>Wall chain</b> (wall-jump again before touching the ground; each kick adds speed). <b>Kong vault</b> (hit a vault box fast or mid-slide). <b>Vault pop</b> / <b>ledge pop</b> (press Space at the end of a vault or mantle to launch out). <b>Drop slide</b> (hold Shift landing a big drop).
+      Chain moves together to build a <b>combo</b>. Show-off moves: <b>Perfect hop</b> (jump the instant you land to keep and build speed, chain them). <b>Slide hop</b> (jump right as a slide starts). <b>Wall chain</b> (wall-jump again before touching the ground; each kick adds speed). <b>Kong vault</b> (hit a vault box fast or mid-slide). <b>Vault pop</b> / <b>ledge pop</b> (press Space at the end of a vault or mantle to launch out). <b>Drop slide</b> (hold Shift landing a big drop). <b>Corner boost</b> (air strafe tight past the outside corner of a wall and jump right as you pass it for a speed kick).
       <h4>MAP COLORS</h4>
       <div class="legend">
         <span><i class="sw" style="color:#4f8fb3;background:#4f8fb3"></i>Wall-run walls</span>
@@ -227,7 +236,7 @@ input[type=range]{width:100%;accent-color:#ff3d6e}
     <div class="row" style="align-items:center;gap:10px;margin:6px 0 4px"><label class="lbl" style="margin:0;white-space:nowrap;width:44px">MODE</label><select id="modeSel" style="font:inherit;font-weight:800;font-size:16px;padding:9px 12px;border-radius:10px;background:#1a2045;color:#fff;border:1px solid rgba(140,170,255,.35);width:100%"></select></div>
     <div id="modeDesc" style="color:#9fb3ff;font-size:13px;margin:0 0 8px;min-height:18px;text-align:left"></div>
     <div class="row" style="align-items:center;gap:10px;margin:6px 0 10px"><label class="lbl" style="margin:0;white-space:nowrap;width:44px">MAP</label><select id="mapSel" style="font:inherit;font-weight:800;font-size:16px;padding:9px 12px;border-radius:10px;background:#1a2045;color:#fff;border:1px solid rgba(140,170,255,.35);width:100%"></select></div>
-    <button class="btn ghost" id="lockerBtn2" style="margin:2px 0 8px">LOCKER · CHOOSE YOUR WEAPON</button>
+    <button class="btn ghost" id="lockerBtn2" style="margin:2px 0 8px">LOCKER · WEAPONS &amp; TRAILS</button>
     <div id="lobbyStatus" style="color:#c9d4ff;min-height:22px"></div>
     <div class="row" style="margin-top:8px">
       <button class="btn ghost" id="leaveBtn" style="width:180px">LEAVE</button>
@@ -253,9 +262,10 @@ input[type=range]{width:100%;accent-color:#ff3d6e}
     <h2 style="margin-bottom:4px">LOCKER</h2>
     <div id="xpText" style="color:#c9d4ff;font-weight:800"></div>
     <div class="xp"><i id="xpBar"></i></div>
+    <div class="ltabs"><button id="tabW" class="on">WEAPONS</button><button id="tabT">TRAILS</button></div>
     <div class="wgrid" id="wgrid"></div>
     <div id="wdesc"></div>
-    <div style="color:#7a84ad;font-size:12px;margin:4px 0 6px">Finish an online match: +1 point. Win it: +1 more. Weapons are just for style, every one tags the same.</div>
+    <div style="color:#7a84ad;font-size:12px;margin:4px 0 6px">Finish an online match: +1 point. Win it: +1 more. Weapons and trails are just for style, every one plays the same.</div>
     <button class="btn" id="lockerBack" style="width:260px;margin:8px auto 0">DONE</button>
   </div>
 </div>
@@ -304,11 +314,16 @@ const SET = Object.assign({ sens: 1, fov: 92, vol: 0.8, camFx: 0.5, quality: 'ul
 const saveSet = () => localStorage.setItem('tagrush-set', JSON.stringify(SET));
 if (!SET.name) { SET.name = 'Runner' + Math.floor(rand(10, 99)); saveSet(); }
 
+const MAX_PLAYERS = 8;
 const SLOTS = [
   { name: 'Blue', hex: 0x3da9ff, css: '#3da9ff' },
   { name: 'Green', hex: 0x3ee07a, css: '#3ee07a' },
   { name: 'Yellow', hex: 0xffd23f, css: '#ffd23f' },
   { name: 'Purple', hex: 0xb26bff, css: '#b26bff' },
+  { name: 'Coral', hex: 0xff7a3d, css: '#ff7a3d' },
+  { name: 'Cyan', hex: 0x27e1d8, css: '#27e1d8' },
+  { name: 'Pink', hex: 0xff5cb8, css: '#ff5cb8' },
+  { name: 'Lime', hex: 0xb8f03a, css: '#b8f03a' },
 ];
 
 // ======================= tuning =======================
@@ -323,17 +338,21 @@ const WR_MIN = 5.2, WR_TIME = 1.35, WR_GRAV = 7.5, VAULT_H = 1.25, MANTLE_H = 2.
 const CLIMB_V = 9.8, CLIMB_TIME = 0.78, ROLL_TIME = 0.5, ROLL_V = 11, HARD_V = 15, STUMBLE = 0.38;
 // techs: perfect hop timing window and speed cap, wall-chain bonus per kick, kong vault speed threshold
 const HOP_WIN = 0.085, HOP_GAIN = 0.7, HOP_CAP = 14.5, CHAIN_GAIN = 0.6, KONG_SPD = 10.5;
+// corner boost: air strafe tight past the outside corner of a wall/box and jump right there for a speed kick
+const CB_REACH = 0.6, CB_GRACE = 0.16, CB_MIN = 6, CB_GAIN = 2.4, CB_CAP = 15.5;
 const MAX_SPEED = 17, TAG_REACH = 2.2, TAG_CD = 0.55, FREEZE = 1.5, IT_CLOCK = 30, ROUNDS = 5, COUNTDOWN = 3;
 // whoever starts a round as IT gets a bonus that drains before their own clock, and is lost once they tag someone
 const START_BONUS = 10;
-// party modes: Infection (tagged runners join the infected) and Freeze Tag (one freezer vs a team of runners who thaw each other)
-const ROUND_TIME = { infect: 90, freeze: 90 }, THAW_SAFE = 2;
+// party modes: Infection, Freeze Tag, and Crown Chase (keep-away built for big lobbies!)
+const ROUND_TIME = { infect: 90, freeze: 90, crown: 90 }, THAW_SAFE = 2, CROWN_SAFE = 1.6;
 const GMODES = {
   classic: { name: 'Classic', desc: 'One IT. Your IT clock only drains while you are IT. Fewest clock-outs wins.' },
+  crown: { name: 'Crown Chase', desc: 'One player holds the Golden Crown (+1 pt/s, +5 at buzzer). Everyone else hunts them to steal it (+2 pts). Pure chaos for 4–8 players!' },
   infect: { name: 'Infection', desc: 'One player starts infected. Everyone they tag joins them. Survive 90 s for +3, +1 per infection.' },
   freeze: { name: 'Freeze Tag', desc: 'One freezer vs a team. Tagged runners freeze solid; teammates thaw them by touch. Freeze everyone in 90 s or the runners win.' },
 };
-const SPAWNS = [[13, 13], [-13, 13], [-13, -13], [13, -13]];
+const SPAWNS = [[13, 13], [-13, 13], [-13, -13], [13, -13], [0, 15.6], [0, -15.6], [15.6, 0], [-15.6, 0]];
+function mapSpawns(M) { return (M && M.spawns) ? M.spawns : SPAWNS; }
 
 // ======================= renderer / scene =======================
 const canvas = $('c');
@@ -530,13 +549,14 @@ function quad(x0, y0, z0, x1, y1, z1, kind, opt) {
     addBox(a[0], y0, a[1], c[0], y1, c[1], kind, opt);
   }
 }
-function arena(A, visH = 8) {
-  addBox(-80, -2, -80, 80, 0, 80, 'floor', { hidden: true });
+function arena(A, visH = 8, ceilH = 16) {
+  const F = Math.max(80, A + 30);
+  addBox(-F, -2, -F, F, 0, F, 'floor', { hidden: true });
   addBox(-A - 1, 0, -A - 1, A + 1, 40, -A, 'outer', { visH });
   addBox(-A - 1, 0, A, A + 1, 40, A + 1, 'outer', { visH });
   addBox(-A - 1, 0, -A, -A, 40, A, 'outer', { visH });
   addBox(A, 0, -A, A + 1, 40, A, 'outer', { visH });
-  addBox(-A, 16, -A, A, 17, A, 'ceil', { hidden: true });
+  addBox(-A, ceilH, -A, A, ceilH + 1, A, 'ceil', { hidden: true });
 }
 // slide bar with posts at each end, rotated 4x
 function slideBar(x0, z0, x1, z1) {
@@ -945,6 +965,73 @@ const MAPS = [
       hills: 0xd8e4f0, dust: { col: 0xffffff, fall: 1, add: false, n: 700 }, puff: 0xe8f0ff, step: 'snow',
     },
   },
+  {
+    id: 'colosseum', name: 'Grand Colosseum', desc: 'Massive marble parkour arena built for 5–8 players', A: 30, big: true, it: [0, 4.81, 0],
+    replaceKinds: ['pillar', 'post', 'slide', 'vault'],
+    spawns: [[21.5, 21.5], [-21.5, 21.5], [-21.5, -21.5], [21.5, -21.5], [0, 23.5], [0, -23.5], [23.5, 0], [-23.5, 0]],
+    build() {
+      arena(30, 8.6, 22);
+      // central triumphal pavilion: 4-way slide tunnel under a 10.4x10.4 mid dais + upper crown deck
+      quad(1.6, 0, 1.6, 5.2, 2.5, 5.2, 'ledge');
+      addBox(-1.6, 1.15, -5.2, 1.6, 2.5, 5.2, 'slide');
+      addBox(-5.2, 1.15, -1.6, -1.6, 2.5, 1.6, 'slide');
+      addBox(1.6, 1.15, -1.6, 5.2, 2.5, 1.6, 'slide');
+      quad(5.2, 0, -1.3, 6.4, 1.15, 1.3, 'vault');
+      quad(2.3, 2.5, 2.3, 2.8, 4.5, 2.8, 'pillar');
+      addBox(-2.8, 4.5, -2.8, 2.8, 4.8, 2.8, 'ledge');
+      quad(3.0, 2.5, -1.0, 4.1, 3.55, 1.0, 'vault');
+      // inner chariot ring: grand slide-under archways & vault rhythm lanes
+      quad(8.5, 0, 8.5, 9.4, 2.7, 9.4, 'pillar');
+      quad(13.6, 0, 8.5, 14.5, 2.7, 9.4, 'pillar');
+      quad(9.4, 1.15, 8.5, 13.6, 2.7, 9.4, 'slide');
+      quad(10.6, 0, 5.8, 12.4, 1.0, 7.0, 'vault');
+      // paired wall-run canyons for high-speed multi-kick chains
+      quad(15.2, 0, 1.5, 15.8, 4.2, 9.5, 'wall');
+      quad(20.2, 0, 3.5, 20.8, 4.2, 12.5, 'wall');
+      // diagonal vault-slide connectors
+      quad(7.0, 0, 13.0, 8.6, 1.0, 14.4, 'vault');
+      slideBar(3.5, 15.8, 8.5, 16.2);
+      quad(2.0, 0, 10.2, 3.4, 0.95, 11.6, 'vault');
+      // outer colonnade: corner bastions, perimeter sky-catwalks & climbable triumphal columns
+      quad(24.5, 0, 24.5, 30, 2.6, 30, 'ledge');
+      quad(26.0, 0, 22.8, 30, 1.2, 24.5, 'vault');
+      quad(22.8, 0, 26.0, 24.5, 1.2, 30, 'vault');
+      quad(2.5, 2.3, 27.6, 24.5, 2.6, 30, 'ledge');
+      quad(6.5, 0, 27.6, 7.0, 2.3, 28.1, 'post');
+      quad(14.0, 0, 27.6, 14.5, 2.3, 28.1, 'post');
+      quad(21.0, 0, 27.6, 21.5, 2.3, 28.1, 'post');
+      quad(12.2, 0, 26.0, 13.8, 1.15, 27.6, 'vault');
+      quad(16.0, 0, 16.0, 17.6, 5.4, 17.6, 'pillar');
+      quad(18.0, 0, 19.5, 19.6, 1.1, 21.1, 'vault');
+      quad(10.5, 0, 20.5, 11.1, 4.0, 25.0, 'wall');
+    },
+    props(P, boxes) {
+      P.dressColosseum(boxes);
+      P.colosseumArcades(30);
+      // flaming bronze braziers along the top parapet & corner pedestals
+      P.wallSpots(10, (x, z, ry, t) => { if (Math.abs(t) > 25) return; P.at(x, 0, z, ry, 1, () => P.brazier(0, 8.75, -0.5)); });
+      const bCols = [0xb82c2c, 0xd4962a, 0x2c648a];
+      P.wallSpots(7.5, (x, z, ry, t) => { if (Math.abs(t) < 8 || Math.abs(t) > 24) return; P.at(x, 0, z, ry, 1, () => P.banner(bCols[Math.abs(Math.round(t)) % bCols.length], 5.6)); });
+      P.wallCap(8.6, 0xede0c8, 'rough', 0.25, 0.3);
+      // cypress groves & olive bushes ringing the colosseum grounds
+      for (let i = 0; i < 42; i++) { const a = i / 42 * 6.283 + rand(-0.08, 0.08), r = rand(44, 72); P.cypress(Math.cos(a) * r, Math.sin(a) * r, rand(1.0, 1.65)); }
+      for (let i = 0; i < 28; i++) { const a = rand(0, 6.283), r = rand(43, 68); P.bush(Math.cos(a) * r, Math.sin(a) * r, rand(1.0, 2.0)); }
+      // grand Roman aqueducts stretching across the golden horizon
+      P.aqueduct(-115, -95, 0.45, 9, 1.25);
+      P.aqueduct(120, 85, -0.6, 7, 1.15);
+      // monumental corner obelisks outside the arena
+      for (const [sx, sz] of [[1, 1], [-1, 1], [-1, -1], [1, -1]]) P.obelisk(sx * 36.5, sz * 36.5, 1.7);
+    },
+    theme: {
+      sky: { top: 0x2862b8, mid: 0x6ea6dc, hor: 0xf4cfa0, glow: 0x704220, ground: 0x6a7846, stars: 0, neb: 0, planet: 0, clouds: 0.45, cloudCol: 0xfff5e4 },
+      sunPos: [-28, 32, -16], sunCol: 0xffe8c2, sunK: 2.6, hemiSky: 0xc2dfff, hemiGround: 0x806a48, hemiK: 1.05, fog: 0xe6d2b4, fogD: 0.0045, exposure: 1.0, bloom: 0.14,
+      env: { sky: 0x9ac4e8, top: 0xfff6e8, topK: 1.25, a: 0xf4cfa0, b: 0xb8d4e8, k: 1.1, hor: 0xe4c298, ground: 0x706848, sun: 0xfff0d0, sunK: 3.2 },
+      corner: [0xffe0a8, 0xffd088, 3.5], floor: 0xdcccb0, floorMatte: true, floorMetal: 0, outer: 0xd8c4a4, outside: 0x728a4c, outsideMetal: 0,
+      trimK: 0.72, glow: false, mark: { a: 0.42, ring: '#c84b36', spawn: '#c89436', line: 'rgba(200,148,54,.22)', grid: null },
+      pal: { wall: 0x4286ad, vault: 0xd8a03e, ledge: 0xc2613b, slide: 0xa25b86, pillar: 0xe6dac4, post: 0x7d6c58 },
+      hills: 0x7a9262, dust: { col: 0xffe8b0, fall: 0, add: true, n: 450 }, puff: 0xc8b89a, step: 'concrete',
+    },
+  },
 ];
 const mapById = id => MAPS.find(m => m.id === id) || MAPS[0];
 let MAP = null;
@@ -1298,6 +1385,24 @@ Object.assign(TEXDEFS, {
       }
     }, albG(0.5, 0.4, 0.25, 0.03), rghG(0.45, 0.25, 0.3), 4),
   },
+  colosseum: {
+    panel: () => makePBR(512, (g, s) => { drawBlocks(g, s, 4, 120, 220, 4, 0.09); drawCracks(g, s, 5, 1.1); }, albG(0.58, 0.34, 0.2, 0.04), rghG(0.65, 0.2, 0.18), 4),
+    floor: () => makePBR(512, (g, s) => {
+      g.fillStyle = '#2a2a2a'; g.fillRect(0, 0, s, s);
+      const n = 4, d = s / n;
+      for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) {
+        g.fillStyle = grey(0.74 + rand(-0.08, 0.08));
+        g.fillRect(c * d + 3, r * d + 3, d - 6, d - 6);
+        g.strokeStyle = 'rgba(0,0,0,.14)'; g.lineWidth = 2; g.strokeRect(c * d + 9, r * d + 9, d - 18, d - 18);
+      }
+      drawCracks(g, s, 7, 1.1);
+    }, albG(0.62, 0.3, 0.18, 0.04), rghG(0.62, 0.22, 0.16), 3),
+    wall: () => makePBR(512, (g, s) => {
+      drawBlocks(g, s, 6, 110, 210, 4, 0.08);
+      bevelLine(g, 0, s * 0.22, s, s * 0.22, 5);
+      bevelLine(g, 0, s * 0.78, s, s * 0.78, 5);
+    }, albG(0.58, 0.34, 0.22, 0.04), rghG(0.68, 0.2, 0.18), 4),
+  },
 });
 
 // ======================= prop models: merged, vertex-colored low-poly set dressing =======================
@@ -1644,6 +1749,653 @@ function propKit(T, A) {
     iceSpikes(x, z, s) {
       for (let k = 0; k < 5; k++) { const h = rand(1.5, 4) * s; put(new THREE.ConeGeometry(rand(0.3, 0.7) * s, h, 5), 'glass', vary(0xbfe4f4, 0.1), x + rand(-1, 1) * s, h / 2 - 0.1, z + rand(-1, 1) * s, rand(-0.25, 0.25), rand(0, 6), rand(-0.25, 0.25)); }
     },
+    cypress(x, z, s = 1) {
+      at(x, 0, z, rand(0, 6.283), s, () => {
+        seg(0, 0, 0, 0, 2.2, 0, 0.22, 0.16, 'rough', 0x523c2c, 6);
+        const col = vary(0x2f542d, 0.16);
+        put(new THREE.ConeGeometry(1.15, 5.2, 8), 'rough', col, 0, 4.4, 0);
+        put(new THREE.ConeGeometry(0.9, 4.8, 8), 'rough', vary(0x3a6434, 0.15), 0, 6.9, 0, 0, 0.4, 0);
+        put(new THREE.ConeGeometry(0.55, 3.2, 7), 'rough', col, 0, 9.4, 0, 0, 0.8, 0);
+      });
+    },
+    colosseumArcades(A) {
+      // monumental 2-tier travertine colosseum colonnade ringing the arena
+      const stone = 0xdecbb0, trim = 0xcbb292, roof = 0xb85838, mast = 0x5c422c;
+      const bays = 12, span = (A * 2 + 4) / bays;
+      for (let side = 0; side < 4; side++) {
+        const ry = side * Math.PI / 2;
+        at(0, 0, 0, ry, 1, () => {
+          const z0 = -A - 3.6;
+          // tiered grandstand seating & upper cornice
+          box('rough', trim, 0, 10.6, z0 - 2.6, A * 2 + 12, 1.4, 6.5);
+          box('rough', stone, 0, 18.8, z0 - 3.2, A * 2 + 14, 1.6, 5.2);
+          box('satin', roof, 0, 19.9, z0 - 3.2, A * 2 + 14.8, 0.7, 5.8);
+          for (let i = 0; i <= bays; i++) {
+            const x = -A - 2 + i * span;
+            // lower and upper arcade piers
+            box('rough', vary(stone, 0.05), x, 14.7, z0 - 1.4, 1.5, 7.6, 2.2);
+            put(cylG(0.45, 0.52, 7.4, 10), 'rough', 0xede0c8, x, 14.7, z0 - 0.2);
+            if (i < bays) {
+              const mx = x + span / 2;
+              // arch spandrel & keystone lintel
+              box('rough', vary(stone, 0.05), mx, 17.6, z0 - 1.4, span - 1.3, 1.8, 1.8);
+              box('rough', trim, mx, 16.4, z0 - 1.4, span - 2.4, 0.6, 1.4);
+              // velarium awning masts & crimson/gold pennants every other bay
+              if (i % 2 === 0) {
+                seg(x, 20, z0 - 1.6, x, 25.5, z0 - 1.0, 0.14, 0.1, 'rough', mast, 6);
+                box('satin', i % 4 === 0 ? 0xc2342c : 0xe0a630, x + 1.1, 24.1, z0 - 1.0, 2.1, 1.1, 0.08, 0, 0, -0.08);
+              }
+            }
+          }
+        });
+      }
+    },
+    aqueduct(x, z, ry, n = 8, s = 1) {
+      at(x, 0, z, ry, s, () => {
+        const st = 0xd4be9c, sp = 11;
+        for (let i = 0; i < n; i++) {
+          const px = (i - (n - 1) / 2) * sp;
+          box('rough', vary(st, 0.06), px, 11, 0, 2.6, 22, 3.6);
+          if (i < n - 1) {
+            box('rough', st, px + sp / 2, 19.5, 0, sp - 2.2, 4.2, 3.2);
+            box('rough', 0xc2a884, px + sp / 2, 12.2, 0, sp - 2.2, 2.0, 2.8);
+          }
+        }
+        box('rough', 0xe2d0b4, 0, 22.4, 0, n * sp, 1.6, 4.2);
+      });
+    },
+    greekColumn(cx, y0, cz, r, h, hasBrazier = false) {
+      const marble = 0xede2ce, stone = 0xdccab0, gold = 0xd6a642;
+      const baseH = Math.min(0.28, h * 0.14), capH = Math.min(0.3, h * 0.15);
+      const shaftH = Math.max(0.2, h - baseH - capH);
+      // stepped square plinth + torus base molding
+      box('rough', stone, cx, y0 + baseH * 0.38, cz, r * 2.15, baseH * 0.76, r * 2.15);
+      put(new THREE.TorusGeometry(r * 0.92, Math.min(0.08, r * 0.14), 6, 14), 'rough', marble, cx, y0 + baseH * 0.95, cz, Math.PI / 2, 0, 0);
+      // tapered fluted Greek shaft (core cylinder + 8 subtle vertical flutes)
+      put(cylG(r * 0.78, r * 0.88, shaftH, 12), 'rough', marble, cx, y0 + baseH + shaftH / 2, cz);
+      for (let f = 0; f < 8; f++) {
+        const a = f / 8 * Math.PI * 2;
+        put(cylG(r * 0.1, r * 0.11, shaftH * 0.94, 5), 'rough', stone, cx + Math.cos(a) * r * 0.79, y0 + baseH + shaftH / 2, cz + Math.sin(a) * r * 0.79);
+      }
+      // bronze necking ring + Doric echinus + square abacus capital
+      put(new THREE.TorusGeometry(r * 0.81, Math.min(0.055, r * 0.1), 5, 14), 'metal', gold, cx, y0 + baseH + shaftH - 0.04, cz, Math.PI / 2, 0, 0);
+      put(cylG(r * 1.04, r * 0.78, capH * 0.55, 12), 'rough', marble, cx, y0 + baseH + shaftH + capH * 0.27, cz);
+      box('rough', stone, cx, y0 + h - capH * 0.22, cz, r * 2.18, capH * 0.44, r * 2.18);
+      if (hasBrazier) P.brazier(cx, y0 + h + 0.02, cz);
+    },
+    romanArch(cx, y0, cz, span, thick, h, rotY, pediment = true) {
+      at(cx, y0, cz, rotY, 1, () => {
+        const marble = 0xede2ce, stone = 0xd9c5a8, plum = 0xa65284, gold = 0xd8a848, terra = 0xc05e3a;
+        const entH = Math.min(0.38, h * 0.28);
+        const rise = Math.max(0.24, Math.min(h - entH - 0.14, span * 0.26));
+        // stepped classical entablature + imperial plum frieze + dentils
+        box('rough', stone, 0, h - entH * 0.5, 0, span + 0.28, entH, thick + 0.16);
+        box('rough', marble, 0, h - 0.06, 0, span + 0.44, 0.13, thick + 0.3);
+        box('satin', plum, 0, h - entH * 0.52, 0, span + 0.12, entH * 0.4, thick + 0.2);
+        for (let x = -span / 2; x <= span / 2; x += 0.45) box('rough', marble, x, h - entH + 0.02, 0, 0.18, 0.1, thick + 0.24);
+        // optional triangular Greek/Roman pediment gable crowning the archway
+        if (pediment && span >= 3.0) {
+          const pedH = Math.min(0.75, span * 0.16), steps = 5;
+          for (let s = 0; s < steps; s++) {
+            const f = s / steps, sw = (span + 0.36) * (1 - f * 0.86);
+            box('rough', s === steps - 1 ? marble : stone, 0, h + 0.05 + (s + 0.5) * (pedH / steps), 0, sw, pedH / steps + 0.02, thick + 0.14);
+          }
+          // sloped terracotta raking cornice edges + golden apex finial
+          const half = (span + 0.42) / 2, slLen = Math.hypot(half, pedH), slAng = Math.atan2(pedH, half);
+          for (const sd of [-1, 1]) box('satin', terra, sd * half * 0.5, h + pedH * 0.5 + 0.08, 0, slLen + 0.15, 0.12, thick + 0.32, 0, 0, -sd * slAng);
+          put(new THREE.SphereGeometry(0.14, 10, 8), 'metal', gold, 0, h + pedH + 0.2, 0);
+        }
+        // deep curved Roman arch: 11 wedge voussoirs + gapless spandrels + ornate plum keystone
+        const N = 11, du = span / N;
+        const arcY = t => Math.sin(t * Math.PI) * rise;
+        for (let i = 0; i < N; i++) {
+          const t0 = i / N, t1 = (i + 1) / N, tm = (t0 + t1) / 2;
+          const u = (tm - 0.5) * span, ym = arcY(tm);
+          const ang = Math.atan2(arcY(t1) - arcY(t0), du);
+          const spTop = h - entH + 0.02, spH = spTop - (ym + 0.04);
+          if (spH > 0.04) box('rough', stone, u, ym + 0.04 + spH / 2, 0, du + 0.05, spH, thick);
+          const isKey = i === (N >> 1);
+          box(isKey ? 'satin' : 'rough', isKey ? plum : (i & 1 ? marble : stone), u, ym + (isKey ? 0.14 : 0.09), 0, du * (isKey ? 1.15 : 1.12), isKey ? 0.42 : 0.24, thick + (isKey ? 0.22 : 0.11), 0, 0, ang);
+          if (isKey) box('metal', gold, u, ym + 0.36, 0, du * 0.85, 0.06, thick + 0.26);
+        }
+      });
+    },
+    imperialSlideBar(cx, y0, cz, span, thick, h, rotY) {
+      at(cx, y0, cz, rotY, 1, () => {
+        const marble = 0xede2ce, stone = 0xd9c5a8, plum = 0xa65284, gold = 0xd8a848;
+        // arched Greco-Roman marble & imperial-plum slide gate with curved underside & finial urns
+        const N = 9, du = span / N;
+        for (let i = 0; i < N; i++) {
+          const tm = (i + 0.5) / N, u = (tm - 0.5) * span;
+          const lift = Math.sin(tm * Math.PI) * 0.16;
+          const bh = Math.max(0.18, h - lift * 0.6);
+          box('rough', i & 1 ? marble : stone, u, lift + bh * 0.5, 0, du + 0.04, bh, thick + 0.08);
+          box('satin', plum, u, lift + bh * 0.52, 0, du + 0.02, bh * 0.48, thick + 0.13);
+        }
+        box('rough', marble, 0, h + 0.05, 0, span + 0.22, 0.11, thick + 0.2);
+        box('metal', gold, 0, h + 0.12, 0, span + 0.1, 0.05, thick + 0.14);
+        // central plum & gold keystone medallion + end finials atop flanking posts
+        box('metal', gold, 0, h * 0.65, 0, 0.46, h + 0.14, thick + 0.2);
+        box('satin', plum, 0, h * 0.65, 0, 0.26, h * 0.7, thick + 0.24);
+        for (const sd of [-1, 1]) {
+          put(cylG(0.12, 0.16, 0.24, 8), 'rough', marble, sd * (span / 2 + 0.15), h + 0.2, 0);
+          put(new THREE.SphereGeometry(0.14, 10, 8), 'metal', gold, sd * (span / 2 + 0.15), h + 0.38, 0);
+        }
+      });
+    },
+    romanAltar(cx, y0, cz, w, h, d) {
+      const marble = 0xede2ce, stone = 0xdac8ad, gold = 0xd8a848, ochre = 0xd8a03e;
+      // sculpted classical marble altar / vault plinth (no plain box!)
+      box('rough', marble, cx, y0 + 0.09, cz, w + 0.18, 0.18, d + 0.18);
+      box('rough', stone, cx, y0 + 0.22, cz, w + 0.08, 0.1, d + 0.08);
+      // inner carved stone body + warm ochre-gold recessed relief panels
+      box('rough', stone, cx, y0 + h * 0.5, cz, w - 0.08, h - 0.26, d - 0.08);
+      box('satin', ochre, cx, y0 + h * 0.52, cz, w - 0.02, h - 0.42, d - 0.28);
+      box('satin', ochre, cx, y0 + h * 0.52, cz, w - 0.28, h - 0.42, d - 0.02);
+      // 4 fluted corner half-columns
+      const cr = Math.min(0.14, Math.min(w, d) * 0.12);
+      for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
+        put(cylG(cr * 0.9, cr, h - 0.18, 8), 'rough', marble, cx + sx * (w / 2 - cr * 0.4), y0 + h * 0.5, cz + sz * (d / 2 - cr * 0.4));
+      }
+      // overhanging molded marble altar slab + gold laurel border + scroll bolster rolls
+      box('rough', marble, cx, y0 + h - 0.07, cz, w + 0.18, 0.14, d + 0.18);
+      box('metal', gold, cx, y0 + h - 0.16, cz, w + 0.1, 0.055, d + 0.1);
+      box('satin', ochre, cx, y0 + h + 0.005, cz, w - 0.18, 0.02, d - 0.18);
+      // golden shield medallions on the long faces
+      const alongX = w >= d;
+      for (const sd of [-1, 1]) {
+        if (alongX) put(cylG(0.18, 0.18, 0.06, 12), 'metal', gold, cx, y0 + h * 0.52, cz + sd * (d / 2 - 0.01), Math.PI / 2, 0, 0);
+        else put(cylG(0.18, 0.18, 0.06, 12), 'metal', gold, cx + sd * (w / 2 - 0.01), y0 + h * 0.52, cz, 0, 0, Math.PI / 2);
+      }
+    },
+    dressColosseum(boxes) {
+      const marble = 0xede2ce, stone = 0xdac8ad, gold = 0xd8a848, terra = 0xc2613b, aegean = 0x3b7fa8, plum = 0xa65284;
+      for (const b of boxes) {
+        if (b.hidden || b.kind === 'outer') continue;
+        const w = b.x1 - b.x0, h = b.y1 - b.y0, d = b.z1 - b.z0;
+        const cx = (b.x0 + b.x1) / 2, cz = (b.z0 + b.z1) / 2;
+        if (b.kind === 'pillar') {
+          const r = Math.min(w, d) * 0.5;
+          P.greekColumn(cx, b.y0, cz, r, h, h > 4.6);
+        } else if (b.kind === 'post') {
+          const r = Math.min(w, d) * 0.52;
+          P.greekColumn(cx, b.y0, cz, r, h, false);
+        } else if (b.kind === 'vault') {
+          P.romanAltar(cx, b.y0, cz, w, h, d);
+        } else if (b.kind === 'slide') {
+          // central 4-way pavilion tunnel: solid upper marble deck + 4 grand arched tunnel entrances
+          if (Math.abs(cx) < 0.2 && Math.abs(cz) < 0.2 && d > 8) {
+            box('rough', stone, 0, b.y1 - 0.18, 0, 3.24, 0.36, 10.44);
+            box('rough', stone, 0, b.y1 - 0.18, 0, 10.44, 0.36, 3.24);
+            for (const s of [-1.5, 1.5]) {
+              box('rough', marble, s, b.y1 - 0.38, 0, 0.22, 0.12, 10.2);
+              box('rough', marble, 0, b.y1 - 0.38, s, 10.2, 0.12, 0.22);
+            }
+            for (const [ax, az, ry] of [[0, 4.75, 0], [0, -4.75, Math.PI], [4.75, 0, Math.PI / 2], [-4.75, 0, -Math.PI / 2]]) {
+              P.romanArch(ax, b.y0, az, 3.2, 0.9, h, ry, false);
+            }
+          } else if (Math.abs(cx) < 5.3 && Math.abs(cz) < 5.3 && b.y1 < 2.6) {
+            continue;
+          } else if (h <= 0.5) {
+            const alongX = w >= d;
+            P.imperialSlideBar(cx, b.y0, cz, alongX ? w : d, alongX ? d : w, h, alongX ? 0 : Math.PI / 2);
+          } else {
+            const alongX = w >= d;
+            P.romanArch(cx, b.y0, cz, alongX ? w : d, alongX ? d : w, h, alongX ? 0 : Math.PI / 2, true);
+          }
+        } else if (b.kind === 'wall') {
+          // Greek Stoa / Temple colonnade wall-run walls: engaged round columns, arched niches, Greek pediment roof & terracotta tiles
+          const alongX = w >= d, len = alongX ? w : d, th = alongX ? d : w;
+          at(cx, b.y0, cz, alongX ? 0 : Math.PI / 2, 1, () => {
+            // 2-step marble crepidoma base
+            box('rough', stone, 0, 0.11, 0, len + 0.28, 0.22, th + 0.24);
+            box('rough', marble, 0, 0.28, 0, len + 0.16, 0.16, th + 0.16);
+            // entablature architrave + dentils + overhanging cornice
+            box('rough', stone, 0, h - 0.22, 0, len + 0.22, 0.24, th + 0.18);
+            box('rough', marble, 0, h - 0.06, 0, len + 0.34, 0.14, th + 0.28);
+            box('metal', gold, 0, h - 0.36, 0, len + 0.14, 0.06, th + 0.12);
+            box('metal', gold, 0, 0.39, 0, len + 0.14, 0.06, th + 0.12);
+            // Aegean-blue painted temple fresco wall with recessed stone arch frames
+            box('satin', aegean, 0, h * 0.51, 0, len - 0.24, h - 0.88, th + 0.03);
+            const bays = Math.max(2, Math.round(len / 2.4)), bayW = len / bays;
+            for (let i = 0; i <= bays; i++) {
+              const px = -len / 2 + i * bayW;
+              // real 3D engaged fluted half-columns on both faces of the wall
+              for (const sd of [-1, 1]) {
+                put(cylG(0.14, 0.16, h - 0.68, 10), 'rough', marble, px, h * 0.5, sd * (th * 0.5 + 0.02));
+                box('rough', stone, px, h - 0.38, sd * (th * 0.5 + 0.03), 0.34, 0.12, 0.24);
+                box('rough', stone, px, 0.4, sd * (th * 0.5 + 0.03), 0.34, 0.12, 0.24);
+              }
+              // decorative upper arch lintel inside each Aegean-blue bay
+              if (i < bays) {
+                const mx = px + bayW * 0.5;
+                box('rough', marble, mx, h - 0.68, 0, bayW - 0.28, 0.14, th + 0.09);
+                put(new THREE.TorusGeometry(Math.min(0.75, bayW * 0.32), 0.055, 5, 12, Math.PI), 'rough', marble, mx, h - 1.15, th * 0.5 + 0.02);
+                put(new THREE.TorusGeometry(Math.min(0.75, bayW * 0.32), 0.055, 5, 12, Math.PI), 'rough', marble, mx, h - 1.15, -th * 0.5 - 0.02);
+              }
+            }
+            // pitched Greek temple roof crest & terracotta ridge tiles along the top!
+            const roofH = 0.52;
+            box('rough', stone, 0, h + roofH * 0.35, 0, len + 0.1, roofH * 0.7, th * 0.7);
+            box('satin', terra, 0, h + roofH * 0.5, th * 0.24, len + 0.32, 0.1, th * 0.68, 0, 0.46, 0);
+            box('satin', terra, 0, h + roofH * 0.5, -th * 0.24, len + 0.32, 0.1, th * 0.68, 0, -0.46, 0);
+            box('metal', gold, 0, h + roofH + 0.04, 0, len + 0.2, 0.08, 0.12);
+            for (const sd of [-1, 1]) put(new THREE.SphereGeometry(0.14, 10, 8), 'metal', gold, sd * (len / 2 + 0.04), h + roofH + 0.18, 0);
+          });
+        } else if (b.kind === 'ledge') {
+          // tiered classical marble terraces with terracotta frieze, dentils & arched under-catwalk corbels
+          box('rough', marble, cx, b.y1 - 0.07, cz, w + 0.2, 0.14, d + 0.2);
+          box('satin', terra, cx, b.y1 - 0.2, cz, w + 0.08, 0.14, d + 0.08);
+          box('metal', gold, cx, b.y1 - 0.29, cz, w + 0.1, 0.045, d + 0.1);
+          if (b.y0 > 0.5) {
+            const alongX = w >= d, len = alongX ? w : d, th = alongX ? d : w;
+            at(cx, b.y0, cz, alongX ? 0 : Math.PI / 2, 1, () => {
+              const cnt = Math.max(2, Math.round(len / 3.0));
+              for (let i = 0; i <= cnt; i++) {
+                const px = -len / 2 + 0.35 + i * ((len - 0.7) / cnt);
+                box('rough', marble, px, -0.12, 0, 0.32, 0.24, th + 0.14);
+                box('rough', stone, px, -0.26, 0, 0.22, 0.16, th + 0.04);
+              }
+            });
+          }
+        }
+      }
+      // Crown Deck (y = 4.8): inlaid golden laurel medallion + monumental open-air Greek Tholos colonnade ring!
+      put(new THREE.CylinderGeometry(1.85, 1.9, 0.03, 24), 'metal', gold, 0, 4.815, 0);
+      put(new THREE.CylinderGeometry(1.42, 1.45, 0.035, 24), 'rough', marble, 0, 4.818, 0);
+      put(new THREE.TorusGeometry(1.62, 0.055, 6, 24), 'satin', plum, 0, 4.83, 0, Math.PI / 2, 0, 0);
+      // 8 slender marble columns on the Crown Deck corners supporting an open circular temple ring overhead
+      for (let k = 0; k < 8; k++) {
+        const a = k / 8 * Math.PI * 2 + Math.PI / 8, rx = Math.cos(a) * 2.55, rz = Math.sin(a) * 2.55;
+        P.greekColumn(rx, 4.8, rz, 0.18, 3.1, false);
+      }
+      put(new THREE.TorusGeometry(2.55, 0.22, 8, 28), 'rough', marble, 0, 8.05, 0, Math.PI / 2, 0, 0);
+      put(new THREE.TorusGeometry(2.55, 0.14, 6, 28), 'satin', terra, 0, 8.28, 0, Math.PI / 2, 0, 0);
+      put(new THREE.TorusGeometry(2.55, 0.06, 5, 28), 'metal', gold, 0, 8.4, 0, Math.PI / 2, 0, 0);
+    },
+    dressMap(id, boxes) {
+      // bespoke 3D architectural dressing for every other map in Tag Rush
+      const pal = KIND;
+      const wCol = pal.wall || 0x4f8fb3, vCol = pal.vault || 0xd6a646, lCol = pal.ledge || 0xc96d42, sCol = pal.slide || 0xa96496, pCol = pal.pillar || 0x8c84b0;
+      const steel = 0x2a303c, darkIron = 0x24262c, lightSteel = 0x8894a4, wood = 0x7a5638, darkWood = 0x422d1e, snow = 0xf2f7fc, moss = 0x426e32;
+      const sand = 0xdcc292, stone = 0xd4cab8, vermilion = 0xb83a2c, gold = 0xd8a842, white = 0xf0ece2;
+      const isNight = id === 'yard' || id === 'orbit' || id === 'market' || id === 'aurora' || id === 'forge';
+
+      for (const b of boxes) {
+        if (b.hidden || b.kind === 'outer') continue;
+        const w = b.x1 - b.x0, h = b.y1 - b.y0, d = b.z1 - b.z0;
+        const cx = (b.x0 + b.x1) / 2, cy = (b.y0 + b.y1) / 2, cz = (b.z0 + b.z1) / 2;
+        const alongX = w >= d, len = alongX ? w : d, th = alongX ? d : w, rotY = alongX ? 0 : Math.PI / 2;
+        const r = Math.min(w, d) * 0.5;
+
+        // ==================== PILLARS & POSTS ====================
+        if (b.kind === 'pillar' || b.kind === 'post') {
+          // horizontal beam marked as pillar (e.g., Blossom Shrine torii lintel)
+          if (h < Math.max(w, d) * 0.5) {
+            at(cx, b.y0, cz, rotY, 1, () => {
+              if (id === 'sakura') {
+                box('satin', vermilion, 0, h * 0.42, 0, len + 0.1, h * 0.55, th + 0.08);
+                box('satin', 0x221c1c, 0, h * 0.85, 0, len + 0.6, h * 0.45, th + 0.22);
+                for (const sd of [-1, 1]) box('satin', 0x221c1c, sd * (len / 2 + 0.35), h * 0.98, 0, 0.55, h * 0.4, th + 0.22, 0, 0, sd * 0.22);
+                box('metal', gold, 0, h * 0.45, 0, 0.38, h * 0.7, th + 0.16);
+              } else {
+                box('rough', pCol, 0, h * 0.5, 0, len + 0.1, h, th + 0.1);
+              }
+            });
+            continue;
+          }
+          if (id === 'yard' || id === 'roofs') {
+            // industrial steel H-beam / I-beam column with bolted base plate & top cap
+            const c = id === 'yard' ? 0x3b4158 : 0x5c524a;
+            box('metal', darkIron, cx, b.y0 + 0.08, cz, w + 0.14, 0.16, d + 0.14);
+            box('metal', darkIron, cx, b.y1 - 0.08, cz, w + 0.14, 0.16, d + 0.14);
+            box('metal', c, cx, cy, cz, w * 0.88, h - 0.16, d * 0.28);
+            box('metal', c, cx, cy, cz, w * 0.28, h - 0.16, d * 0.88);
+            box('satin', id === 'yard' ? 0xe0a838 : 0xd87a42, cx, b.y0 + 0.55, cz, w * 0.94, 0.18, d * 0.94);
+            if (id === 'yard' && h > 3) put(new THREE.SphereGeometry(0.14, 8, 6), 'glow', new THREE.Color(2.4, 1.8, 1.0), cx, b.y1 + 0.12, cz);
+          } else if (id === 'docks') {
+            // heavy riveted harbor steel piling / mooring bollard
+            box('metal', 0x3a424c, cx, b.y0 + 0.12, cz, w + 0.14, 0.24, d + 0.14);
+            put(cylG(r * 0.82, r * 0.9, h - 0.24, 12), 'metal', 0x5c6b78, cx, cy, cz);
+            for (const f of [0.22, 0.78]) put(new THREE.TorusGeometry(r * 0.88, 0.06, 6, 12), 'metal', 0xd8a830, cx, b.y0 + h * f, cz, Math.PI / 2, 0, 0);
+            put(new THREE.SphereGeometry(r * 0.84, 12, 6, 0, 6.283, 0, 1.6), 'metal', 0x485460, cx, b.y1 - 0.1, cz);
+          } else if (id === 'garden') {
+            // carved limestone garden column with ivy moss tufts & stone urn cap
+            box('rough', stone, cx, b.y0 + 0.12, cz, w + 0.14, 0.24, d + 0.14);
+            put(cylG(r * 0.78, r * 0.84, h - 0.36, 10), 'rough', 0xe6dfd0, cx, cy, cz);
+            box('rough', stone, cx, b.y1 - 0.12, cz, w + 0.16, 0.24, d + 0.16);
+            for (let k = 0; k < 3; k++) put(blobGeo(r * 0.42, 0, 0.3, (cx * 7 + k) | 0), 'rough', vary(moss, 0.18), cx + Math.cos(k * 2.1) * r * 0.65, b.y0 + h * (0.3 + k * 0.25), cz + Math.sin(k * 2.1) * r * 0.65);
+            if (h > 3.5) { put(cylG(r * 0.55, r * 0.35, 0.45, 10), 'rough', 0xc87a52, cx, b.y1 + 0.22, cz); put(blobGeo(r * 0.55, 0, 0.25, 3), 'rough', moss, cx, b.y1 + 0.55, cz); }
+          } else if (id === 'frost') {
+            // stacked alpine timber log post with iron bands & snow cap
+            put(cylG(r * 0.85, r * 0.92, h - 0.1, 9), 'rough', 0x6e4c32, cx, cy, cz);
+            for (const f of [0.2, 0.75]) put(new THREE.TorusGeometry(r * 0.9, 0.045, 5, 9), 'metal', darkIron, cx, b.y0 + h * f, cz, Math.PI / 2, 0, 0);
+            put(new THREE.SphereGeometry(r * 0.96, 10, 6, 0, 6.283, 0, 1.5), 'rough', snow, cx, b.y1 - 0.05, cz, 0, 0, 0, 1, 0.55, 1);
+          } else if (id === 'dunes') {
+            // Egyptian lotus/papyrus sandstone column with turquoise & gold collar
+            box('rough', 0xc29e6c, cx, b.y0 + 0.14, cz, w + 0.14, 0.28, d + 0.14);
+            put(cylG(r * 0.72, r * 0.86, h - 0.5, 10), 'rough', sand, cx, cy - 0.05, cz);
+            put(cylG(r * 0.76, r * 0.76, 0.22, 10), 'satin', 0x3a8ea0, cx, b.y1 - 0.45, cz);
+            put(new THREE.TorusGeometry(r * 0.78, 0.05, 5, 10), 'metal', gold, cx, b.y1 - 0.32, cz, Math.PI / 2, 0, 0);
+            put(cylG(r * 1.08, r * 0.72, 0.36, 10), 'rough', 0xe2ca98, cx, b.y1 - 0.18, cz);
+          } else if (id === 'sakura') {
+            // vermilion-lacquered Shinto shrine pillar with black stone base & gold collar
+            put(cylG(r * 0.98, r * 1.05, 0.32, 12), 'satin', 0x241e1c, cx, b.y0 + 0.16, cz);
+            put(cylG(r * 0.8, r * 0.84, h - 0.32, 12), 'satin', vermilion, cx, cy + 0.14, cz);
+            put(new THREE.TorusGeometry(r * 0.84, 0.05, 5, 12), 'metal', gold, cx, b.y1 - 0.2, cz, Math.PI / 2, 0, 0);
+            box('satin', 0x241e1c, cx, b.y1 - 0.07, cz, w + 0.12, 0.14, d + 0.12);
+          } else if (id === 'orbit' || id === 'aurora') {
+            // sci-fi hexagonal titanium pylon with glowing cyan/amber status strips
+            const bodyC = id === 'orbit' ? 0x9aa4b4 : 0x7c92a6;
+            const glowC = id === 'orbit' ? new THREE.Color(0.8, 2.2, 3.0) : new THREE.Color(0.6, 2.6, 1.8);
+            put(cylG(r * 1.05, r * 1.15, 0.26, 6), 'metal', steel, cx, b.y0 + 0.13, cz);
+            put(cylG(r * 0.84, r * 0.88, h - 0.46, 6), 'metal', bodyC, cx, cy, cz);
+            put(cylG(r * 1.05, r * 0.92, 0.24, 6), 'metal', steel, cx, b.y1 - 0.12, cz);
+            for (const sd of [-1, 1]) box('glow', glowC, cx + sd * r * 0.82, cy, cz, 0.05, h * 0.62, 0.08);
+            if (id === 'aurora') put(new THREE.SphereGeometry(r * 0.95, 8, 5, 0, 6.283, 0, 1.5), 'rough', snow, cx, b.y1 - 0.02, cz, 0, 0, 0, 1, 0.4, 1);
+          } else if (id === 'jungle') {
+            // carved mossy Mayan totem stone pillar
+            const segs = Math.max(2, Math.round(h / 0.9)), sh = h / segs;
+            for (let k = 0; k < segs; k++) {
+              const sc = k === 0 || k === segs - 1 ? 1.04 : (k & 1 ? 0.9 : 0.98);
+              box('rough', vary(0x889078, 0.1), cx, b.y0 + (k + 0.5) * sh, cz, w * sc, sh - 0.05, d * sc);
+            }
+            for (let k = 0; k < 3; k++) put(blobGeo(r * 0.45, 0, 0.3, (cx * 11 + k) | 0), 'rough', vary(moss, 0.2), cx + rand(-r * 0.5, r * 0.5), b.y1 - 0.06, cz + rand(-r * 0.5, r * 0.5), 0, 0, 0, 1.2, 0.55, 1.2);
+          } else if (id === 'market') {
+            // carved dark-timber bazaar post with brass brackets & glowing lantern
+            box('rough', 0x3e2a1e, cx, b.y0 + 0.15, cz, w + 0.1, 0.3, d + 0.1);
+            put(cylG(r * 0.72, r * 0.8, h - 0.3, 8), 'satin', 0x5c3a28, cx, cy + 0.08, cz);
+            box('metal', gold, cx, b.y1 - 0.18, cz, w + 0.08, 0.12, d + 0.08);
+            if (h > 1.8) P.paperLantern(cx, b.y1 + 0.32, cz, 0xff9a3a, 0.75);
+          } else if (id === 'forge') {
+            // hexagonal forged-iron & basalt foundry column with glowing ember vents & brazier
+            put(cylG(r * 1.05, r * 1.12, 0.28, 6), 'metal', 0x262224, cx, b.y0 + 0.14, cz);
+            put(cylG(r * 0.85, r * 0.9, h - 0.48, 6), 'rough', 0x443c40, cx, cy, cz);
+            for (const f of [0.3, 0.7]) put(new THREE.TorusGeometry(r * 0.9, 0.06, 5, 6), 'metal', 0x282426, cx, b.y0 + h * f, cz, Math.PI / 2, 0, 0);
+            box('glow', new THREE.Color(2.8, 1.0, 0.2), cx, cy, cz, w * 0.92, 0.12, d * 0.92);
+            put(cylG(r * 1.06, r * 0.9, 0.24, 6), 'metal', 0x262224, cx, b.y1 - 0.12, cz);
+            if (h > 2.5) P.brazier(cx, b.y1 + 0.02, cz);
+          } else if (id === 'boardwalk') {
+            // weathered coastal pier piling wrapped in hemp rope with white nautical cap
+            put(cylG(r * 0.84, r * 0.92, h - 0.12, 10), 'rough', 0x8e7254, cx, cy - 0.04, cz);
+            for (let k = 0; k < 3; k++) put(new THREE.TorusGeometry(r * 0.88, 0.048, 5, 10), 'rough', 0xd6c096, cx, b.y1 - 0.38 + k * 0.09, cz, Math.PI / 2, 0, 0);
+            put(new THREE.SphereGeometry(r * 0.9, 10, 6, 0, 6.283, 0, 1.6), 'satin', white, cx, b.y1 - 0.1, cz, 0, 0, 0, 1, 0.6, 1);
+          }
+        }
+
+        // ==================== SLIDE-UNDERS ====================
+        else if (b.kind === 'slide') {
+          at(cx, b.y0, cz, rotY, 1, () => {
+            if (id === 'yard') {
+              // steel truss gantry bridge with diagonal X-bracing & glowing magenta light bar
+              box('metal', steel, 0, h - 0.08, 0, len + 0.12, 0.16, th + 0.1);
+              box('metal', steel, 0, 0.08, 0, len + 0.08, 0.12, th + 0.08);
+              box('glow', new THREE.Color(1.9, 0.7, 1.5), 0, 0.02, 0, len - 0.2, 0.04, th * 0.6);
+              const bays = Math.max(3, Math.round(len / 1.1)), bw = len / bays;
+              for (let i = 0; i < bays; i++) {
+                const x0 = -len / 2 + i * bw, x1 = x0 + bw;
+                for (const sd of [-1, 1]) {
+                  seg(x0, 0.08, sd * th * 0.45, x1, h - 0.08, sd * th * 0.45, 0.035, 0.035, 'metal', 0x5c667a, 5);
+                  seg(x1, 0.08, sd * th * 0.45, x0, h - 0.08, sd * th * 0.45, 0.035, 0.035, 'metal', 0x5c667a, 5);
+                }
+              }
+            } else if (id === 'docks') {
+              // twin parallel harbor industrial steel pipes with clamps & valve wheel
+              for (const sd of [-1, 1]) {
+                put(cylG(h * 0.34, h * 0.34, len + 0.1, 10), 'metal', sCol, 0, h * 0.5, sd * th * 0.28, 0, 0, Math.PI / 2);
+              }
+              const clamps = Math.max(3, Math.round(len / 1.4));
+              for (let i = 0; i <= clamps; i++) box('metal', darkIron, -len / 2 + i * (len / clamps), h * 0.5, 0, 0.14, h + 0.08, th + 0.18);
+              put(new THREE.TorusGeometry(0.24, 0.04, 6, 12), 'satin', 0xd83a3a, 0, h * 0.5, th * 0.5 + 0.14);
+            } else if (id === 'garden') {
+              // curved stone garden trellis arch with pergola rafters & flowering vines
+              P.romanArch(0, 0, 0, len, th, h, 0, false);
+              for (let x = -len / 2 + 0.25; x < len / 2; x += 0.65) {
+                box('rough', wood, x, h + 0.08, 0, 0.12, 0.14, th + 0.55);
+                if (Math.abs(x) < len * 0.42) put(blobGeo(0.24, 0, 0.3, (x * 13) | 0), 'rough', vary(moss, 0.2), x, h + 0.18, rand(-th * 0.4, th * 0.4));
+              }
+            } else if (id === 'roofs') {
+              // galvanized rooftop HVAC duct bridge with flanged seams & magenta hazard band
+              box('metal', 0x9aa2aa, 0, h * 0.5, 0, len, h, th + 0.06);
+              box('satin', sCol, 0, h * 0.5, 0, len - 0.12, h * 0.42, th + 0.11);
+              for (let x = -len / 2 + 0.5; x < len / 2; x += 0.9) box('metal', 0x5c646c, x, h * 0.5, 0, 0.09, h + 0.1, th + 0.16);
+            } else if (id === 'frost') {
+              // alpine cedar timber log gate with pitched snow-draped eaves
+              box('rough', 0x6b4a30, 0, h * 0.48, 0, len + 0.16, h * 0.85, th + 0.08);
+              box('satin', sCol, 0, h * 0.45, 0, len - 0.2, h * 0.4, th + 0.12);
+              box('rough', snow, 0, h + 0.06, 0, len + 0.3, 0.16, th + 0.28);
+              for (const sd of [-1, 1]) seg(sd * (len / 2 - 0.45), -0.35, 0, sd * (len / 2 - 0.05), 0.15, 0, 0.06, 0.06, 'rough', 0x543822, 6);
+            } else if (id === 'dunes') {
+              // Egyptian sandstone temple lintel with flared cavetto cornice & winged gold sun-disc
+              box('rough', sand, 0, h * 0.46, 0, len + 0.1, h * 0.92, th + 0.06);
+              box('rough', 0xe6cf9e, 0, h - 0.12, 0, len + 0.4, 0.24, th + 0.3);
+              box('satin', sCol, 0, h * 0.52, 0, len - 0.1, h * 0.36, th + 0.12);
+              put(new THREE.SphereGeometry(0.24, 10, 8), 'metal', gold, 0, h * 0.52, th * 0.5 + 0.08);
+              put(new THREE.SphereGeometry(0.24, 10, 8), 'metal', gold, 0, h * 0.52, -th * 0.5 - 0.08);
+              box('metal', gold, 0, h * 0.52, 0, Math.min(1.6, len * 0.5), 0.14, th + 0.16);
+            } else if (id === 'sakura') {
+              // miniature curved Japanese Torii slide-gate
+              box('satin', vermilion, 0, h * 0.38, 0, len + 0.4, h * 0.48, th + 0.08);
+              box('satin', 0x221c1c, 0, h * 0.88, 0, len + 0.7, h * 0.45, th + 0.22);
+              for (const sd of [-1, 1]) box('satin', 0x221c1c, sd * (len / 2 + 0.45), h * 1.02, 0, 0.55, h * 0.36, th + 0.22, 0, 0, sd * 0.24);
+              box('satin', sCol, 0, h * 0.45, 0, 0.42, h * 0.82, th + 0.16);
+              box('metal', gold, 0, h * 0.45, 0, 0.22, h * 0.55, th + 0.2);
+            } else if (id === 'orbit' || id === 'aurora') {
+              // chamfered sci-fi bulkhead gantry with glowing energy strip
+              const col = id === 'orbit' ? 0x8e98a8 : 0x748ca0;
+              box('metal', col, 0, h * 0.54, 0, len, h * 0.85, th + 0.08);
+              box('metal', steel, 0, h - 0.05, 0, len + 0.2, 0.14, th + 0.18);
+              box('glow', new THREE.Color(2.2, 0.8, 2.4), 0, 0.08, 0, len - 0.16, 0.07, th + 0.12);
+              if (id === 'aurora') box('rough', snow, 0, h + 0.06, 0, len + 0.12, 0.12, th + 0.2);
+            } else if (id === 'jungle') {
+              // stepped Mayan corbel stone arch draped with hanging jungle vines
+              box('rough', 0x8a9278, 0, h - 0.22, 0, len + 0.2, 0.44, th + 0.16);
+              box('satin', sCol, 0, h - 0.22, 0, len - 0.1, 0.18, th + 0.22);
+              for (const sd of [-1, 1]) {
+                box('rough', 0x7c846c, sd * (len / 2 - 0.38), h * 0.32, 0, 0.76, h * 0.64, th + 0.04);
+                box('rough', 0x8a9278, sd * (len / 2 - 0.78), h * 0.56, 0, 0.55, h * 0.44, th + 0.02);
+              }
+              for (let x = -len / 2 + 0.4; x < len / 2; x += 0.9) put(blobGeo(0.24, 0, 0.3, (x * 17) | 0), 'rough', vary(moss, 0.2), x, h + 0.05, 0, 0, 0, 0, 1.2, 0.6, 1.2);
+            } else if (id === 'market') {
+              // striped crimson & gold bazaar fabric awning canopy + hanging paper lanterns
+              box('rough', darkWood, 0, h * 0.5, 0, len + 0.16, h * 0.75, th + 0.06);
+              const stripes = Math.max(4, Math.round(len / 0.55)), sw = len / stripes;
+              for (let i = 0; i < stripes; i++) {
+                const sx = -len / 2 + (i + 0.5) * sw;
+                box('satin', i & 1 ? 0xd83a3a : 0xf0be48, sx, h + 0.08, 0, sw + 0.02, 0.14, th + 0.55);
+              }
+              box('satin', sCol, 0, h * 0.3, 0, len - 0.1, 0.14, th + 0.12);
+              P.paperLantern(-len * 0.28, -0.18, 0, 0xff6a3a, 0.65);
+              P.paperLantern(len * 0.28, -0.18, 0, 0xffc040, 0.65);
+            } else if (id === 'forge') {
+              // heavy riveted forged-iron smelter arch beam with glowing ember bar
+              box('metal', 0x2c2628, 0, h * 0.55, 0, len + 0.16, h * 0.88, th + 0.12);
+              box('glow', new THREE.Color(2.6, 0.7, 1.4), 0, 0.1, 0, len - 0.16, 0.09, th + 0.16);
+              for (let x = -len / 2 + 0.3; x < len / 2; x += 0.7) box('metal', 0x484044, x, h * 0.55, 0, 0.12, h + 0.08, th + 0.18);
+            } else if (id === 'boardwalk') {
+              // whitewashed coastal timber pergola arch with coral/plum shade slats
+              box('satin', white, 0, h * 0.52, 0, len + 0.24, h * 0.85, th + 0.1);
+              box('satin', sCol, 0, h * 0.5, 0, len - 0.12, h * 0.45, th + 0.15);
+              for (let x = -len / 2 + 0.2; x < len / 2; x += 0.5) box('rough', 0xb89670, x, h + 0.08, 0, 0.12, 0.1, th + 0.45);
+            }
+          });
+        }
+
+        // ==================== VAULT BOXES ====================
+        else if (b.kind === 'vault') {
+          if (id === 'yard') {
+            // urban steel-framed parkour vault block with rubber bumpers & gold grip top
+            box('metal', steel, cx, cy, cz, w, h, d);
+            box('rough', 0x1a1c24, cx, b.y0 + 0.1, cz, w + 0.08, 0.2, d + 0.08);
+            box('satin', vCol, cx, b.y1 - 0.05, cz, w - 0.06, 0.12, d - 0.06);
+            for (const sx of [-1, 1]) for (const sz of [-1, 1]) box('metal', 0x566076, cx + sx * (w / 2 - 0.04), cy, cz + sz * (d / 2 - 0.04), 0.12, h + 0.02, 0.12);
+          } else if (id === 'docks' || id === 'frost' || id === 'market') {
+            // slatted wooden cargo/supply crate with diagonal bracing & corner straps
+            const wBase = id === 'frost' ? 0x7c5838 : id === 'market' ? 0x8a5c36 : 0x9a7246;
+            box('rough', wBase, cx, cy, cz, w - 0.06, h - 0.06, d - 0.06);
+            box('satin', vCol, cx, b.y1 - 0.04, cz, w - 0.12, 0.09, d - 0.12);
+            // perimeter timber frame rails
+            for (const sy of [b.y0 + 0.07, b.y1 - 0.07]) box('rough', darkWood, cx, sy, cz, w + 0.04, 0.12, d + 0.04);
+            for (const sx of [-1, 1]) for (const sz of [-1, 1]) box('metal', darkIron, cx + sx * (w / 2 - 0.03), cy, cz + sz * (d / 2 - 0.03), 0.11, h + 0.02, 0.11);
+            if (id === 'frost') box('rough', snow, cx, b.y1 + 0.03, cz, w * 0.72, 0.08, d * 0.72);
+            if (id === 'market') box('satin', 0xc83c2e, cx, b.y1 - 0.12, cz, w + 0.06, 0.16, d * 0.55);
+          } else if (id === 'garden') {
+            // carved limestone planter / garden bench with boxwood foliage & gold cap
+            box('rough', stone, cx, b.y0 + 0.1, cz, w + 0.14, 0.2, d + 0.14);
+            box('rough', 0xe2dbcc, cx, cy, cz, w - 0.04, h - 0.22, d - 0.04);
+            box('rough', moss, cx, cy, cz, w + 0.01, h * 0.45, d * 0.65);
+            box('rough', moss, cx, cy, cz, w * 0.65, h * 0.45, d + 0.01);
+            box('satin', vCol, cx, b.y1 - 0.07, cz, w + 0.12, 0.14, d + 0.12);
+          } else if (id === 'roofs') {
+            // rooftop AC condenser unit with top fan grille & louvered side vents
+            box('metal', 0x8c949c, cx, cy, cz, w, h - 0.06, d);
+            box('satin', vCol, cx, b.y1 - 0.05, cz, w + 0.04, 0.1, d + 0.04);
+            put(cylG(Math.min(w, d) * 0.36, Math.min(w, d) * 0.36, 0.05, 14), 'metal', 0x22262c, cx, b.y1 + 0.01, cz);
+            for (let y = b.y0 + 0.22; y < b.y1 - 0.18; y += 0.18) box('metal', 0x4a5058, cx, y, cz, w + 0.03, 0.05, d * 0.75);
+          } else if (id === 'dunes') {
+            // stepped Egyptian sandstone offering block with gold cartouche band
+            box('rough', 0xc6a06e, cx, b.y0 + 0.1, cz, w + 0.14, 0.2, d + 0.14);
+            box('rough', sand, cx, cy, cz, w - 0.04, h - 0.2, d - 0.04);
+            box('metal', gold, cx, cy + 0.04, cz, w + 0.03, 0.14, d + 0.03);
+            box('satin', vCol, cx, b.y1 - 0.07, cz, w + 0.1, 0.14, d + 0.1);
+          } else if (id === 'sakura') {
+            // lacquered shrine offering box (saisen-bako) with slatted wooden top & gold trim
+            box('rough', 0x2a2220, cx, b.y0 + 0.08, cz, w + 0.1, 0.16, d + 0.1);
+            box('satin', 0x6b3a28, cx, cy, cz, w - 0.04, h - 0.18, d - 0.04);
+            box('satin', vermilion, cx, b.y1 - 0.08, cz, w + 0.1, 0.14, d + 0.1);
+            box('metal', gold, cx, b.y1 - 0.01, cz, w - 0.14, 0.04, d - 0.14);
+          } else if (id === 'orbit' || id === 'aurora') {
+            // pressurized sci-fi cargo pod with beveled alloy ribs & amber latch strip
+            box('metal', id === 'orbit' ? 0x8e98a8 : 0x768ca2, cx, cy, cz, w - 0.04, h - 0.04, d - 0.04);
+            box('metal', steel, cx, b.y0 + 0.09, cz, w + 0.08, 0.18, d + 0.08);
+            box('satin', vCol, cx, b.y1 - 0.06, cz, w - 0.08, 0.12, d - 0.08);
+            box('glow', new THREE.Color(2.6, 1.8, 0.5), cx, cy, cz, w + 0.02, 0.07, d * 0.45);
+          } else if (id === 'jungle') {
+            // mossy stepped Mayan altar stone with gold-jade inlay
+            box('rough', 0x767e66, cx, b.y0 + 0.1, cz, w + 0.14, 0.2, d + 0.14);
+            box('rough', 0x8c947c, cx, cy, cz, w - 0.04, h - 0.22, d - 0.04);
+            box('satin', vCol, cx, b.y1 - 0.07, cz, w + 0.08, 0.14, d + 0.08);
+            put(blobGeo(0.24, 0, 0.3, (cx * 7 + cz) | 0), 'rough', moss, cx + w * 0.35, b.y1 - 0.02, cz + d * 0.35, 0, 0, 0, 1.2, 0.5, 1.2);
+          } else if (id === 'forge') {
+            // forged iron & basalt ingot crate with glowing ember seam & gold top grate
+            box('rough', 0x3e363a, cx, cy, cz, w - 0.04, h - 0.06, d - 0.04);
+            box('metal', 0x221e20, cx, b.y0 + 0.09, cz, w + 0.1, 0.18, d + 0.1);
+            box('glow', new THREE.Color(2.8, 1.0, 0.2), cx, cy, cz, w + 0.02, 0.08, d * 0.7);
+            box('satin', vCol, cx, b.y1 - 0.06, cz, w + 0.08, 0.12, d + 0.08);
+          } else if (id === 'boardwalk') {
+            // whitewashed coastal beach deck chest with brass latches & sunny gold lid
+            box('satin', white, cx, cy, cz, w - 0.04, h - 0.12, d - 0.04);
+            box('rough', 0x9c7c58, cx, b.y0 + 0.08, cz, w + 0.08, 0.16, d + 0.08);
+            box('satin', vCol, cx, b.y1 - 0.07, cz, w + 0.1, 0.14, d + 0.1);
+            box('metal', gold, cx, b.y1 - 0.18, cz, 0.22, 0.12, d + 0.04);
+          }
+        }
+
+        // ==================== WALL-RUN WALLS ====================
+        else if (b.kind === 'wall') {
+          at(cx, b.y0, cz, rotY, 1, () => {
+            if (id === 'yard' || id === 'roofs') {
+              // urban steel-ribbed parkour billboard wall with top hood lamps
+              box('metal', steel, 0, 0.14, 0, len + 0.14, 0.28, th + 0.14);
+              box('metal', steel, 0, h - 0.1, 0, len + 0.18, 0.2, th + 0.18);
+              const bays = Math.max(2, Math.round(len / 2.2));
+              for (let i = 0; i <= bays; i++) box('metal', lightSteel, -len / 2 + i * (len / bays), h * 0.5, 0, 0.14, h, th + 0.1);
+              if (id === 'yard') for (let x = -len / 2 + 1.2; x < len / 2 - 0.6; x += 2.6) {
+                box('metal', darkIron, x, h + 0.14, 0, 0.45, 0.16, th + 0.36);
+                box('glow', new THREE.Color(1.4, 2.2, 2.8), x, h + 0.04, 0, 0.35, 0.05, th + 0.32);
+              }
+            } else if (id === 'docks') {
+              // corrugated shipping container vertical ribs & corner castings
+              for (const sy of [0.12, h - 0.12]) box('metal', 0x264c6a, 0, sy, 0, len + 0.12, 0.24, th + 0.12);
+              for (let x = -len / 2 + 0.35; x < len / 2 - 0.2; x += 0.55) box('metal', wCol, x, h * 0.5, 0, 0.18, h - 0.32, th + 0.12);
+              for (const sx of [-1, 1]) box('metal', darkIron, sx * (len / 2 - 0.05), h * 0.5, 0, 0.22, h + 0.06, th + 0.16);
+            } else if (id === 'garden') {
+              // sunlit courtyard garden wall with pilasters, terracotta tiles & ivy
+              box('rough', stone, 0, 0.16, 0, len + 0.16, 0.32, th + 0.14);
+              box('satin', 0xc26844, 0, h + 0.1, 0, len + 0.26, 0.22, th + 0.32);
+              const bays = Math.max(2, Math.round(len / 2.4));
+              for (let i = 0; i <= bays; i++) box('rough', 0xe6dfd0, -len / 2 + i * (len / bays), h * 0.5, 0, 0.22, h, th + 0.1);
+              for (let x = -len / 2 + 1; x < len / 2 - 0.5; x += 2.2) put(blobGeo(0.26, 0, 0.3, (x * 9) | 0), 'rough', vary(moss, 0.2), x, h - 0.06, th * 0.5 + 0.08);
+            } else if (id === 'frost' || id === 'aurora') {
+              // timber/arctic wall with snow-blanketed pitched roof overhang
+              const trimC = id === 'frost' ? 0x62442c : steel;
+              box(id === 'frost' ? 'rough' : 'metal', trimC, 0, 0.16, 0, len + 0.14, 0.32, th + 0.14);
+              const bays = Math.max(2, Math.round(len / 2.2));
+              for (let i = 0; i <= bays; i++) box(id === 'frost' ? 'rough' : 'metal', trimC, -len / 2 + i * (len / bays), h * 0.5, 0, 0.18, h, th + 0.1);
+              box('rough', snow, 0, h + 0.14, 0, len + 0.3, 0.28, th + 0.34);
+              if (id === 'aurora') box('glow', new THREE.Color(0.8, 2.5, 1.9), 0, h - 0.18, 0, len - 0.2, 0.07, th + 0.12);
+            } else if (id === 'dunes') {
+              // Egyptian sandstone temple pylon wall with cavetto cornice & gold pilasters
+              box('rough', 0xc8a472, 0, 0.18, 0, len + 0.22, 0.36, th + 0.2);
+              box('rough', 0xe6cf9e, 0, h - 0.1, 0, len + 0.36, 0.28, th + 0.34);
+              box('metal', gold, 0, h - 0.28, 0, len + 0.12, 0.07, th + 0.14);
+              const bays = Math.max(2, Math.round(len / 2.4));
+              for (let i = 0; i <= bays; i++) box('rough', sand, -len / 2 + i * (len / bays), h * 0.5, 0, 0.24, h - 0.3, th + 0.1);
+            } else if (id === 'sakura') {
+              // Japanese plaster & cedar shrine wall with curved dark-tile kawara eaves
+              box('rough', 0x3a2a24, 0, 0.16, 0, len + 0.16, 0.32, th + 0.16);
+              const bays = Math.max(2, Math.round(len / 2.1));
+              for (let i = 0; i <= bays; i++) box('satin', 0x3a2a24, -len / 2 + i * (len / bays), h * 0.5, 0, 0.18, h, th + 0.1);
+              box('satin', 0x2e3a38, 0, h + 0.18, th * 0.25, len + 0.45, 0.12, th * 0.9, 0, 0.38, 0);
+              box('satin', 0x2e3a38, 0, h + 0.18, -th * 0.25, len + 0.45, 0.12, th * 0.9, 0, -0.38, 0);
+              box('satin', vermilion, 0, h - 0.12, 0, len + 0.18, 0.18, th + 0.16);
+            } else if (id === 'orbit') {
+              // titanium hull-plated sci-fi wall with glowing cyan light-bars
+              box('metal', steel, 0, 0.14, 0, len + 0.16, 0.28, th + 0.14);
+              box('metal', steel, 0, h - 0.12, 0, len + 0.18, 0.24, th + 0.18);
+              box('glow', new THREE.Color(0.8, 2.2, 3.0), 0, h - 0.3, 0, len - 0.16, 0.07, th + 0.1);
+              box('glow', new THREE.Color(0.8, 2.2, 3.0), 0, 0.34, 0, len - 0.16, 0.07, th + 0.1);
+              const bays = Math.max(2, Math.round(len / 2.0));
+              for (let i = 0; i <= bays; i++) box('metal', 0xaab4c4, -len / 2 + i * (len / bays), h * 0.5, 0, 0.16, h, th + 0.12);
+            } else if (id === 'jungle') {
+              // overgrown Mayan carved stone wall with mossy cap & hanging vines
+              box('rough', 0x767e66, 0, 0.18, 0, len + 0.18, 0.36, th + 0.18);
+              box('rough', 0x8a9278, 0, h - 0.12, 0, len + 0.24, 0.28, th + 0.24);
+              for (let x = -len / 2 + 0.6; x < len / 2; x += 1.3) put(blobGeo(0.28, 0, 0.3, (x * 13) | 0), 'rough', vary(moss, 0.2), x, h + 0.06, 0, 0, 0, 0, 1.3, 0.6, 1.2);
+            } else if (id === 'market') {
+              // night-bazaar timber shopfront wall with tiled eaves & glowing lattice windows
+              box('rough', darkWood, 0, 0.16, 0, len + 0.16, 0.32, th + 0.16);
+              box('satin', 0x3a2c2c, 0, h + 0.14, 0, len + 0.36, 0.24, th + 0.36);
+              const bays = Math.max(2, Math.round(len / 2.2));
+              for (let i = 0; i <= bays; i++) box('rough', darkWood, -len / 2 + i * (len / bays), h * 0.5, 0, 0.18, h, th + 0.1);
+              for (let i = 0; i < bays; i++) box('glow', new THREE.Color(2.2, 1.4, 0.6), -len / 2 + (i + 0.5) * (len / bays), h - 0.72, 0, 0.65, 0.55, th + 0.08);
+            } else if (id === 'forge') {
+              // forged-iron reinforced basalt blast wall with glowing ember slits
+              box('metal', 0x262224, 0, 0.18, 0, len + 0.18, 0.36, th + 0.18);
+              box('metal', 0x262224, 0, h - 0.14, 0, len + 0.22, 0.28, th + 0.22);
+              const bays = Math.max(2, Math.round(len / 2.1));
+              for (let i = 0; i <= bays; i++) box('metal', 0x342e32, -len / 2 + i * (len / bays), h * 0.5, 0, 0.22, h, th + 0.14);
+              box('glow', new THREE.Color(2.8, 0.9, 0.2), 0, 0.44, 0, len - 0.2, 0.08, th + 0.1);
+            } else if (id === 'boardwalk') {
+              // whitewashed coastal shiplap cabana wall with pitched driftwood eaves
+              box('satin', white, 0, 0.15, 0, len + 0.14, 0.3, th + 0.14);
+              const bays = Math.max(2, Math.round(len / 2.2));
+              for (let i = 0; i <= bays; i++) box('satin', white, -len / 2 + i * (len / bays), h * 0.5, 0, 0.18, h, th + 0.1);
+              box('rough', 0xb89670, 0, h + 0.14, 0, len + 0.32, 0.22, th + 0.32);
+            }
+          });
+        }
+
+        // ==================== LEDGES & CATWALKS ====================
+        else if (b.kind === 'ledge') {
+          const capC = id === 'frost' || id === 'aurora' ? snow : id === 'garden' || id === 'dunes' ? 0xe6dcc8 : id === 'boardwalk' ? white : id === 'sakura' ? 0x3a2a24 : id === 'forge' ? 0x2c2628 : id === 'jungle' ? 0x7c8668 : id === 'orbit' ? 0x8e98a8 : steel;
+          const capMat = id === 'yard' || id === 'docks' || id === 'roofs' || id === 'orbit' || id === 'forge' ? 'metal' : 'rough';
+          box(capMat, capC, cx, b.y1 - 0.06, cz, w + 0.16, 0.13, d + 0.16);
+          box('satin', lCol, cx, b.y1 - 0.17, cz, w + 0.06, 0.11, d + 0.06);
+          if (b.y0 > 0.5) {
+            at(cx, b.y0, cz, rotY, 1, () => {
+              const cnt = Math.max(2, Math.round(len / 3.0));
+              for (let i = 0; i <= cnt; i++) {
+                const px = -len / 2 + 0.35 + i * ((len - 0.7) / cnt);
+                box(capMat, capC, px, -0.1, 0, 0.24, 0.2, th + 0.08);
+              }
+            });
+          }
+          if (id === 'orbit') box('glow', new THREE.Color(2.4, 1.3, 0.4), cx, b.y1 - 0.04, cz, w + 0.18, 0.04, d + 0.18);
+          if (id === 'forge') box('glow', new THREE.Color(2.6, 0.8, 0.2), cx, b.y1 - 0.22, cz, w + 0.08, 0.04, d + 0.08);
+        }
+      }
+    },
   };
   return P;
 }
@@ -1652,6 +2404,32 @@ function propKit(T, A) {
 // tier 0: speed streak only · 1 (x2+): always-on ribbon · 2 (x4+): gold · 3 (x6+): rainbow · 4 (x8+): rainbow storm
 const comboTier = n => n >= 8 ? 4 : n >= 6 ? 3 : n >= 4 ? 2 : n >= 2 ? 1 : 0;
 const _tc = new THREE.Color();
+// cosmetic trail styles (unlocked with locker points). mode: -1 team colour, 0 gradient, 1 flicker, 2 pulse, 3 rainbow, 4 galaxy, 5 storm
+// appended only, so saved/equipped indexes never shift
+const TRAILS = [
+  { id: 'team', name: 'Team Color', rar: 0, need: 0, mode: -1, desc: 'Your colour. Turns gold, then rainbow, on big combos.' },
+  { id: 'ice', name: 'Ice Streak', rar: 0, need: 1, mode: 0, c: 0x9fe8ff, c2: 0xffffff, desc: 'Cold enough to frost the air.' },
+  { id: 'toxic', name: 'Toxic Slime', rar: 0, need: 3, mode: 2, c: 0x4cff3a, c2: 0xd8ff40, desc: 'Do not lick.' },
+  { id: 'ember', name: 'Ember Wake', rar: 1, need: 5, mode: 1, c: 0xff5a10, c2: 0xffd040, desc: 'Leaves the ground smoking.' },
+  { id: 'bubble', name: 'Bubblegum', rar: 1, need: 7, mode: 2, c: 0xff6ac8, c2: 0x6ad8ff, desc: 'Sweet, sticky, fast.' },
+  { id: 'gold', name: 'Golden Hour', rar: 2, need: 10, mode: 1, c: 0xffb020, c2: 0xfff1b8, desc: 'Always sunset behind you.' },
+  { id: 'void', name: 'Void Wake', rar: 2, need: 13, mode: 0, c: 0x8a3cff, c2: 0xff3cbe, desc: 'A rip in space follows you around.' },
+  { id: 'storm', name: 'Thunder Line', rar: 3, need: 17, mode: 5, c: 0x58b8ff, c2: 0xffffff, desc: 'Crackles like a live wire.' },
+  { id: 'rainbow', name: 'Rainbow Road', rar: 3, need: 22, mode: 3, desc: 'Full rainbow, no combo needed.' },
+  { id: 'nova', name: 'Supernova', rar: 4, need: 30, mode: 4, desc: 'Stardust and a sky full of colour.' },
+];
+const TRAIL_ORDER = TRAILS.map((w, i) => i).sort((a, b) => TRAILS[a].need - TRAILS[b].need || a - b);
+function setTrailStyle(T, ti, base) {
+  const D = TRAILS[ti] || TRAILS[0], U = T.mesh.material.uniforms;
+  U.mode.value = D.mode; U.col.value.setHex(D.mode < 0 ? base : D.c ?? base); U.col2.value.setHex(D.c2 ?? D.c ?? base);
+}
+// spark colour for a runner's trail style
+function trailSpark(ti, tier, base, t) {
+  const D = TRAILS[ti] || TRAILS[0];
+  if (D.mode < 0) return tierColor(tier, base, t);
+  if (D.mode >= 3) return Math.random() < (D.mode === 4 ? 0.2 : 0) ? 0xffffff : _tc.setHSL((t * 0.6 + Math.random() * 0.35) % 1, 1, 0.6).getHex();
+  return Math.random() < 0.6 ? D.c : D.c2;
+}
 function tierColor(tier, base, t) {
   if (tier >= 3) return _tc.setHSL((t * 0.6 + Math.random() * 0.35) % 1, 1, 0.6).getHex();
   if (tier >= 2) return Math.random() < 0.7 ? 0xffc640 : 0xfff1b8;
@@ -1666,20 +2444,30 @@ function makeTrail(col, flat, local) {
   const idx = []; for (let i = 0; i < N - 1; i++) { const a = i * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); } g.setIndex(idx);
   const m = new THREE.ShaderMaterial({
     transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
-    uniforms: { col: { value: new THREE.Color(col) }, k: { value: 0 }, t: { value: 0 }, tier: { value: 0 } },
+    uniforms: { col: { value: new THREE.Color(col) }, col2: { value: new THREE.Color(col) }, mode: { value: -1 }, k: { value: 0 }, t: { value: 0 }, tier: { value: 0 } },
     vertexShader: 'attribute float a; attribute float u; attribute float s; varying float vA; varying float vU; varying float vS; void main(){ vA = a; vU = u; vS = s; gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.0); }',
-    fragmentShader: `uniform vec3 col; uniform float k; uniform float t; uniform float tier; varying float vA; varying float vU; varying float vS;
+    fragmentShader: `uniform vec3 col; uniform vec3 col2; uniform float mode; uniform float k; uniform float t; uniform float tier; varying float vA; varying float vU; varying float vS;
       vec3 hue(float h){ return clamp(abs(mod(h*6.0+vec3(0.0,4.0,2.0),6.0)-3.0)-1.0,0.0,1.0); }
+      float hash(float n){ return fract(sin(n*91.7)*437.5); }
       void main(){
         vec3 c = col;
-        c = mix(c, vec3(1.0,0.72,0.18), clamp(tier-1.0,0.0,1.0));
-        c = mix(c, hue(vU*1.4 - t*0.9), clamp(tier-2.0,0.0,1.0));
+        float extra = 0.0;
+        if (mode < -0.5) {
+          // default trail: team colour, goes gold then rainbow as the combo climbs
+          c = mix(c, vec3(1.0,0.72,0.18), clamp(tier-1.0,0.0,1.0));
+          c = mix(c, hue(vU*1.4 - t*0.9), clamp(tier-2.0,0.0,1.0));
+        } else if (mode < 0.5) { c = mix(col, col2, clamp(vU*2.2, 0.0, 1.0));
+        } else if (mode < 1.5) { c = mix(col, col2, 0.5+0.5*sin(vU*34.0 - t*22.0 + sin(t*13.0)*2.0)); extra = 0.25*hash(floor(vU*30.0 - t*25.0));
+        } else if (mode < 2.5) { c = mix(col, col2, 0.5+0.5*sin(t*5.0 - vU*10.0));
+        } else if (mode < 3.5) { c = hue(vU*1.4 - t*0.9);
+        } else if (mode < 4.5) { c = mix(hue(vU*0.8 - t*0.4), vec3(1.0), 0.15); extra = step(0.86, hash(floor(vU*70.0 - t*12.0) + floor(vS*3.0)*17.0)) * 1.6;
+        } else { c = mix(col, col2, step(0.55, hash(floor(vU*24.0 - t*30.0)))); extra = 0.7*step(0.7, hash(floor(vU*18.0 - t*40.0)+3.0)); }
         float core = 1.0 - abs(vS);
         float body = 0.55*core + 0.45*core*core;
         float hot = pow(core, 7.0) * clamp(tier, 0.0, 1.5);
         float streak = 0.8 + 0.2*sin(vU*55.0 - t*28.0) * clamp(tier, 0.0, 1.0);
         float storm = tier > 3.5 ? 0.75 + 0.5*step(0.6, fract(sin(floor(vU*24.0 - t*18.0)*91.7)*437.5)) : 1.0;
-        vec3 o = (c*body*streak*storm + vec3(1.0)*hot*0.8) * vA * k * (0.55 + 0.22*tier);
+        vec3 o = (c*body*streak*storm*(1.0+extra) + vec3(1.0)*hot*0.8 + vec3(1.0)*extra*core*0.35) * vA * k * (0.55 + 0.22*tier);
         gl_FragColor = vec4(o, 1.0);
       }`,
   });
@@ -1716,13 +2504,13 @@ function updateTrail(T, x, y, z, hs, dt, vis, n = 0, t = 0) {
   const U = T.mesh.material.uniforms; U.k.value = T.k; U.t.value = t; U.tier.value = T.tier;
 }
 // sparks, embers and combo-up bursts around a runner on a combo
-function comboFx(F, x, y, z, vx, vz, n, base, dt, t) {
+function comboFx(F, x, y, z, vx, vz, n, base, dt, t, ti = 0) {
   const tier = comboTier(n);
   if (n > (F.n || 0) && n >= 4) { // combo went up: ring burst
     const cnt = 10 + tier * 5;
     for (let i = 0; i < cnt; i++) {
       const ang = i / cnt * Math.PI * 2, sp = 3 + tier;
-      spawnPart(new THREE.Vector3(x, y + 1, z), new THREE.Vector3(Math.cos(ang) * sp, rand(-0.5, 1.5), Math.sin(ang) * sp), tierColor(tier, base, t + i * 0.03), 0.45, 0.18 + tier * 0.03);
+      spawnPart(new THREE.Vector3(x, y + 1, z), new THREE.Vector3(Math.cos(ang) * sp, rand(-0.5, 1.5), Math.sin(ang) * sp), trailSpark(ti, tier, base, t + i * 0.03), 0.45, 0.18 + tier * 0.03);
     }
   }
   F.n = n;
@@ -1732,7 +2520,7 @@ function comboFx(F, x, y, z, vx, vz, n, base, dt, t) {
     F.acc--;
     const back = rand(0.1, 0.6);
     spawnPart(new THREE.Vector3(x - vx * back * 0.08 + rand(-.25, .25), y + rand(0.2, 1.6), z - vz * back * 0.08 + rand(-.25, .25)),
-      new THREE.Vector3(rand(-1, 1), rand(0.5, 2.2), rand(-1, 1)), tierColor(tier, base, t), rand(0.3, 0.6), rand(0.08, 0.16) + tier * 0.02, -2);
+      new THREE.Vector3(rand(-1, 1), rand(0.5, 2.2), rand(-1, 1)), trailSpark(ti, tier, base, t), rand(0.3, 0.6), rand(0.08, 0.16) + tier * 0.02, -2);
     if (tier >= 4 && Math.random() < 0.18) { // crackling white-hot zaps
       spawnPart(new THREE.Vector3(x + rand(-.4, .4), y + rand(0.3, 1.8), z + rand(-.4, .4)),
         new THREE.Vector3(rand(-6, 6), rand(-2, 4), rand(-6, 6)), 0xffffff, 0.14, 0.12);
@@ -1774,24 +2562,27 @@ function buildMapVisuals(M) {
   const floor = add(new THREE.Mesh(new THREE.PlaneGeometry(S, S), new THREE.MeshStandardMaterial({ ...ft, color: T.floor, metalness: T.floorMetal, roughness: T.floorMatte ? 0.95 : 1, normalScale: new THREE.Vector2(T.floorMatte ? 0.35 : 0.7, T.floorMatte ? 0.35 : 0.7), envMapIntensity: 1.0 })));
   floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true;
   // painted floor markings
-  const ppm = 40, mk = T.mark;
+  const ppm = Math.min(40, Math.floor(2048 / S)), mk = T.mark;
+  const ringR = A >= 25 ? 8.4 : 6.2;
   const mark = ownTex(canvasTex(S * ppm, S * ppm, (g, w, h) => {
     g.clearRect(0, 0, w, h);
     const cx = w / 2, cy = h / 2;
     if (mk.grid) { g.lineWidth = 2; g.strokeStyle = mk.grid; for (let i = 0; i <= S; i += 4) { g.beginPath(); g.moveTo(i * ppm, 0); g.lineTo(i * ppm, h); g.moveTo(0, i * ppm); g.lineTo(w, i * ppm); g.stroke(); } }
     if (T.glow) g.shadowBlur = 16;
     g.shadowColor = mk.ring; g.strokeStyle = mk.ring; g.lineWidth = 8;
-    g.beginPath(); g.arc(cx, cy, 6.2 * ppm, 0, Math.PI * 2); g.stroke();
-    g.lineWidth = 3; g.setLineDash([22, 18]); g.beginPath(); g.arc(cx, cy, 7.0 * ppm, 0, Math.PI * 2); g.stroke(); g.setLineDash([]);
+    g.beginPath(); g.arc(cx, cy, ringR * ppm, 0, Math.PI * 2); g.stroke();
+    g.lineWidth = 3; g.setLineDash([22, 18]); g.beginPath(); g.arc(cx, cy, (ringR + 0.8) * ppm, 0, Math.PI * 2); g.stroke(); g.setLineDash([]);
+    if (A >= 25) { g.lineWidth = 4; g.beginPath(); g.arc(cx, cy, 17.5 * ppm, 0, Math.PI * 2); g.stroke(); }
     g.shadowColor = mk.spawn; g.strokeStyle = mk.spawn; g.lineWidth = 6;
-    for (const [sx, sz] of SPAWNS) {
+    for (const [sx, sz] of mapSpawns(M)) {
       g.strokeRect(cx + sx * ppm - ppm, cy + sz * ppm - ppm, 2 * ppm, 2 * ppm);
       g.beginPath(); g.moveTo(cx + sx * ppm - ppm * 0.5, cy + sz * ppm); g.lineTo(cx + sx * ppm + ppm * 0.5, cy + sz * ppm); g.moveTo(cx + sx * ppm, cy + sz * ppm - ppm * 0.5); g.lineTo(cx + sx * ppm, cy + sz * ppm + ppm * 0.5); g.stroke();
     }
     g.shadowBlur = 0;
     if (mk.line) {
       g.strokeStyle = mk.line; g.lineWidth = 12;
-      g.beginPath(); g.moveTo(cx, 0); g.lineTo(cx, cy - 7.5 * ppm); g.moveTo(cx, cy + 7.5 * ppm); g.lineTo(cx, h); g.moveTo(0, cy); g.lineTo(cx - 7.5 * ppm, cy); g.moveTo(cx + 7.5 * ppm, cy); g.lineTo(w, cy); g.stroke();
+      const gap = (ringR + 1.3) * ppm;
+      g.beginPath(); g.moveTo(cx, 0); g.lineTo(cx, cy - gap); g.moveTo(cx, cy + gap); g.lineTo(cx, h); g.moveTo(0, cy); g.lineTo(cx - gap, cy); g.moveTo(cx + gap, cy); g.lineTo(w, cy); g.stroke();
       g.strokeStyle = 'rgba(230,200,90,.5)'; g.lineWidth = 5; g.strokeRect(10, 10, w - 20, h - 20);
     }
   }));
@@ -1824,8 +2615,9 @@ function buildMapVisuals(M) {
   const strips = {};
   const addStrip = (kind, cx, cy, cz, sx, sy, sz) => { (strips[kind] = strips[kind] || []).push([cx, cy, cz, sx, sy, sz]); };
   const TT = T.glow ? 0.06 : 0.05;
+  const repKinds = new Set(M.replaceKinds || ['pillar', 'post', 'slide', 'vault']);
   for (const b of boxes) {
-    if (b.hidden) continue;
+    if (b.hidden || repKinds.has(b.kind)) continue;
     const top = b.visH !== undefined ? b.y0 + b.visH : b.y1;
     const w = b.x1 - b.x0, h = top - b.y0, d = b.z1 - b.z0;
     const cx = (b.x0 + b.x1) / 2, cy = (b.y0 + top) / 2, cz = (b.z0 + b.z1) / 2;
@@ -1990,8 +2782,13 @@ function buildMapVisuals(M) {
     const mg = mergeGeometries(geos); geos.forEach(g => g.dispose());
     const hillMesh = add(new THREE.Mesh(mg, hm)); hillMesh.userData.noAO = true;
   }
-  // ---- set dressing models ----
-  if (M.props) { const P = propKit(T, A); M.props(P); P.finish(); }
+  // ---- set dressing models & per-map obstacle architecture ----
+  {
+    const P = propKit(T, A);
+    if (M.props) M.props(P, boxes);
+    if (M.id !== 'colosseum') P.dressMap(M.id, boxes);
+    P.finish();
+  }
   // ---- floating dust / pollen / snow ----
   const D = T.dust, N = D.n, R0 = A + (D.fall ? 8 : 0), Y0 = D.fall ? 14 : 10;
   const dp = new Float32Array(N * 3), ds = new Float32Array(N);
@@ -2026,8 +2823,17 @@ function loadMap(id) {
   scene.fog.color.set(T.fog); scene.fog.density = T.fogD;
   hemi.color.set(T.hemiSky); hemi.groundColor.set(T.hemiGround); hemi.intensity = T.hemiK;
   sun.color.set(T.sunCol); sun.intensity = T.sunK;
-  const sp = new THREE.Vector3(...T.sunPos).normalize().multiplyScalar(45); sun.position.copy(sp);
-  cornerLights.forEach((l, i) => { if (T.corner) { l.color.set(T.corner[i & 1]); l.intensity = T.corner[2]; } else l.intensity = 0; });
+  const sunR = M.A + 10;
+  Object.assign(sun.shadow.camera, { left: -sunR, right: sunR, top: sunR, bottom: -sunR, near: 1, far: Math.max(110, M.A * 4 + 40) });
+  sun.shadow.camera.updateProjectionMatrix();
+  const sp = new THREE.Vector3(...T.sunPos).normalize().multiplyScalar(Math.max(45, M.A * 1.8)); sun.position.copy(sp);
+  const clPos = M.A - 3;
+  const clCoords = [[clPos, clPos], [-clPos, clPos], [-clPos, -clPos], [clPos, -clPos]];
+  cornerLights.forEach((l, i) => {
+    l.position.set(clCoords[i][0], 6.5, clCoords[i][1]);
+    l.distance = Math.max(28, M.A * 1.4);
+    if (T.corner) { l.color.set(T.corner[i & 1]); l.intensity = T.corner[2]; } else l.intensity = 0;
+  });
   renderer.toneMappingExposure = T.exposure;
   bloom.strength = T.bloom;
   buildMapVisuals(M);
@@ -2087,6 +2893,7 @@ function makeBody() {
     lastWallN: null, lastKickN: null, trav: null, frozen: 0, airT: 0, stepOff: 0, justLanded: false, landV: 0, events: [],
     pressAge: 9, landAge: 9, lastAir: 0, hopChain: 0, wallChain: 0, tricks: [],
     climbT: 0, climbN: null, climbUsed: false, crouchBuf: 0, rollT: 0, rollSpd: 0, stumble: 0, kickLock: 0, kickN: null, coyClimb: false,
+    cornerT: 0, cornerKey: null, lastCornerKey: null, cornerChain: 0,
   };
 }
 const me = makeBody();
@@ -2144,6 +2951,51 @@ function turnKick(B, n) {
   B.state = 'normal'; B.buffer = 0; B.wallCoy = 0; B.coyClimb = false; B.lastWallN = n; B.lastKickN = n; B.wrCd = 0.18; B.jumpCut = false; B.kickLock = 0.22;
   B.wallChain++; B.kickN = n; B.events.push('turnkick'); trick(B, 'TURN KICK');
 }
+// is this spot inside any solid box at waist height? (used to tell real outside corners from seams between boxes)
+function solidAt(x, y, z) {
+  for (const b of boxes) {
+    if (b.kind === 'floor' || b.kind === 'ceil') continue;
+    if (x > b.x0 && x < b.x1 && z > b.z0 && z < b.z1 && y > b.y0 && y < b.y1) return true;
+  }
+  return false;
+}
+// find an exposed vertical edge (outside corner) you are skimming past fast. Returns a key for it or null.
+function cornerNear(B, hs) {
+  if (hs < CB_MIN) return null;
+  const p = B.pos, wy = p.y + 0.9, reach = R + CB_REACH;
+  for (const b of boxes) {
+    if (b.kind === 'floor' || b.kind === 'ceil' || b.kind === 'outer') continue;
+    if (b.y1 < p.y + 0.9 || b.y0 > p.y + 1.0) continue;
+    if (p.x < b.x0 - reach || p.x > b.x1 + reach || p.z < b.z0 - reach || p.z > b.z1 + reach) continue;
+    for (let i = 0; i < 4; i++) {
+      const sx = i & 1 ? 1 : -1, sz = i & 2 ? 1 : -1;
+      const cx = sx > 0 ? b.x1 : b.x0, cz = sz > 0 ? b.z1 : b.z0;
+      const dx = p.x - cx, dz = p.z - cz, d = Math.hypot(dx, dz);
+      if (d > reach || d < 1e-3) continue;
+      // must be on the outside of the corner, not tucked along a face deep in
+      if (dx * sx < -R && dz * sz < -R) continue;
+      // skimming past it, not running straight into or away from it
+      if (Math.abs((B.vel.x * dx + B.vel.z * dz) / d) > hs * 0.7) continue;
+      // real exposed edge: both sides of it are open air
+      if (solidAt(cx + sx * 0.15, wy, cz - sz * 0.05) || solidAt(cx - sx * 0.05, wy, cz + sz * 0.15)) continue;
+      return cx.toFixed(2) + ',' + cz.toFixed(2);
+    }
+  }
+  return null;
+}
+function cornerBoost(B, wish) {
+  const hs = Math.hypot(B.vel.x, B.vel.z);
+  let dx = B.vel.x / hs, dz = B.vel.z / hs;
+  // bend a little toward where you're steering so you can whip around the corner
+  if (wish.has) { dx += wish.x * 0.45; dz += wish.z * 0.45; const l = Math.hypot(dx, dz) || 1; dx /= l; dz /= l; }
+  B.cornerChain++;
+  const gain = CB_GAIN * (B.cornerChain > 1 ? 0.6 : 1);
+  const ns = hs >= CB_CAP ? hs : Math.min(hs + gain, CB_CAP);
+  B.vel.x = dx * ns; B.vel.z = dz * ns; B.vel.y = Math.max(B.vel.y, JUMP_V * 0.92);
+  B.state = 'normal'; B.buffer = 0; B.wallCoy = 0; B.cornerT = 0; B.lastCornerKey = B.cornerKey; B.jumpCut = true; B.wrCd = 0.25;
+  B.events.push('cornerboost'); trick(B, B.cornerChain > 1 ? 'CORNER BOOST x' + B.cornerChain : 'CORNER BOOST');
+}
+const canCornerBoost = (B, hs) => B.cornerT > 0 && hs >= CB_MIN && B.cornerKey !== B.lastCornerKey;
 function startRoll(B) {
   let hs = Math.hypot(B.vel.x, B.vel.z), dx, dz;
   if (hs > 2) { dx = B.vel.x / hs; dz = B.vel.z / hs; } else { dx = -Math.sin(yaw); dz = -Math.cos(yaw); }
@@ -2220,7 +3072,7 @@ function resolveH(B, axis, contacts) {
 
 function physStep(B, dt, ctl) {
   B.prev.copy(B.pos);
-  B.slideCd -= dt; B.wrCd -= dt; B.coyote -= dt; B.buffer -= dt; B.wallCoy -= dt; B.crouchBuf -= dt; B.stumble -= dt; B.kickLock -= dt;
+  B.slideCd -= dt; B.wrCd -= dt; B.coyote -= dt; B.buffer -= dt; B.wallCoy -= dt; B.crouchBuf -= dt; B.stumble -= dt; B.kickLock -= dt; B.cornerT -= dt;
   B.pressAge += dt; B.landAge += dt;
   let crouchEdge = false;
   if (ctl) {
@@ -2255,7 +3107,7 @@ function physStep(B, dt, ctl) {
     const spd = Math.max(hs, RUN);
     B.vel.x = tx * spd - n.nx * 0.8; B.vel.z = tz * spd - n.nz * 0.8;
     gravity = WR_GRAV * (0.3 + 1.5 * B.wrT / WR_TIME);
-    if (B.buffer > 0) wallJump(B, n, wish);
+    if (B.buffer > 0) { if (B.wrT < 0.2 && canCornerBoost(B, hs)) cornerBoost(B, wish); else wallJump(B, n, wish); }
     else if (B.wrT > WR_TIME || !touchingWall(B, n.nx, n.nz) || crouchEdge || B.frozen > 0 || (wish.has && wish.x * n.nx + wish.z * n.nz > 0.6)) {
       B.state = 'normal'; B.wallCoy = 0.18; B.wallCoyN = n; B.lastWallN = n; B.wrCd = 0.15;
     }
@@ -2349,10 +3201,16 @@ function physStep(B, dt, ctl) {
       else if (res.landV > 3) B.events.push('land');
     }
     if (!wasGround) { B.lastAir = B.airT; B.landAge = 0; }
-    B.wallChain = 0;
+    B.wallChain = 0; B.cornerChain = 0; B.lastCornerKey = null; B.cornerT = 0;
     B.coyote = COYOTE; B.airT = 0; B.lastWallN = null; B.lastKickN = null; B.climbUsed = false; B.coyClimb = false;
     if (B.state === 'wallrun' || B.state === 'climb') B.state = 'normal';
-  } else B.airT += dt;
+  } else {
+    B.airT += dt;
+    if (B.state === 'normal' || B.state === 'wallrun') {
+      const ck = cornerNear(B, hs);
+      if (ck && ck !== B.lastCornerKey) { B.cornerT = CB_GRACE; B.cornerKey = ck; }
+    }
+  }
 
   // vault / mantle
   if (B.frozen <= 0 && B.state !== 'wallrun' && B.state !== 'roll' && wish.has) {
@@ -2411,7 +3269,8 @@ function physStep(B, dt, ctl) {
   }
   // air jump: wall-jump off nearby wall (incl. after wall-run ended)
   if (B.buffer > 0 && !B.onGround && B.state === 'normal' && B.frozen <= 0) {
-    if (B.wallCoy > 0 && B.wallCoyN && B.coyClimb) turnKick(B, B.wallCoyN);
+    if (canCornerBoost(B, hs)) cornerBoost(B, wish);
+    else if (B.wallCoy > 0 && B.wallCoyN && B.coyClimb) turnKick(B, B.wallCoyN);
     else if (B.wallCoy > 0 && B.wallCoyN) wallJump(B, B.wallCoyN, wish);
     else {
       const ws = nearWalls(B).filter(w => w.b.kind !== 'post' && !sameN(w, B.lastKickN));
@@ -2532,6 +3391,7 @@ const Sfx = (() => {
     wallrun() { noise(0.1, 0.2, 2600, 'bandpass', 2); },
     walljump() { noise(0.12, 0.3, 1600, 'bandpass'); tone(260, 0.14, 'triangle', 0.1, 560); },
     slide() { noise(0.2, 0.2, 1800, 'bandpass', 1, 0, 700); },
+    cornerboost() { noise(0.16, 0.3, 2200, 'bandpass', 1.4, 0, 4200); tone(320, 0.16, 'triangle', 0.1, 760); tone(640, 0.12, 'sine', 0.04, 1200, 0.03); },
     swipe() { noise(0.13, 0.22, 3200, 'bandpass', 2, 0, 1100); },
     wswing(k) {
       noise(0.2, 0.26, k === 'whump' || k === 'clang' ? 1400 : 3000, 'bandpass', 1.6, 0.03, 500);
@@ -2544,12 +3404,45 @@ const Sfx = (() => {
       if (k === 'squeak') { tone(900, 0.12, 'square', 0.05, 1500, 0.02); tone(1400, 0.16, 'square', 0.04, 700, 0.12); }
       if (k === 'void') { tone(90, 0.5, 'sawtooth', 0.05, 40, 0.02); tone(1200, 0.3, 'sine', 0.03, 300, 0.05); }
     },
-    inspect(kind) {
-      noise(0.25, 0.08, 900, 'bandpass', 0.8, 0.05, 1600);
-      if (kind === 'blade') { tone(2600, 0.5, 'sine', 0.025, 3400, 0.45); noise(0.18, 0.08, 3000, 'bandpass', 2, 1.4); }
-      if (kind === 'heavy') { noise(0.3, 0.1, 500, 'lowpass', 0.8, 1.9); tone(120, 0.2, 'sine', 0.12, 70, 1.95); }
-      if (kind === 'toss') { noise(0.14, 0.12, 2400, 'bandpass', 1.5, 0.45); noise(0.12, 0.18, 900, 'bandpass', 1, 1.35); tone(160, 0.12, 'sine', 0.12, 90, 1.35); }
-      if (kind === 'fists') { [1.55, 1.62, 1.7].forEach(d => noise(0.03, 0.14, 2500, 'bandpass', 3, d)); }
+    // little one-shots the weapon inspects are built from
+    ins(k) {
+      const S = {
+        lift: () => noise(0.25, 0.08, 900, 'bandpass', 0.8, 0, 1600),
+        whoosh: () => noise(0.22, 0.2, 1800, 'bandpass', 1.4, 0, 700),
+        whip: () => noise(0.14, 0.2, 3400, 'bandpass', 2, 0, 1300),
+        whirr: () => noise(0.7, 0.12, 900, 'bandpass', 2.5, 0, 2600),
+        catch: () => { noise(0.05, 0.25, 1500, 'bandpass', 1); tone(140, 0.08, 'sine', 0.16, 80); },
+        tap: () => { tone(200, 0.06, 'sine', 0.22, 110); noise(0.04, 0.16, 1100, 'bandpass', 2); },
+        bonk: () => { tone(260, 0.12, 'sine', 0.22, 120); noise(0.08, 0.12, 500, 'lowpass'); },
+        ting: () => { tone(1900, 0.7, 'sine', 0.05); tone(2850, 0.5, 'sine', 0.025); noise(0.02, 0.15, 5000, 'bandpass', 3); },
+        tink: () => { tone(1500, 0.18, 'triangle', 0.05); noise(0.03, 0.18, 3500, 'bandpass', 3); },
+        bong: () => { tone(330, 0.9, 'triangle', 0.11, 318); tone(990, 0.5, 'sine', 0.04); tone(1660, 0.3, 'sine', 0.02); noise(0.03, 0.2, 2000, 'bandpass', 2); },
+        clank: () => { tone(620, 0.35, 'triangle', 0.08, 560); noise(0.08, 0.18, 3000, 'bandpass', 3); },
+        shing: () => { tone(2600, 0.6, 'sine', 0.035, 3600); tone(3900, 0.45, 'sine', 0.018, 4800, 0.03); noise(0.3, 0.1, 5500, 'highpass', 1); },
+        scrape: () => noise(0.55, 0.07, 4200, 'bandpass', 6, 0, 7500),
+        click: () => { noise(0.02, 0.3, 4000, 'bandpass', 4); tone(2400, 0.04, 'square', 0.03); noise(0.02, 0.2, 2500, 'bandpass', 4, 0.06); },
+        thunk: () => { noise(0.14, 0.3, 500, 'lowpass', 1); tone(95, 0.18, 'sine', 0.28, 55); },
+        crack: () => [0, 0.07, 0.13, 0.22].forEach(d => noise(0.025, 0.16, 2600, 'bandpass', 3, d)),
+        slap: () => { noise(0.09, 0.42, 1500, 'bandpass', 0.8); tone(150, 0.12, 'sine', 0.22, 70); },
+        squeak: () => { tone(900, 0.1, 'square', 0.05, 1600); tone(1500, 0.14, 'square', 0.04, 800, 0.09); },
+        honk: () => { tone(520, 0.5, 'square', 0.05, 1500); tone(780, 0.5, 'square', 0.03, 2000); tone(1500, 0.25, 'square', 0.04, 500, 0.5); },
+        pop: () => { tone(420, 0.09, 'sine', 0.3, 110); noise(0.05, 0.25, 900, 'bandpass', 2); },
+        suck: () => noise(0.45, 0.12, 500, 'bandpass', 4, 0, 2200),
+        tick: () => { tone(520, 0.04, 'square', 0.05); noise(0.03, 0.22, 2600, 'bandpass', 3); },
+        zap: () => { tone(140, 0.2, 'sawtooth', 0.08, 55); noise(0.2, 0.2, 5000, 'highpass', 1); },
+        thunder: () => { noise(0.07, 0.5, 6000, 'highpass', 1); tone(160, 0.3, 'sawtooth', 0.1, 40); noise(1.2, 0.4, 300, 'lowpass', 0.7, 0.05, 60); },
+        ice: () => { tone(1800, 0.25, 'triangle', 0.05, 2700); tone(2500, 0.3, 'sine', 0.03, 3300, 0.08); noise(0.2, 0.1, 6500, 'highpass', 1); },
+        shatter: () => { noise(0.4, 0.3, 5000, 'highpass', 1); for (let k = 0; k < 7; k++) tone(rand(2000, 5000), 0.2, 'triangle', 0.025, null, k * 0.03); tone(80, 0.3, 'sine', 0.3, 40); },
+        flare: () => { noise(0.7, 0.35, 350, 'lowpass', 1, 0, 1600); tone(90, 0.45, 'sine', 0.2, 50); noise(0.3, 0.1, 3000, 'bandpass', 1, 0.1); },
+        void: () => { tone(110, 0.7, 'sawtooth', 0.06, 35); tone(1300, 0.5, 'sine', 0.035, 200); noise(0.6, 0.12, 2400, 'bandpass', 2, 0, 200); },
+        unvoid: () => { tone(220, 0.45, 'sine', 0.05, 1400); noise(0.45, 0.14, 250, 'bandpass', 2, 0, 3200); tone(60, 0.3, 'sine', 0.25, 120, 0.4); },
+        chime: () => [0, 4, 7, 11, 14].forEach((n, i) => tone(880 * Math.pow(2, n / 12), 0.7, 'sine', 0.035, null, i * 0.07)),
+        shimmer: () => [0, 3, 7, 10, 12, 15, 19].forEach((n, i) => tone(660 * Math.pow(2, n / 12), 0.5, 'triangle', 0.028, null, i * 0.05)),
+        charge: () => { tone(200, 0.8, 'sawtooth', 0.04, 900); noise(0.8, 0.1, 400, 'bandpass', 2, 0, 3000); },
+        sunburst: () => { [0, 4, 7, 12].forEach(n => tone(392 * Math.pow(2, n / 12), 1.1, 'triangle', 0.045)); noise(0.8, 0.3, 500, 'lowpass', 0.8, 0, 2400); tone(70, 0.6, 'sine', 0.25, 40); },
+        splash: () => { noise(0.5, 0.22, 1400, 'bandpass', 0.8, 0, 400); for (let k = 0; k < 6; k++) tone(rand(500, 1300), 0.06, 'sine', 0.06, rand(900, 1800), 0.08 + k * 0.06); },
+      };
+      if (S[k]) S[k]();
     },
     unlock(r) { [0, 4, 7, 12, 16].slice(0, 3 + Math.min(2, r)).forEach((n, i) => tone(523 * Math.pow(2, n / 12), 0.35, 'triangle', 0.09, null, i * 0.09)); tone(1046, 0.8, 'sine', 0.05, 2093, 0.4); },
     tag(v = 1) { tone(55, 0.5, 'sine', 0.9 * v, 28); noise(0.45, 0.6 * v, 1300); tone(880, 0.25, 'square', 0.07 * v, 220); tone(440, 0.35, 'sawtooth', 0.07 * v, 110, 0.03); },
@@ -2625,54 +3518,183 @@ const P = (x, y, z, rx, ry, rz, e, hx = 0) => ({ x, y, z, rx, ry, rz, e, hx });
 // weapon swing key poses (right arm): cocked up-right, then slashed down-left
 const SW_A = P(0.36, -0.27, -0.03, 0.05, -0.06, 0.27, 0.25, 0.36), SW_B = P(0.12, -0.31, -0.19, -0.15, 0.21, 1.23, 0.06, 0.39);
 let swipeT = 0, swipeSide = 1, swipeCd = 0, swipeCount = 0, runPhase = 0, swingLen = 0.22;
-// ---------- weapon inspect (press R): blades twirl + flip, heavy weapons turn + shoulder rest, light ones get tossed, fists get looked over ----------
-const INSPECT_KIND = {
-  fists: 'fists', bat: 'toss', pan: 'toss', plunger: 'toss', chicken: 'toss', crowbar: 'toss',
-  katana: 'blade', flame: 'blade', galaxy: 'blade', void: 'blade', cleaver: 'blade',
-  sign: 'heavy', axe: 'heavy', frost: 'heavy', scythe: 'heavy', hockey: 'heavy', mace: 'heavy', trident: 'heavy', prism: 'heavy', sun: 'heavy',
-};
-const INSPECT_LEN = { blade: 2.6, heavy: 2.9, toss: 2.1, fists: 2.0 };
+// ---------- weapon inspect (press R): every weapon has its own little routine ----------
+// right-arm poses (mirrored for the left arm, so x > 0 is always "out to that arm's side")
 const IP = {
-  PRESENT: P(0.2, -0.49, 0.02, 0.57, -0.11, 1.81, 0.69, -0.67),   // blade held flat across the screen
-  UPRIGHT: P(0.38, -0.2, -0.08, -0.37, 0.21, 0.19, 0.62, -0.27),  // weapon held up in front
+  PRESENT: P(0.2, -0.49, 0.02, 0.57, -0.11, 1.81, 0.69, -0.67),    // blade held flat across the screen
+  UPRIGHT: P(0.38, -0.2, -0.08, -0.37, 0.21, 0.19, 0.62, -0.27),   // weapon held up in front
   SHOULDER: P(0.27, -0.19, -0.06, -0.38, -0.11, -0.37, 0.48, 0.44), // leaned back over the shoulder
+  HIGH: P(0.3, -0.3, -0.12, 0.1, 0.2, 0.5, 0.5, -0.2),             // raised up high, leaning in
+  LOW: P(0.25, -0.42, -0.02, -0.6, 0.12, 0.55, 0.55, 0.55),         // low and out in front (stickhandling)
+  THRUST: P(0.2, -0.27, -0.2, 0.05, 0.06, 0.15, 0.02, 0.1),        // punched straight forward
+  CHIBURI: P(0.36, -0.36, -0.1, -0.35, -0.25, 0.25, 0.1, 0.65),    // the sharp downward flick
+  SLAM: P(0.24, -0.46, -0.18, -0.3, 0.05, 0.25, 0.05, 0.8),        // hammer slammed down in front
   FIST_UP: P(0.29, -0.27, -0.13, 0.03, 0.16, 0.58, 0.43, 0.45),     // fists raised to look at the gloves
+  PUNCH_C: P(0.12, -0.29, -0.16, 0.15, 0.3, 0.5, 0.25, 0.1),        // right fist driven to the middle
+  L_PALM: P(0.1, -0.36, -0.1, 0.2, 0.3, -0.6, 0.4, 0.2),           // left palm held out in the middle
+  L_REACH: P(0.05, -0.3, -0.12, 0.45, 0.35, -0.3, 0.45, -0.3),     // left fingers reaching up to a weapon held upright
+  L_GRIP: P(0.17, -0.36, -0.14, 0.2, 0.05, -0.3, 0.25, -0.3),      // left fingers on a flat blade, near the guard
+  L_TIP: P(0.27, -0.36, -0.14, 0.2, -0.12, -0.3, 0.25, -0.3),      // ...and out at the tip
 };
-const TAU = Math.PI * 2;
-// [time 0..1, pose name or null (= normal pose), channels to change]; unspecified channels carry over
-const INSPECT_FRAMES = {
-  blade: [[0, null, {}], [0.14, 'PRESENT', {}], [0.3, 'PRESENT', {}], [0.5, 'PRESENT', { gx: Math.PI }], [0.6, 'PRESENT', { gx: TAU }], [0.66, 'UPRIGHT', {}], [0.86, 'UPRIGHT', { gz: TAU }], [1, null, {}]],
-  heavy: [[0, null, {}], [0.16, 'UPRIGHT', {}], [0.3, 'UPRIGHT', {}], [0.5, 'UPRIGHT', { gx: Math.PI }], [0.62, 'UPRIGHT', { gx: TAU }], [0.74, 'SHOULDER', {}], [0.9, 'SHOULDER', {}], [1, null, {}]],
-  toss: [[0, null, {}], [0.16, 'UPRIGHT', {}], [0.24, 'UPRIGHT', {}], [0.44, 'UPRIGHT', { ty: 0.42, gz: TAU }], [0.64, 'UPRIGHT', { ty: 0, gz: TAU * 2 }], [0.7, 'UPRIGHT', { dip: 1 }], [0.78, 'UPRIGHT', { dip: 0 }], [1, null, {}]],
-  fists: [[0, null, {}], [0.18, 'FIST_UP', {}], [0.42, 'FIST_UP', { roll: 1.5 }], [0.56, 'FIST_UP', { roll: 1.5 }], [0.72, 'FIST_UP', { roll: 0 }], [0.8, 'FIST_UP', { shake: 1 }], [0.86, 'FIST_UP', { shake: 0 }], [1, null, {}]],
+const TAU = Math.PI * 2, PI = Math.PI;
+// channels: rx/ry/rz turn the weapon in the fist (rx = roll about its own shaft), vx/vy/vz turn it in screen space,
+// wx/wy/wz move it in screen space (tosses), c = point along the shaft it turns around, sc = scale, sq = squash,
+// glow/light = emissive + light boost, gleam = a glint running grip->tip (0..1), emit = particles off the blade,
+// open = right fingers let go, fist/lfist = curl, rroll/lroll = hand roll, shake = jitter
+const CH0 = { rx: 0, ry: 0, rz: 0, vx: 0, vy: 0, vz: 0, wx: 0, wy: 0, wz: 0, c: 0, sc: 1, sq: 0, glow: 0, light: 0, gleam: -1, emit: 0, open: 0, fist: 0, lfist: 0, rroll: 0, lroll: 0, shake: 0 };
+// key: time (s), right pose, left pose (null = normal pose), channel changes, ease into this key (s = smooth, l = linear, o = out, i = in)
+const K = (t, r, l, ch = {}, e = 's') => ({ t, r, l, ch, e });
+const R0 = { wx: 0, wy: 0, wz: 0, c: 0, glow: 0, light: 0, emit: 0, open: 0, shake: 0, sq: 0, sc: 1 }; // rotations are snapped to whole turns separately
+const U = 'UPRIGHT', SH = 'SHOULDER', PR = 'PRESENT', HI = 'HIGH';
+const INSPECTS = {
+  fists: {
+    keys: [K(0, null, null), K(0.35, 'FIST_UP', 'FIST_UP', { fist: 1, lfist: 1 }), K(0.75, 'FIST_UP', 'FIST_UP', { rroll: 1.4, lroll: 1.4 }), K(1.05, 'FIST_UP', 'FIST_UP', { rroll: 0, lroll: 0 }),
+      K(1.25, 'FIST_UP', 'L_PALM', { lfist: 0 }), K(1.38, 'PUNCH_C', 'L_PALM', {}, 'i'), K(1.52, 'FIST_UP', 'L_PALM', {}, 'o'), K(1.65, 'PUNCH_C', 'L_PALM', {}, 'i'),
+      K(1.9, 'FIST_UP', 'FIST_UP', { fist: 0, shake: 1 }), K(2.15, 'FIST_UP', 'FIST_UP', { shake: 0 }), K(2.45, null, null)],
+    ev: [[0.05, 'lift'], [0.45, 'crack'], [1.38, 'slap'], [1.65, 'slap'], [1.9, 'whip']],
+  },
+  bat: { // bonk it into your palm, flip it, squish-catch, rest it on the shoulder
+    keys: [K(0, null, null), K(0.3, PR, 'L_TIP'), K(0.42, PR, 'L_TIP', { ry: -0.25 }, 'i'), K(0.55, PR, 'L_TIP', { ry: 0 }, 'o'), K(0.67, PR, 'L_TIP', { ry: -0.25 }, 'i'), K(0.85, PR, 'L_TIP', { ry: 0 }, 'o'),
+      K(1.05, U, null), K(1.12, U, null, { open: 1 }), K(1.5, U, null, { wy: 0.24, vz: PI, c: 0.4 }, 'o'), K(1.88, U, null, { wy: 0, vz: TAU }, 'i'),
+      K(1.95, U, null, { open: 0, sq: 0.3 }), K(2.1, U, null, { sq: 0, c: 0 }), K(2.35, SH, null), K(2.55, SH, null), K(2.85, null, null)],
+    ev: [[0.05, 'lift'], [0.42, 'bonk'], [0.67, 'bonk'], [1.12, 'whoosh'], [1.92, 'catch'], [2.32, 'thunk']],
+  },
+  pan: { // check your reflection, ding it with a knuckle, flip it like a pancake
+    keys: [K(0, null, null), K(0.35, U, null, { rx: 1.3, gleam: -1 }), K(0.5, U, null, { gleam: 0 }), K(0.95, U, null, { gleam: 1.1 }), K(1.1, U, 'L_REACH'), K(1.2, U, 'L_REACH', { rx: 1.5 }, 'o'), K(1.4, U, null, { rx: 0 }),
+      K(1.55, 'LOW', null, { c: 0.42 }), K(1.62, 'LOW', null, { open: 1 }, 'i'), K(1.95, U, null, { wy: 0.22, vx: -PI }, 'o'), K(2.3, U, null, { wy: 0, vx: -TAU }, 'i'), K(2.36, U, null, { open: 0 }),
+      K(2.55, U, null, { c: 0 }), K(2.9, null, null)],
+    ev: [[0.05, 'lift'], [0.55, 'tink'], [1.18, 'bong'], [1.62, 'whoosh'], [2.32, 'clank']],
+  },
+  sign: { // spin it on the pole, hold it up like a crossing guard, slam it on the shoulder
+    keys: [K(0, null, null), K(0.35, U, null), K(1.35, U, null, { rx: 2 * TAU }), K(1.65, HI, null), K(1.8, HI, null, { shake: 0.6 }), K(2.15, HI, null, { shake: 0 }), K(2.4, SH, null, {}, 'i'), K(2.55, SH, null), K(2.9, null, null, { rx: 2 * TAU })],
+    ev: [[0.05, 'lift'], [0.4, 'whirr'], [1.7, 'clank'], [2.4, 'thunk']],
+  },
+  katana: { // run two fingers down the blade, flip it, twirl, flick it clean, click
+    keys: [K(0, null, null), K(0.32, PR, 'L_GRIP', { gleam: -1 }), K(0.42, PR, 'L_GRIP', { gleam: 0 }), K(1.0, PR, 'L_TIP', { gleam: 1.1 }, 'l'), K(1.12, PR, null),
+      K(1.38, PR, null, { rx: PI }), K(1.6, U, null, { rx: TAU }), K(2.0, U, null, { rz: TAU }, 'l'), K(2.18, 'CHIBURI', null, { ry: -0.6 }, 'o'), K(2.5, 'CHIBURI', null), K(2.85, null, null)],
+    ev: [[0.05, 'lift'], [0.42, 'scrape'], [0.45, 'shing'], [1.3, 'whip'], [1.65, 'whip'], [1.85, 'whip'], [2.12, 'whoosh'], [2.52, 'click']],
+  },
+  axe: { // turn it to show both bits, thumb the edge, heave it onto the shoulder
+    keys: [K(0, null, null), K(0.35, U, null), K(0.85, U, null, { rx: PI }), K(1.05, U, 'L_REACH', { gleam: -1 }), K(1.15, U, 'L_REACH', { gleam: 0 }), K(1.45, U, 'L_REACH', { gleam: 1.1 }),
+      K(1.6, U, null), K(1.95, U, null, { rx: TAU }), K(2.2, SH, null, {}, 'i'), K(2.32, SH, null, { wy: -0.025 }, 'o'), K(2.5, SH, null, { wy: 0 }), K(3.0, null, null)],
+    ev: [[0.05, 'lift'], [0.5, 'whoosh'], [1.18, 'ting'], [1.7, 'whoosh'], [2.2, 'thunk']],
+  },
+  frost: { // the ice crackles to life, spin it on the handle, SLAM it down in a burst of frost
+    keys: [K(0, null, null), K(0.35, U, null), K(0.9, HI, null, { glow: 1.5, light: 1 }), K(1.6, HI, null, { rx: TAU, emit: 1 }), K(1.85, HI, null, { wy: 0.04, emit: 0 }),
+      K(2.05, 'SLAM', null, { wy: 0, glow: 3, light: 2.5, shake: 1 }, 'i'), K(2.3, 'SLAM', null, { shake: 0, glow: 0.4, light: 0 }), K(3.0, null, null, { glow: 0 })],
+    ev: [[0.05, 'lift'], [0.6, 'ice'], [0.9, 'b:frost:25:head'], [1.1, 'whirr'], [2.05, 'shatter'], [2.05, 'b:frost:60:head']],
+  },
+  flame: { // the blade roars up, twirl it with a fire trail, flare it again and let it settle
+    keys: [K(0, null, null), K(0.3, PR, null), K(0.62, PR, null, { glow: 2.5, light: 2 }, 'i'), K(0.95, U, null, { glow: 0.8, light: 0.6 }), K(1.85, U, null, { rz: 2 * TAU, emit: 1 }),
+      K(2.05, U, null, { emit: 0, glow: 3, light: 2.5 }), K(2.45, U, null, { glow: 0, light: 0 }), K(2.85, null, null)],
+    ev: [[0.05, 'lift'], [0.55, 'flare'], [0.6, 'b:fire:35:blade'], [1.1, 'whip'], [1.35, 'whip'], [1.6, 'whip'], [2.0, 'flare'], [2.02, 'b:fire:30:tip']],
+  },
+  scythe: { // baton-spin it overhead, call the lightning down, rest it on the shoulder
+    keys: [K(0, null, null), K(0.4, HI, null, { c: 0.55 }), K(1.6, HI, null, { vz: -2 * TAU, emit: 1 }), K(1.72, HI, null, { emit: 0, glow: 4, light: 4, shake: 1 }, 'o'), K(2.0, HI, null, { glow: 0.5, light: 0, shake: 0 }),
+      K(2.3, SH, null, { c: 0 }), K(2.6, SH, null), K(3.1, null, null)],
+    ev: [[0.05, 'lift'], [0.5, 'whirr'], [1.1, 'whirr'], [1.7, 'thunder'], [1.72, 'b:zap:50:tip'], [2.3, 'thunk']],
+  },
+  galaxy: { // let go and it floats up out of your hand, turning in a cloud of stars, then drops back
+    keys: [K(0, null, null), K(0.35, U, null, { c: 0.45 }), K(0.6, U, null, { open: 1, glow: 0.5 }), K(1.6, U, null, { wy: 0.11, vy: TAU, glow: 1.5, light: 1.5, emit: 1 }, 'l'),
+      K(2.15, U, null, { wy: 0.12, vy: 1.5 * TAU }, 'l'), K(2.45, U, null, { wy: 0, vy: 2 * TAU, emit: 0 }, 'i'), K(2.5, U, null, { open: 0, glow: 0, light: 0 }), K(2.6, U, null, { c: 0 }), K(3.0, null, null)],
+    ev: [[0.05, 'lift'], [0.6, 'chime'], [0.62, 'b:stars:30:blade'], [1.6, 'chime'], [2.47, 'shing'], [2.47, 'b:stars:25:blade']],
+  },
+  plunger: { // thwop it onto thin air, it gets stuck, yank it free, twirl
+    keys: [K(0, null, null), K(0.35, 'THRUST', null, { ry: -1.2 }), K(0.55, 'THRUST', null, { wz: -0.04 }, 'i'), K(0.95, 'THRUST', null, { wz: 0.02, shake: 1, sq: -0.15 }), K(1.15, 'THRUST', null, { wz: 0.05, shake: 0, sq: 0 }, 'i'),
+      K(1.3, U, null, { wz: 0, ry: 0 }, 'o'), K(2.0, U, null, { rz: TAU }), K(2.15, U, null, { sq: 0.2 }), K(2.3, U, null, { sq: 0 }), K(2.7, null, null)],
+    ev: [[0.05, 'lift'], [0.55, 'pop'], [0.65, 'suck'], [1.15, 'pop'], [1.4, 'whoosh'], [2.15, 'bonk']],
+  },
+  chicken: { // squeeze it (squeak!), turn it to face you, it SCREAMS, give it a toss
+    keys: [K(0, null, null), K(0.3, U, null), K(0.42, U, null, { sq: 0.4 }, 'i'), K(0.55, U, null, { sq: 0 }, 'o'), K(0.68, U, null, { sq: 0.4 }, 'i'), K(0.82, U, null, { sq: 0 }, 'o'),
+      K(1.15, U, null, { rx: PI }), K(1.3, U, null, { sq: 0.25, shake: 1.4 }), K(1.75, U, null, { sq: 0, shake: 0 }), K(1.85, U, null, { open: 1, c: 0.15 }),
+      K(2.15, U, null, { wy: 0.2, vz: PI }, 'o'), K(2.45, U, null, { wy: 0, vz: TAU, rx: TAU }, 'i'), K(2.5, U, null, { open: 0, sq: 0.3 }), K(2.6, U, null, { sq: 0, c: 0 }), K(2.9, null, null)],
+    ev: [[0.05, 'lift'], [0.42, 'squeak'], [0.68, 'squeak'], [1.3, 'honk'], [1.32, 'b:feather:18:tip'], [1.88, 'whoosh'], [2.48, 'squeak']],
+  },
+  crowbar: { // tap it menacingly into your palm, twirl it, eye down the hook
+    keys: [K(0, null, null), K(0.3, PR, 'L_TIP'), K(0.42, PR, 'L_TIP', { ry: -0.25 }, 'i'), K(0.55, PR, 'L_TIP', { ry: 0 }, 'o'), K(0.67, PR, 'L_TIP', { ry: -0.25 }, 'i'), K(0.85, PR, 'L_TIP', { ry: 0 }, 'o'),
+      K(1.1, U, null), K(1.8, U, null, { rz: 2 * TAU }), K(2.15, U, null, { rx: -0.9, ry: 0.3 }), K(2.4, U, null), K(2.75, null, null, { rx: 0, ry: 0 })],
+    ev: [[0.05, 'lift'], [0.42, 'tink'], [0.67, 'tink'], [1.2, 'whirr'], [2.0, 'tink']],
+  },
+  hockey: { // stickhandle an invisible puck, flip the stick up, catch, shoulder it
+    keys: [K(0, null, null), K(0.3, 'LOW', null), K(0.42, 'LOW', null, { wx: 0.05 }), K(0.56, 'LOW', null, { wx: -0.05 }), K(0.7, 'LOW', null, { wx: 0.05 }), K(0.84, 'LOW', null, { wx: -0.05 }), K(0.98, 'LOW', null, { wx: 0 }),
+      K(1.25, U, null, { c: 0.4 }), K(1.3, U, null, { open: 1 }), K(1.7, U, null, { wy: 0.22, vx: -PI }, 'o'), K(2.05, U, null, { wy: 0, vx: -TAU }, 'i'), K(2.1, U, null, { open: 0 }),
+      K(2.35, SH, null, { c: 0 }), K(2.55, SH, null), K(2.9, null, null)],
+    ev: [[0.05, 'lift'], [0.42, 'tick'], [0.56, 'tick'], [0.7, 'tick'], [0.84, 'tick'], [1.3, 'whoosh'], [2.07, 'catch'], [2.32, 'thunk']],
+  },
+  mace: { // swing the head round in a lazy circle, poke a spike (ow), shoulder it
+    keys: [K(0, null, null), K(0.35, U, null), K(1.45, U, null, { vz: TAU }), K(1.7, U, 'L_REACH'), K(1.82, U, 'L_REACH', { shake: 1 }), K(2.05, U, null, { shake: 0 }), K(2.35, SH, null, {}, 'i'), K(2.55, SH, null), K(3.0, null, null)],
+    ev: [[0.05, 'lift'], [0.55, 'whoosh'], [1.05, 'whoosh'], [1.8, 'tink'], [2.35, 'thunk']],
+  },
+  trident: { // staff-spin it, raise it and call up the sea, then a quick jab
+    keys: [K(0, null, null), K(0.35, U, null, { c: 0.5 }), K(1.4, U, null, { rz: 2 * TAU, emit: 1 }), K(1.6, HI, null, { emit: 0, light: 2, c: 0, vx: -0.5 }), K(2.0, HI, null, { light: 0 }),
+      K(2.2, 'THRUST', null, { vx: 0, ry: -1.2 }, 'i'), K(2.4, U, null, { ry: 0 }, 'o'), K(2.9, null, null)],
+    ev: [[0.05, 'lift'], [0.45, 'whirr'], [0.95, 'whirr'], [1.6, 'splash'], [1.6, 'b:sea:45:tip'], [2.15, 'shing']],
+  },
+  cleaver: { // toss it end over end, catch it, the edge flares up, wipe it down
+    keys: [K(0, null, null), K(0.3, U, null, { c: 0.35 }), K(0.38, U, null, { open: 1 }), K(0.85, U, null, { wy: 0.26, vx: -TAU }, 'o'), K(1.3, U, null, { wy: 0, vx: -2 * TAU }, 'i'), K(1.35, U, null, { open: 0, c: 0 }),
+      K(1.6, U, null, { glow: 3, light: 2 }), K(1.85, PR, 'L_GRIP', { glow: 1, light: 0.5, gleam: 0 }), K(2.4, PR, 'L_TIP', { gleam: 1.1 }, 'l'), K(2.55, PR, null, { glow: 0, light: 0 }), K(3.0, null, null)],
+    ev: [[0.05, 'lift'], [0.38, 'whoosh'], [0.85, 'whoosh'], [1.32, 'catch'], [1.4, 'flare'], [1.45, 'b:fire:35:blade'], [1.88, 'scrape']],
+  },
+  void: { // it dissolves into the void, your hand is empty... it tears back in, flick, click
+    keys: [K(0, null, null), K(0.3, U, null), K(0.5, U, null, { glow: 2 }), K(0.9, U, null, { sc: 0.001, rz: -PI }, 'i'), K(1.3, U, null, { open: 0.7, rz: -PI }), K(1.5, U, null, { open: 0 }),
+      K(1.75, U, null, { sc: 1, rz: 0, glow: 3.5, light: 2.5 }, 'o'), K(2.0, U, null, { glow: 0.5, light: 0 }), K(2.25, 'CHIBURI', null, { ry: -0.6 }, 'o'), K(2.55, 'CHIBURI', null, { glow: 0 }), K(2.95, null, null)],
+    ev: [[0.05, 'lift'], [0.5, 'void'], [0.85, 'b:void:40:blade'], [1.45, 'unvoid'], [1.75, 'b:void:40:blade'], [2.2, 'whoosh'], [2.6, 'click']],
+  },
+  prism: { // slowly turn the crystal to catch the light, raise it and split the light everywhere
+    keys: [K(0, null, null), K(0.35, U, null), K(1.45, U, null, { rx: TAU, glow: 1, light: 1, emit: 0.6 }), K(1.7, HI, null, { glow: 2.2, light: 3.5, emit: 0 }, 'o'), K(2.1, HI, null, { glow: 0.4, light: 0 }),
+      K(2.4, SH, null, {}, 'i'), K(2.6, SH, null, { glow: 0 }), K(3.0, null, null)],
+    ev: [[0.05, 'lift'], [0.45, 'shimmer'], [1.7, 'chime'], [1.7, 'b:prism:60:head'], [2.4, 'ting']],
+  },
+  sun: { // raise it to the sky, it charges up and BURSTS, then a big baton twirl
+    keys: [K(0, null, null), K(0.45, HI, null, { vx: -0.8 }), K(1.2, HI, null, { glow: 2, light: 2, wy: 0.03, shake: 0.5 }, 'i'), K(1.32, HI, null, { glow: 5, light: 5, shake: 0 }, 'o'), K(1.7, HI, null, { glow: 0.6, light: 0.3, wy: 0 }),
+      K(1.9, U, null, { c: 0.55, vx: 0 }), K(2.75, U, null, { vz: 2 * TAU, emit: 1 }), K(2.85, U, null, { emit: 0, light: 0, glow: 0, c: 0 }), K(3.2, null, null)],
+    ev: [[0.05, 'lift'], [0.5, 'charge'], [1.3, 'sunburst'], [1.32, 'b:sun:70:head'], [1.95, 'whirr'], [2.35, 'whirr']],
+  },
 };
-for (const k in INSPECT_FRAMES) { // fill carried-over channels
-  let cur = { gx: 0, gz: 0, ty: 0, roll: 0, dip: 0, shake: 0 };
-  for (const f of INSPECT_FRAMES[k]) { cur = Object.assign({}, cur, f[2]); f[2] = cur; }
+for (const id in INSPECTS) { // fill carried-over channels, end every routine back at rest
+  const R = INSPECTS[id]; let cur = { ...CH0 };
+  R.keys.forEach((k, i) => {
+    let reset = {};
+    if (i === R.keys.length - 1) { // back to rest; spins land on the nearest whole turn so nothing unwinds
+      reset = { ...R0, gleam: -1, fist: 0, lfist: 0, rroll: 0, lroll: 0 };
+      for (const c of ['rx', 'ry', 'rz', 'vx', 'vy', 'vz']) reset[c] = Math.round(cur[c] / TAU) * TAU;
+    }
+    cur = Object.assign({}, cur, reset, k.ch); k.ch = cur;
+  });
+  R.len = R.keys[R.keys.length - 1].t;
 }
-let inspectT = -1, inspectKind = 'blade';
+let inspectT = -1, inspectId = 'fists', inspectPrev = 0, inspectHold = -1; // inspectHold: debug freeze-frame
 const smooth = x => x * x * (3 - 2 * x);
+const EASE = { s: smooth, l: x => x, o: x => 1 - (1 - x) * (1 - x), i: x => x * x };
 function inspectSample() {
-  const fr = INSPECT_FRAMES[inspectKind], k = clamp(inspectT / INSPECT_LEN[inspectKind], 0, 1);
-  let i = 0; while (i < fr.length - 2 && k >= fr[i + 1][0]) i++;
-  const a = fr[i], b = fr[i + 1], f = smooth(clamp((k - a[0]) / Math.max(1e-4, b[0] - a[0]), 0, 1));
-  const ch = {}; for (const c in a[2]) ch[c] = lerp(a[2][c], b[2][c], f);
-  return { a: a[1], b: b[1], f, ch };
+  const R = INSPECTS[inspectId], fr = R.keys, k = clamp(inspectT, 0, R.len);
+  let i = 0; while (i < fr.length - 2 && k >= fr[i + 1].t) i++;
+  const a = fr[i], b = fr[i + 1], f = EASE[b.e](clamp((k - a.t) / Math.max(1e-4, b.t - a.t), 0, 1));
+  const ch = {}; for (const c in a.ch) ch[c] = lerp(a.ch[c], b.ch[c], f);
+  return { a, b, f, ch };
 }
 function startInspect() {
   if (!amAlive() || G.mode === 'menu' || swipeT > 0 || me.frozen > 0) return;
   if (inspectT >= 0) return;
-  inspectKind = INSPECT_KIND[WEAPONS[myWeapon()].id] || 'blade';
-  inspectT = 0; Sfx.inspect(inspectKind);
+  inspectId = INSPECTS[WEAPONS[myWeapon()].id] ? WEAPONS[myWeapon()].id : 'fists';
+  inspectT = 0; inspectPrev = -1; inspectHold = -1;
 }
+const poseOf = (n, base) => n == null ? base : typeof n === 'string' ? IP[n] : n;
 function inspectPose(base, s) {
   const S = inspectSample();
-  if (inspectKind !== 'fists' && s !== 1) return base;
-  const A = S.a ? { ...IP[S.a] } : base, B = S.b ? { ...IP[S.b] } : base, p = {};
+  const A = poseOf(s === 1 ? S.a.r : S.a.l, base), B = poseOf(s === 1 ? S.b.r : S.b.l, base), p = {};
   for (const key in base) p[key] = lerp(A[key], B[key], S.f);
-  p.y -= S.ch.dip * 0.06;
-  if (S.ch.shake) { p.x += Math.sin(inspectT * 60) * 0.008 * S.ch.shake; p.y += Math.cos(inspectT * 55) * 0.006 * S.ch.shake; }
+  if (S.ch.shake) { p.x += Math.sin(inspectT * 60 + s) * 0.008 * S.ch.shake; p.y += Math.cos(inspectT * 55 + s) * 0.006 * S.ch.shake; }
   return p;
+}
+// one-shot events: 'sound' or 'b:kind:count:where' particle bursts
+function inspectEvents() {
+  for (const [t, e] of INSPECTS[inspectId].ev) {
+    if (t <= inspectPrev || t > inspectT) continue;
+    if (e.startsWith('b:')) { const [, kind, n, where] = e.split(':'); fpBurst(kind, +n, where); }
+    else Sfx.ins(e);
+  }
+  inspectPrev = inspectT;
 }
 
 function armTarget(a, t) {
@@ -2712,9 +3734,10 @@ function updateArms(dt, t) {
   armRoot.visible = show;
   if (!show) return;
   if (inspectT >= 0) {
-    inspectT += dt;
+    inspectT = inspectHold >= 0 ? inspectHold : inspectT + dt;
     const st = animState();
-    if (inspectT > INSPECT_LEN[inspectKind] || me.trav || st === 2 || st === 3 || st === 8 || st === 9 || me.frozen > 0) inspectT = -1;
+    if (inspectT > INSPECTS[inspectId].len || me.trav || st === 2 || st === 3 || st === 8 || st === 9 || me.frozen > 0) inspectT = -1;
+    else inspectEvents();
   }
   const ins = inspectT >= 0 ? inspectSample().ch : null;
   for (const a of arms) {
@@ -2722,21 +3745,21 @@ function updateArms(dt, t) {
     for (const key in tg) a.c[key] = damp(a.c[key], tg[key], k, dt);
     a.sh.position.set(a.c.x, a.c.y, a.c.z); a.sh.rotation.set(a.c.rx, a.c.ry, a.c.rz);
     a.el.rotation.x = a.c.e; a.hand.rotation.x = a.c.hx;
-    // holding a weapon: roll the right fist thumb-up and close the fingers around the grip
-    const fist = a.side === 1 && fpWeapon ? 1 : 0;
-    a.fist = damp(a.fist || 0, fist, 18, dt);
-    a.hand.rotation.z = -Math.PI / 2 * a.fist + (ins && inspectKind === 'fists' ? -ins.roll * a.side : 0);
+    // holding a weapon: roll the right fist thumb-up and close the fingers around the grip (inspects can open it to let go)
+    const hold = a.side === 1 && fpWeapon ? 1 : 0;
+    const curl = ins ? Math.max(hold * (1 - ins.open), a.side === 1 ? ins.fist : ins.lfist) : hold;
+    a.wf = damp(a.wf || 0, hold, 18, dt); a.fist = damp(a.fist || 0, curl, 22, dt);
+    a.hand.rotation.z = -Math.PI / 2 * a.wf + (ins ? (a.side === 1 ? -ins.rroll : ins.lroll) : 0);
     for (const k1 of a.fingers) { k1.rotation.x = lerp(-0.12, -1.55, a.fist); k1.userData.k2.rotation.x = lerp(-0.3, -1.7, a.fist); }
     a.tb.rotation.set(lerp(-0.3, -1.6, a.fist), a.side * lerp(0.55, 0.6, a.fist), 0);
   }
-  if (fpPivot) {
-    fpPivot.rotation.set(ins ? ins.gx : 0, 0, ins ? ins.gz : 0);
-    fpPivot.position.set(PIVOT_POS.x - (ins ? ins.ty : 0), PIVOT_POS.y, PIVOT_POS.z);
-  }
+  if (fpPivot) posePivot(ins);
   updateSwingArc(dt, swipeT > 0 && 1 - swipeT / swingLen > 0.22 && 1 - swipeT / swingLen < 0.85, t);
+  if (fpWeapon) inspectFx(ins, dt, t); else { inspLight.intensity = 0; gleam.visible = false; }
   if (fpWeapon && WEAPONS[myWeapon()].fx) fpWeaponGlow(dt, t);
-  const it = G.mode === 'online' && isHunter(G.my) && inRound();
-  const hc = G.gm === 'infect' ? 0x30d040 : 0xff1030;
+  updateFpSparks(dt);
+  const it = G.mode === 'online' && (G.gm === 'crown' ? G.it === G.my : isHunter(G.my)) && inRound();
+  const hc = G.gm === 'infect' ? 0x30d040 : G.gm === 'crown' ? 0xffc830 : 0xff1030;
   sleeveMat.emissive.setHex(it ? hc : 0x000000); sleeveMat.emissiveIntensity = it ? 0.6 + Math.sin(t * 8) * 0.25 : 0;
   gloveMat.emissive.setHex(it ? hc : 0x000000); gloveMat.emissiveIntensity = it ? 0.5 : 0;
 }
@@ -2773,10 +3796,14 @@ const WEAPONS = [
 const WEAPON_ORDER = WEAPONS.map((w, i) => i).sort((a, b) => WEAPONS[a].need - WEAPONS[b].need || a - b);
 const nextWeapon = pts => WEAPONS[WEAPON_ORDER.find(i => WEAPONS[i].need > pts)];
 // progression: +1 point for finishing a match, +1 more for winning it
-const PROG = (() => { let p = {}; try { p = JSON.parse(localStorage.getItem('tagrush-prog') || '{}'); } catch (e) { } return Object.assign({ pts: 0, games: 0, wins: 0, eq: 0 }, p); })();
+const PROG = (() => { let p = {}; try { p = JSON.parse(localStorage.getItem('tagrush-prog') || '{}'); } catch (e) { } return Object.assign({ pts: 0, games: 0, wins: 0, eq: 0, tr: 0 }, p); })();
 const saveProg = () => { try { localStorage.setItem('tagrush-prog', JSON.stringify(PROG)); } catch (e) { } };
 const weaponUnlocked = i => WEAPONS[i] && PROG.pts >= WEAPONS[i].need;
 const myWeapon = () => weaponUnlocked(PROG.eq) ? PROG.eq : 0;
+const trailUnlocked = i => TRAILS[i] && PROG.pts >= TRAILS[i].need;
+const myTrail = () => trailUnlocked(PROG.tr) ? PROG.tr : 0;
+// next thing to unlock across weapons and trails
+const nextUnlock = pts => [nextWeapon(pts), TRAILS[TRAIL_ORDER.find(i => TRAILS[i].need > pts)]].filter(Boolean).sort((a, b) => a.need - b.need)[0];
 
 function makeWeapon(i) {
   const W = WEAPONS[i] || WEAPONS[0], g = new THREE.Group(); g.userData.anim = [];
@@ -2989,6 +4016,7 @@ function equipFP(i) {
   fpWeapon = makeWeapon(i); fpWeapon.scale.setScalar(0.62);
   fpWeapon.rotation.set(0, 0, Math.PI / 2); fpWeapon.rotateX(GRIP_TILT);
   fpPivot = new THREE.Group(); fpPivot.position.copy(PIVOT_POS); fpPivot.add(fpWeapon);
+  fpPivot.userData.ax = new THREE.Vector3(0, 0.62, 0).applyQuaternion(fpWeapon.quaternion); // the shaft, in pivot space
   arms[0].hand.add(fpPivot);
 }
 const swingArc = (() => {
@@ -3029,24 +4057,100 @@ function updateSwingArc(dt, swinging, t) {
 // little glowing embers / sparks / frost off your own weapon (lives in the arm scene)
 const fpSparks = [];
 let fpSparkAcc = 0;
+function fpSpark(pos, v, col, life, size, g = 0, drag = 0) {
+  let sp = fpSparks.find(q => q.life <= 0);
+  if (!sp) { if (fpSparks.length > 180) return; sp = { s: new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false })), life: 0 }; armScene.add(sp.s); fpSparks.push(sp); }
+  sp.s.position.copy(pos); sp.v = v; sp.life = sp.max = life; sp.size = size; sp.g = g; sp.drag = drag; sp.s.material.color.setHex(col);
+}
+const fxCol = fx => fx === 'flame' ? (Math.random() < 0.5 ? 0xff5a10 : 0xffc040) : fx === 'storm' ? (Math.random() < 0.3 ? 0xffffff : 0x58b8ff) : fx === 'frost' ? 0xbff4ff : fx === 'void' ? 0x9a3cff : fx === 'sun' ? (Math.random() < 0.4 ? 0xffffff : 0xffb020) : fx === 'sea' ? 0x7fe6ff : _wc.setHSL(Math.random(), 1, 0.65).getHex();
 function fpWeaponGlow(dt, t) {
   const W = WEAPONS[myWeapon()];
   fpSparkAcc += dt * 18;
   while (fpSparkAcc > 1 && fpWeapon.userData.tip) {
     fpSparkAcc--;
-    let sp = fpSparks.find(q => q.life <= 0);
-    if (!sp) { if (fpSparks.length > 40) break; sp = { s: new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false })), life: 0 }; armScene.add(sp.s); fpSparks.push(sp); }
     fpWeapon.userData.tip.getWorldPosition(_a); fpWeapon.userData.mid.getWorldPosition(_b); _a.lerp(_b, Math.random());
-    sp.s.position.copy(_a); sp.life = sp.max = rand(0.25, 0.5);
-    sp.v = new THREE.Vector3(rand(-0.05, 0.05), W.fx === 'frost' ? -0.05 : rand(0.05, 0.18), rand(-0.05, 0.05));
-    if (W.fx === 'storm') sp.v.set(rand(-0.4, 0.4), rand(-0.3, 0.4), rand(-0.4, 0.4));
-    sp.s.material.color.setHex(W.fx === 'flame' ? (Math.random() < 0.5 ? 0xff5a10 : 0xffc040) : W.fx === 'storm' ? (Math.random() < 0.3 ? 0xffffff : 0x58b8ff) : W.fx === 'frost' ? 0xbff4ff : W.fx === 'void' ? 0x9a3cff : W.fx === 'sun' ? (Math.random() < 0.4 ? 0xffffff : 0xffb020) : W.fx === 'sea' ? 0x7fe6ff : _wc.setHSL(Math.random(), 1, 0.65).getHex());
-    sp.size = rand(0.012, 0.025);
+    const v = new THREE.Vector3(rand(-0.05, 0.05), W.fx === 'frost' ? -0.05 : rand(0.05, 0.18), rand(-0.05, 0.05));
+    if (W.fx === 'storm') v.set(rand(-0.4, 0.4), rand(-0.3, 0.4), rand(-0.4, 0.4));
+    fpSpark(_a, v, fxCol(W.fx), rand(0.25, 0.5), rand(0.012, 0.025));
   }
+}
+function updateFpSparks(dt) {
   for (const sp of fpSparks) {
     if (sp.life <= 0) { sp.s.visible = false; continue; }
-    sp.life -= dt; sp.s.visible = armRoot.visible; sp.s.position.addScaledVector(sp.v, dt);
+    sp.life -= dt; sp.s.visible = armRoot.visible;
+    sp.v.y -= sp.g * dt; if (sp.drag) sp.v.multiplyScalar(Math.exp(-sp.drag * dt));
+    sp.s.position.addScaledVector(sp.v, dt);
     const f = Math.max(0, sp.life / sp.max); sp.s.scale.setScalar(sp.size * (0.4 + f)); sp.s.material.opacity = f;
+  }
+}
+// ---------- inspect helpers: pose the held weapon, bursts, glint, light ----------
+const _hq = new THREE.Quaternion(), _hqi = new THREE.Quaternion(), _vq = new THREE.Quaternion(), _ie = new THREE.Euler(), _iv = new THREE.Vector3(), _ig = new THREE.Vector3();
+function posePivot(ins) {
+  const ax = fpPivot.userData.ax, c = ins ? ins.c : 0;
+  fpWeapon.position.copy(ax).multiplyScalar(-c);
+  fpPivot.position.copy(PIVOT_POS).addScaledVector(ax, c);
+  fpPivot.quaternion.setFromEuler(_ie.set(ins ? ins.rx : 0, ins ? ins.ry : 0, ins ? ins.rz : 0));
+  if (ins && (ins.vx || ins.vy || ins.vz || ins.wx || ins.wy || ins.wz)) { // screen-space turns + moves: pivot = hand^-1 * V * hand * local
+    const h = arms[0].hand; h.updateWorldMatrix(true, false); h.getWorldQuaternion(_hq); _hqi.copy(_hq).invert();
+    _vq.setFromEuler(_ie.set(ins.vx, ins.vy, ins.vz));
+    fpPivot.quaternion.premultiply(_hq).premultiply(_vq).premultiply(_hqi);
+    fpPivot.position.add(_iv.set(ins.wx, ins.wy, ins.wz).applyQuaternion(_hqi));
+  }
+  const b = 0.62 * (ins ? ins.sc : 1), sq = ins ? ins.sq : 0;
+  fpWeapon.scale.set(b * (1 + sq * 0.6), b * (1 - sq), b * (1 + sq * 0.6));
+  fpWeapon.visible = b > 0.003;
+}
+// a point on the weapon: 'tip', 'head' (just below the tip), 'blade' (anywhere along it), 'hand'
+function weaponPoint(where, out) {
+  if (where === 'hand' || !fpWeapon || !fpWeapon.userData.tip) return arms[0].hand.getWorldPosition(out);
+  fpWeapon.userData.tip.getWorldPosition(out); fpWeapon.getWorldPosition(_ig);
+  return where === 'tip' ? out : out.lerp(_ig, where === 'head' ? rand(0, 0.25) : rand(0, 0.7));
+}
+const rv = s => new THREE.Vector3(rand(-1, 1), rand(-1, 1), rand(-1, 1)).normalize().multiplyScalar(s * rand(0.3, 1));
+const BURSTS = { // [color, velocity, life, size, gravity, drag]
+  frost: () => [Math.random() < 0.5 ? 0xffffff : 0x9ff0ff, rv(0.5).add(_iv.set(0, 0.1, 0)), rand(0.5, 1), rand(0.012, 0.026), 0.5, 2],
+  fire: () => [Math.random() < 0.5 ? 0xff5a10 : 0xffc040, rv(0.25).add(_iv.set(0, 0.25, 0)), rand(0.35, 0.7), rand(0.015, 0.03), -0.3, 1.5],
+  zap: () => [Math.random() < 0.35 ? 0xffffff : 0x58b8ff, rv(1.6), rand(0.15, 0.35), rand(0.012, 0.024), 0, 4],
+  stars: () => [_wc.setHSL(Math.random(), 1, 0.7).getHex(), rv(0.18), rand(0.8, 1.4), rand(0.008, 0.02), -0.02, 0.5],
+  feather: () => [Math.random() < 0.7 ? 0xffe060 : 0xffffff, rv(0.4).add(_iv.set(0, 0.2, 0)), rand(0.7, 1.1), rand(0.014, 0.024), 0.35, 3],
+  sea: () => [Math.random() < 0.5 ? 0x9fe8ff : 0x2ad8ff, rv(0.5).add(_iv.set(0, 0.45, 0)), rand(0.5, 0.9), rand(0.012, 0.024), 1.2, 0.5],
+  void: () => [Math.random() < 0.3 ? 0xd8b0ff : 0x9a3cff, rv(0.5), rand(0.3, 0.6), rand(0.014, 0.028), 0, 0, true],
+  prism: () => [_wc.setHSL(Math.random(), 1, 0.65).getHex(), rv(1.1), rand(0.4, 0.8), rand(0.012, 0.025), 0, 2.5],
+  sun: () => [Math.random() < 0.4 ? 0xffffff : Math.random() < 0.5 ? 0xffb020 : 0xff7a10, rv(1.3), rand(0.4, 0.9), rand(0.015, 0.03), 0, 2],
+};
+function fpBurst(kind, n, where = 'tip') {
+  const B = BURSTS[kind]; if (!B) return;
+  for (let k = 0; k < n; k++) {
+    const [col, v, life, size, g, drag, implode] = B();
+    weaponPoint(where, _a);
+    if (implode) { _a.addScaledVector(v, 0.4); v.multiplyScalar(-1.6); } // sucked in toward the weapon
+    fpSpark(_a, v.clone(), col, life, size, g, drag);
+  }
+}
+const gleamTex = canvasTex(64, 64, (c) => {
+  c.translate(32, 32); const gr = c.createRadialGradient(0, 0, 0, 0, 0, 30); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = gr;
+  for (let k = 0; k < 2; k++) { c.beginPath(); c.moveTo(-32, 0); c.quadraticCurveTo(0, -3, 32, 0); c.quadraticCurveTo(0, 3, -32, 0); c.fill(); c.rotate(Math.PI / 2); }
+  c.beginPath(); c.arc(0, 0, 7, 0, 7); c.fill();
+});
+const gleam = new THREE.Sprite(new THREE.SpriteMaterial({ map: gleamTex, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, depthTest: false }));
+gleam.visible = false; armScene.add(gleam);
+const inspLight = new THREE.PointLight(0xffffff, 0, 0, 2); armScene.add(inspLight);
+let emitAcc = 0;
+function inspectFx(ins, dt, t) {
+  const W = WEAPONS[myWeapon()], glow = ins ? ins.glow : 0;
+  if (glow) for (const a of fpWeapon.userData.anim) { if (a.type === 'galaxy') a.m.emissive.multiplyScalar(1 + glow * 0.5); else a.m.emissiveIntensity *= 1 + glow; }
+  const lt = ins ? ins.light : 0;
+  inspLight.intensity = lt * 0.35;
+  if (lt > 0) { weaponPoint('tip', inspLight.position); inspLight.color.set(W.fx === 'galaxy' ? _wc.setHSL((t * 0.4) % 1, 1, 0.6) : W.trail); }
+  const g = ins ? ins.gleam : -1;
+  gleam.visible = armRoot.visible && g > 0 && g < 1 && fpWeapon.visible;
+  if (gleam.visible) {
+    fpWeapon.userData.tip.getWorldPosition(gleam.position); fpWeapon.getWorldPosition(_ig); gleam.position.lerp(_ig, 1 - (0.2 + g * 0.8));
+    gleam.scale.setScalar(0.07 * Math.sin(g * Math.PI) + 0.01); gleam.material.rotation = g * 3;
+  }
+  if (ins && ins.emit > 0) {
+    emitAcc += dt * 80 * ins.emit;
+    while (emitAcc > 1) { emitAcc--; weaponPoint('blade', _a); fpSpark(_a, rv(0.05), W.fx ? fxCol(W.fx) : W.trail, rand(0.2, 0.45), rand(0.01, 0.022), 0, 1); }
   }
 }
 // ---------- weapon icons for the locker (rendered once with a small offscreen renderer) ----------
@@ -3139,6 +4243,8 @@ function makeAvatar(i, name) {
   A.ring.rotation.x = Math.PI / 2; A.ring.position.y = 0.1; root.add(A.ring);
   A.infMark = new THREE.Sprite(new THREE.SpriteMaterial({ map: canvasTex(64, 64, (g) => { g.fillStyle = '#4fe060'; g.beginPath(); g.moveTo(32, 58); g.lineTo(8, 22); g.lineTo(56, 22); g.closePath(); g.fill(); g.font = '900 13px sans-serif'; g.fillStyle = '#10301a'; g.textAlign = 'center'; g.fillText('INF', 32, 37); }), depthTest: false, transparent: true }));
   A.infMark.scale.set(0.6, 0.6, 1); A.infMark.position.y = 2.7; A.infMark.renderOrder = 999; A.infMark.visible = false; root.add(A.infMark);
+  A.crownMark = new THREE.Sprite(new THREE.SpriteMaterial({ map: canvasTex(64, 64, (g) => { g.fillStyle = '#ffd23f'; g.shadowColor = '#ffaa00'; g.shadowBlur = 10; g.beginPath(); g.moveTo(10, 48); g.lineTo(14, 18); g.lineTo(24, 30); g.lineTo(32, 12); g.lineTo(40, 30); g.lineTo(50, 18); g.lineTo(54, 48); g.closePath(); g.fill(); g.fillStyle = '#fff5b8'; g.fillRect(12, 46, 40, 6); }), depthTest: false, transparent: true }));
+  A.crownMark.scale.set(0.72, 0.72, 1); A.crownMark.position.y = 2.75; A.crownMark.renderOrder = 999; A.crownMark.visible = false; root.add(A.crownMark);
   // freeze tag: a block of ice around a frozen runner
   A.ice = new THREE.Mesh(new THREE.BoxGeometry(1.15, 2.15, 1.15), new THREE.MeshStandardMaterial({ color: 0xbfeaff, roughness: 0.15, metalness: 0, transparent: true, opacity: 0.42, depthWrite: false }));
   A.ice.position.y = 1.05; A.ice.visible = false; root.add(A.ice);
@@ -3156,8 +4262,10 @@ function animateAvatar(A, s, dt, t, isIt, frozenLeft, role = '') {
   A.last.copy(A.root.position);
   const hs = Math.min(Math.hypot(v.x, v.z), 20);
   A.hs = damp(A.hs || 0, hs, 10, dt);
+  const ti = TRAILS[s.tr] ? s.tr | 0 : 0;
+  if (A.trails && A.tri !== ti) { A.tri = ti; for (const tr of A.trails) setTrailStyle(tr, ti, SLOTS[A.slot].hex); }
   if (A.trails) for (const tr of A.trails) updateTrail(tr, s.x, s.y + 1.05, s.z, A.hs, dt, true, s.c, t);
-  comboFx(A.fx || (A.fx = {}), s.x, s.y, s.z, v.x, v.z, s.c || 0, SLOTS[A.slot].hex, dt, t);
+  comboFx(A.fx || (A.fx = {}), s.x, s.y, s.z, v.x, v.z, s.c || 0, SLOTS[A.slot].hex, dt, t, ti);
   const anim = s.anim;
   const tYaw = A.hs > 1.5 && anim !== 4 && anim !== 5 && anim !== 8 ? Math.atan2(-v.x, -v.z) : s.yaw;
   A.bodyYaw = angLerp(A.bodyYaw, tYaw, 1 - Math.exp(-12 * dt));
@@ -3210,11 +4318,12 @@ function animateAvatar(A, s, dt, t, isIt, frozenLeft, role = '') {
   A.legL.hp.rotation.x = j.lLx; A.legL.kn.rotation.x = j.lLk;
   A.legR.hp.rotation.x = j.lRx; A.legR.kn.rotation.x = j.lRk;
   if (A.weapon) { animWeapon(A.weapon, t); weaponFx(A.weapon, dt, A.swipeT > 0 && A.swipeT < 0.22); }
-  const inf = role === 'inf', ice = role === 'ice';
-  A.itMark.visible = isIt && !inf; A.infMark.visible = isIt && inf;
+  const inf = role === 'inf', ice = role === 'ice', crn = role === 'crown';
+  A.itMark.visible = isIt && !inf && !crn; A.infMark.visible = isIt && inf; A.crownMark.visible = isIt && crn;
   A.itMark.position.y = A.infMark.position.y = 2.7 + Math.sin(t * 5) * 0.08;
-  A.mat.emissive.setHex(isIt ? (inf ? 0x20c030 : 0xff1030) : frozenLeft > 0 ? 0x3fbfff : 0x000000);
-  A.mat.emissiveIntensity = isIt ? (inf ? 0.35 + Math.sin(t * 6) * 0.12 : 0.55 + Math.sin(t * 9) * 0.25) : 0.4;
+  A.crownMark.position.y = 2.75 + Math.sin(t * 5) * 0.1;
+  A.mat.emissive.setHex(isIt ? (inf ? 0x20c030 : crn ? 0xffb820 : 0xff1030) : frozenLeft > 0 ? 0x3fbfff : 0x000000);
+  A.mat.emissiveIntensity = isIt ? (inf ? 0.35 + Math.sin(t * 6) * 0.12 : crn ? 0.5 + Math.sin(t * 7) * 0.2 : 0.55 + Math.sin(t * 9) * 0.25) : 0.4;
   A.ice.visible = ice;
   A.ring.visible = frozenLeft > 0 && !ice; A.ring.rotation.z += dt * 4; A.ring.scale.setScalar(0.6 + Math.min(1, frozenLeft / FREEZE) * 0.6);
   // footsteps for nearby players
@@ -3257,22 +4366,23 @@ function updateParts(dt) {
     else { p.v.multiplyScalar(Math.exp(-3 * dt)); p.s.material.opacity = k * k * 0.45; p.s.scale.setScalar(p.size * (1.7 - 0.9 * k)); }
   }
 }
-function burst(pos) {
+function burst(pos, col = 0xff2a4a) {
   for (let i = 0; i < 40; i++) {
     const v = new THREE.Vector3(rand(-1, 1), rand(-0.2, 1.2), rand(-1, 1)).normalize().multiplyScalar(rand(3, 9));
-    spawnPart(pos, v, i % 3 ? 0xff2a4a : 0xffffff, rand(0.4, 0.9), rand(0.25, 0.55), 9);
+    spawnPart(pos, v, i % 3 ? col : 0xffffff, rand(0.4, 0.9), rand(0.25, 0.55), 9);
   }
 }
 
 // ======================= game state =======================
 const G = { mode: 'menu', phase: 'none', players: [], my: 0, alive: [], it: -1, round: 0, endAt: 0, cdEnd: 0, lastCdShown: -1, spectate: -1, frozenUntil: [], stats: [], clock: [], bonus: 0, gm: 'classic', team: [], ice: [], rounds: ROUNDS };
-// roles: a "hunter" is IT (classic), infected (infection) or the freezer (freeze tag)
-const isHunter = (i, S = G) => i >= 0 && (S.gm === 'infect' ? !!S.team[i] : S.it === i);
+// roles: a "hunter" is IT (classic), infected (infection), the freezer (freeze tag), or any challenger chasing the Crown holder (crown)
+const isHunter = (i, S = G) => i >= 0 && (S.gm === 'infect' ? !!S.team[i] : S.gm === 'crown' ? S.it !== i : S.it === i);
 const isIced = (i, S = G) => S.gm === 'freeze' && !!S.ice[i];
 // can player `from` tag player `to` right now? (thawing a frozen teammate counts as a tag in freeze tag)
 function canTag(from, to, S = G) {
   if (from === to || from < 0 || to < 0 || !S.alive[from] || !S.alive[to]) return false;
   if (S.gm === 'infect') return !!S.team[from] && !S.team[to];
+  if (S.gm === 'crown') return S.it === to && S.it !== from;
   if (S.gm === 'freeze') {
     if (S.ice[from]) return false;
     if (S.it === from) return !S.ice[to];
@@ -3282,9 +4392,9 @@ function canTag(from, to, S = G) {
 }
 const amHunter = () => G.mode === 'online' && isHunter(G.my);
 const hasTagAction = () => G.mode === 'online' && G.phase === 'play' && G.alive[G.my] && G.players.some((_, i) => canTag(G.my, i));
-const timedMode = () => G.gm === 'infect' || G.gm === 'freeze';
+const timedMode = () => G.gm === 'infect' || G.gm === 'freeze' || G.gm === 'crown';
 const avatars = [];
-const snaps = [[], [], [], []];
+const snaps = Array.from({ length: MAX_PLAYERS }, () => []);
 const inRound = () => G.phase === 'countdown' || G.phase === 'play' || G.phase === 'results' || G.phase === 'champion';
 const amAlive = () => G.mode === 'practice' || (G.mode === 'online' && !!G.alive[G.my]);
 const amSpectating = () => G.mode === 'online' && inRound() && !G.alive[G.my];
@@ -3348,7 +4458,7 @@ async function hostGame() {
   });
   peer.on('connection', conn => {
     conn.on('open', () => {
-      if (H.phase !== 'lobby' || NET.conns.length >= 3) { try { conn.send({ t: 'full' }); } catch (e) { } setTimeout(() => conn.close(), 400); return; }
+      if (H.phase !== 'lobby' || NET.conns.length >= MAX_PLAYERS - 1) { try { conn.send({ t: 'full' }); } catch (e) { } setTimeout(() => conn.close(), 400); return; }
       NET.conns.push(conn); conn.pname = 'Player'; conn.idx = NET.conns.length;
       hostReindex(); Sfx.join();
     });
@@ -3401,8 +4511,8 @@ function hostOnClose(conn) {
     } else if (live && H.it === i) {
       const pool = H.gm === 'freeze' ? left.filter(k => !H.ice[k]).concat(left.filter(k => H.ice[k])) : left;
       const ni = H.gm === 'freeze' ? pool[0] : left[Math.floor(Math.random() * left.length)];
-      H.it = ni; H.bonus = 0; if (H.gm === 'freeze') H.ice[ni] = false;
-      emit({ t: 'tag', from: -1, to: ni, k: 'new' });
+      H.it = ni; H.bonus = 0; H.crownAcc = 0; if (H.gm === 'freeze') H.ice[ni] = false;
+      emit({ t: 'tag', from: -1, to: ni, k: H.gm === 'crown' ? 'crown' : 'new' });
     }
     if (H.phase === 'play') hostCheckEnd();
   }
@@ -3410,7 +4520,7 @@ function hostOnClose(conn) {
 function hostStartMatch() {
   if (NET.mode !== 'host' || G.players.length < 2 || H.phase !== 'lobby') return;
   H.alive = G.players.map(() => true); H.round = 0; H.nextIt = -1;
-  H.rounds = H.gm === 'classic' ? ROUNDS : Math.max(3, G.players.length);
+  H.rounds = H.gm === 'classic' ? ROUNDS : Math.min(5, Math.max(3, G.players.length));
   H.firstIt = Math.floor(Math.random() * G.players.length);
   H.stats = G.players.map(() => ({ tags: 0, itTime: 0, top: 0, outs: 0, combo: 0, pts: 0, thaws: 0, surv: 0 }));
   emit({ t: 'start', players: G.players, gm: H.gm, rounds: H.rounds });
@@ -3427,12 +4537,12 @@ function hostStartRound() {
     H.it = alive[(H.firstIt + H.round - 1) % alive.length];
   }
   H.team = G.players.map((_, k) => H.gm === 'infect' && k === H.it);
-  H.ice = G.players.map(() => false); H.safe = [];
+  H.ice = G.players.map(() => false); H.safe = []; H.crownAcc = 0;
   const M = pickRoundMap(); H.lastMap = M.id;
   H.clock = G.players.map((_, k) => H.alive[k] ? IT_CLOCK : 0);
   H.bonus = H.gm === 'classic' ? START_BONUS : 0;
-  const corners = SPAWNS.slice().sort(() => Math.random() - 0.5);
-  const spawns = G.players.map((_, k) => k === H.it ? M.it : (() => { const c = corners.pop(); return [c[0], 0.01, c[1]]; })());
+  const corners = mapSpawns(M).slice().sort(() => Math.random() - 0.5);
+  const spawns = G.players.map((_, k) => k === H.it ? M.it : (() => { const c = corners.pop() || [13, 13]; return [c[0], 0.01, c[1]]; })());
   H.phase = 'countdown'; H.cdEnd = now() + COUNTDOWN * 1000;
   emit({ t: 'round', round: H.round, it: H.it, alive: H.alive, spawns, cd: COUNTDOWN, map: M.id, clock: H.clock, bonus: H.bonus, gm: H.gm, team: H.team, ice: H.ice, rounds: H.rounds });
 }
@@ -3449,6 +4559,8 @@ function hostEndParty(why) {
   if (H.gm === 'infect') {
     if (why === 'time') for (const k of alive) if (!H.team[k]) { H.stats[k].pts += 3; H.stats[k].surv++; winners.push(k); }
     if (why === 'caught') for (const k of alive) if (H.team[k]) winners.push(k);
+  } else if (H.gm === 'crown') {
+    if (H.it >= 0 && H.stats[H.it]) { H.stats[H.it].pts += 5; winners.push(H.it); }
   } else {
     if (why === 'time') for (const k of alive) if (k !== H.it) { H.stats[k].pts += 2; winners.push(k); }
     if (why === 'caught' && H.stats[H.it]) { H.stats[H.it].pts += 4; winners.push(H.it); }
@@ -3473,6 +4585,12 @@ function hostTryTag(from, to) {
   if (H.gm === 'infect') {
     H.team[to] = true; H.stats[from].tags++; H.stats[from].pts++;
     emit({ t: 'tag', from, to, k: 'infect' }); hostCheckEnd(); return;
+  }
+  if (H.gm === 'crown') {
+    if (H.safe[to] && now() < H.safe[to]) return; // brief grace period after stealing the crown
+    H.it = from; H.safe[from] = now() + CROWN_SAFE * 1000; H.crownAcc = 0;
+    H.stats[from].tags++; H.stats[from].pts += 2;
+    emit({ t: 'tag', from, to, k: 'crown' }); return;
   }
   if (H.gm === 'freeze') {
     if (from === H.it) {
@@ -3514,6 +4632,11 @@ function hostTick() {
   }
   else if (H.phase === 'play' && H.gm !== 'classic') {
     if (H.stats[H.it]) H.stats[H.it].itTime += dt;
+    if (H.gm === 'crown' && H.it >= 0 && H.stats[H.it]) {
+      H.crownAcc = (H.crownAcc || 0) + dt;
+      while (H.crownAcc >= 1) { H.crownAcc -= 1; H.stats[H.it].pts++; }
+      G.stats = H.stats;
+    }
     if (t >= H.endAt) hostEndParty('time');
   }
   else if (H.phase === 'play') {
@@ -3574,7 +4697,7 @@ function leaveGame(silent) {
 }
 function pushSnap(i, s) {
   const arr = snaps[i];
-  arr.push({ t: now(), x: +s[0], y: +s[1], z: +s[2], yaw: +s[3], pitch: +s[4], anim: s[5] | 0, lean: +s[6] || 0, spd: +s[7] || 0, sw: s[8] | 0, c: s[9] | 0, w: s[10] | 0 });
+  arr.push({ t: now(), x: +s[0], y: +s[1], z: +s[2], yaw: +s[3], pitch: +s[4], anim: s[5] | 0, lean: +s[6] || 0, spd: +s[7] || 0, sw: s[8] | 0, c: s[9] | 0, w: s[10] | 0, tr: s[11] | 0 });
   if (arr.length > 40) arr.shift();
 }
 function snapLatestPos(i) { const a = snaps[i]; return a.length ? a[a.length - 1] : null; }
@@ -3586,10 +4709,10 @@ function sampleSnap(i, t) {
   if (!b || t <= a.t) return a;
   const k = clamp((t - a.t) / Math.max(1, b.t - a.t), 0, 1.3);
   if (Math.hypot(a.x - b.x, a.z - b.z) > 5) return k < 0.5 ? a : b;
-  return { x: lerp(a.x, b.x, k), y: lerp(a.y, b.y, k), z: lerp(a.z, b.z, k), yaw: angLerp(a.yaw, b.yaw, k), pitch: lerp(a.pitch, b.pitch, k), anim: k < 0.5 ? a.anim : b.anim, lean: b.lean, spd: b.spd, sw: b.sw, c: b.c, w: b.w };
+  return { x: lerp(a.x, b.x, k), y: lerp(a.y, b.y, k), z: lerp(a.z, b.z, k), yaw: angLerp(a.yaw, b.yaw, k), pitch: lerp(a.pitch, b.pitch, k), anim: k < 0.5 ? a.anim : b.anim, lean: b.lean, spd: b.spd, sw: b.sw, c: b.c, w: b.w, tr: b.tr };
 }
 function myState() {
-  return [r2(me.pos.x), r2(me.pos.y), r2(me.pos.z), r3(yaw), r3(pitch), animState(), animState() === 3 ? wrSide() : 0, r2(Math.hypot(me.vel.x, me.vel.z)), swipeCount, combo.n, myWeapon()];
+  return [r2(me.pos.x), r2(me.pos.y), r2(me.pos.z), r3(yaw), r3(pitch), animState(), animState() === 3 ? wrSide() : 0, r2(Math.hypot(me.vel.x, me.vel.z)), swipeCount, combo.n, myWeapon(), myTrail()];
 }
 let netAcc = 0;
 function netTick(dt) {
@@ -3600,7 +4723,7 @@ function netTick(dt) {
     H.latest[0] = G.alive[0] ? myState() : null;
     const a = [];
     for (let i = 0; i < G.players.length; i++) if (H.latest[i] && H.alive[i]) a.push([i, ...H.latest[i]]);
-    sendAll({ t: 'S', a, cl: H.clock.map(v => Math.round(v * 100) / 100), bn: Math.round((H.bonus || 0) * 100) / 100 });
+    sendAll({ t: 'S', a, cl: H.clock.map(v => Math.round(v * 100) / 100), bn: Math.round((H.bonus || 0) * 100) / 100, pt: H.gm === 'crown' ? H.stats.map(s => s.pts || 0) : undefined });
   }
 }
 
@@ -3616,7 +4739,7 @@ function onMsg(d) {
       G.gm = GMODES[d.gm] ? d.gm : 'classic'; G.rounds = d.rounds || ROUNDS;
       G.stats = []; for (const a of avatars) if (a) { scene.remove(a.root); if (a.trails) for (const tr of a.trails) { scene.remove(tr.mesh); tr.mesh.geometry.dispose(); tr.mesh.material.dispose(); } }
       avatars.length = 0;
-      for (let i = 0; i < 4; i++) snaps[i].length = 0;
+      for (let i = 0; i < MAX_PLAYERS; i++) snaps[i].length = 0;
       G.players.forEach((p, i) => { if (i !== G.my) avatars[i] = makeAvatar(i, p.name); });
       setArmColor(SLOTS[G.my].hex);
       break;
@@ -3628,6 +4751,7 @@ function onMsg(d) {
     case 'S':
       for (const e of d.a) { const i = e[0]; if (i !== G.my) pushSnap(i, e.slice(1)); }
       if (Array.isArray(d.cl) && NET.mode !== 'host') { G.clock = d.cl.slice(); G.bonus = +d.bn || 0; }
+      if (Array.isArray(d.pt) && NET.mode !== 'host') { d.pt.forEach((p, i) => { G.stats[i] = G.stats[i] || { pts: 0 }; G.stats[i].pts = p; }); }
       break;
     case 'tag': if (d.k && d.k !== 'new') applyPartyTag(d.from, d.to, d.k); else applyTag(d.from, d.to); break;
     case 'combo': feed(`${d.i === G.my ? '<b>You</b>' : nameHTML(d.i)} pulled off a <b style="color:#ffd27a">${d.n | 0}-trick combo</b>`); break;
@@ -3654,7 +4778,7 @@ function applyRound(d) {
   G.team = (d.team || []).slice(); G.ice = (d.ice || []).slice();
   if (d.map && loadMap(d.map)) for (const a of avatars) if (a) a.root.visible = false;
   $('results').classList.add('hidden'); $('lobby').classList.add('hidden'); if (lockerFrom === 'lobby') closeLocker(true);
-  for (let i = 0; i < 4; i++) snaps[i].length = 0;
+  for (let i = 0; i < MAX_PLAYERS; i++) snaps[i].length = 0;
   if (G.alive[G.my]) {
     const s = d.spawns[G.my]; spawnMe(s[0], s[1], s[2]);
     if (G.it === G.my) { yaw = Math.PI / 4 + Math.PI; }
@@ -3664,6 +4788,7 @@ function applyRound(d) {
   let itTxt = G.it === G.my ? `<div style="font-size:54px;color:#ff3d5a">YOU'RE IT!</div><div style="font-size:20px;color:#ffd27a">+${START_BONUS}s BONUS · gone once you tag</div>` : `<div style="font-size:44px">${nameHTML(G.it)} is IT</div>`;
   if (G.gm === 'infect') itTxt = G.it === G.my ? `<div style="font-size:54px;color:#4fe060">YOU'RE PATIENT ZERO</div><div style="font-size:20px;color:#c9ffd0">infect everyone in ${ROUND_TIME.infect}s</div>` : `<div style="font-size:44px">${nameHTML(G.it)} is infected</div><div style="font-size:20px;color:#c9d4ff">survive ${ROUND_TIME.infect}s · anyone tagged turns</div>`;
   if (G.gm === 'freeze') itTxt = G.it === G.my ? `<div style="font-size:54px;color:#7fe3ff">YOU'RE THE FREEZER</div><div style="font-size:20px;color:#d6f6ff">freeze every runner in ${ROUND_TIME.freeze}s</div>` : `<div style="font-size:44px">${nameHTML(G.it)} is the freezer</div><div style="font-size:20px;color:#c9d4ff">stay unfrozen · touch frozen teammates to thaw them</div>`;
+  if (G.gm === 'crown') itTxt = G.it === G.my ? `<div style="font-size:54px;color:#ffd23f">YOU HAVE THE CROWN!</div><div style="font-size:20px;color:#fff0b0">+1 pt every second · everyone is hunting you!</div>` : `<div style="font-size:44px">${nameHTML(G.it)} has the <span style="color:#ffd23f">CROWN</span></div><div style="font-size:20px;color:#c9d4ff">chase them down &amp; steal it for +2 pts!</div>`;
   popCenter(`<div style="font-size:18px;letter-spacing:6px;color:#9fb3ff">ROUND ${G.round} · ${esc(MAP.name.toUpperCase())}</div>${itTxt}`);
   if (G.it === G.my) Sfx.youreIt();
   updateScreens();
@@ -3718,6 +4843,22 @@ function applyPartyTag(from, to, k) {
       Sfx.tag(1); shake(0.25); flash('#d6f6ff', 0.3); fovPunch = 10; postHit = 0.5;
       popCenter('<div style="font-size:56px;color:#7fe3ff">FROZEN!</div><div style="font-size:22px">' + nameHTML(to) + '</div>');
     } else { Sfx.tag(near); feed(`${nameHTML(from)} froze ${nameHTML(to)}`); }
+  } else if (k === 'crown') {
+    const newKing = from >= 0 ? from : to;
+    G.it = newKing;
+    if (from >= 0) G.frozenUntil[to] = now() + FREEZE * 1000;
+    if (pos) burst(pos, 0xffd23f);
+    if (newKing === G.my) {
+      Sfx.tag(1); Sfx.go(); shake(0.25); flash('#ffd23f', 0.4); fovPunch = 10; postHit = 0.5;
+      popCenter('<div style="font-size:58px;color:#ffd23f">YOU STOLE THE CROWN!</div><div style="font-size:20px;color:#fff0b0">+2 pts · RUN!</div>');
+    } else if (from >= 0 && to === G.my) {
+      me.frozen = FREEZE; me.vel.set(0, me.vel.y, 0);
+      Sfx.tag(1); Sfx.youreIt(); shake(0.5); flash('#ff6a3a', 0.45); postHit = 1;
+      popCenter('<div style="font-size:58px;color:#ff8a4a">CROWN STOLEN!</div><div style="font-size:20px">taken by ' + nameHTML(from) + '</div>');
+    } else {
+      Sfx.tag(near);
+      feed(from >= 0 ? `${nameHTML(from)} stole the <b style="color:#ffd23f">CROWN</b> from ${nameHTML(to)}` : `${nameHTML(newKing)} claimed the <b style="color:#ffd23f">CROWN</b>`);
+    }
   } else if (k === 'thaw') {
     G.ice[to] = false;
     if (pos) for (let i = 0; i < 18; i++) spawnPart(pos.clone(), new THREE.Vector3(rand(-3, 3), rand(1, 5), rand(-3, 3)), 0xfff2b0, rand(0.3, 0.6), rand(0.2, 0.4), 8);
@@ -3732,9 +4873,9 @@ function applyPartyTag(from, to, k) {
 }
 function statsTable(st) {
   if (G.gm !== 'classic') {
-    const inf = G.gm === 'infect';
-    const rows = G.players.map((p, i) => ({ i, s: st[i] || { tags: 0, pts: 0, thaws: 0, surv: 0, top: 0 } })).sort((a, b) => (b.s.pts || 0) - (a.s.pts || 0));
-    return `<table class="st"><tr><th>PLAYER</th><th>POINTS</th><th>${inf ? 'INFECTIONS' : 'FREEZES'}</th><th>${inf ? 'SURVIVED' : 'THAWS'}</th><th>TOP SPEED</th><th>BEST COMBO</th></tr>${rows.map(r => `<tr><td>${nameHTML(r.i)}${G.alive[r.i] ? '' : ' <span style="color:#7a84ad;font-size:12px">LEFT</span>'}</td><td><b>${r.s.pts || 0}</b></td><td>${r.s.tags || 0}</td><td>${inf ? (r.s.surv || 0) + ' rd' : (r.s.thaws || 0)}</td><td>${(+r.s.top).toFixed(1)} m/s</td><td>${r.s.combo || 0}</td></tr>`).join('')}</table>`;
+    const inf = G.gm === 'infect', crn = G.gm === 'crown';
+    const rows = G.players.map((p, i) => ({ i, s: st[i] || { tags: 0, pts: 0, thaws: 0, surv: 0, itTime: 0, top: 0 } })).sort((a, b) => (b.s.pts || 0) - (a.s.pts || 0));
+    return `<table class="st"><tr><th>PLAYER</th><th>POINTS</th><th>${crn ? 'STEALS' : inf ? 'INFECTIONS' : 'FREEZES'}</th><th>${crn ? 'CROWN TIME' : inf ? 'SURVIVED' : 'THAWS'}</th><th>TOP SPEED</th><th>BEST COMBO</th></tr>${rows.map(r => `<tr><td>${nameHTML(r.i)}${G.alive[r.i] ? '' : ' <span style="color:#7a84ad;font-size:12px">LEFT</span>'}</td><td><b>${r.s.pts || 0}</b></td><td>${r.s.tags || 0}</td><td>${crn ? (+r.s.itTime || 0).toFixed(1) + 's' : inf ? (r.s.surv || 0) + ' rd' : (r.s.thaws || 0)}</td><td>${(+r.s.top).toFixed(1)} m/s</td><td>${r.s.combo || 0}</td></tr>`).join('')}</table>`;
   }
   const rows = G.players.map((p, i) => ({ i, s: st[i] || { tags: 0, itTime: 0, top: 0, outs: 0 } }));
   return `<table class="st"><tr><th>PLAYER</th><th>CLOCK-OUTS</th><th>TAGS</th><th>TIME AS IT</th><th>TOP SPEED</th><th>BEST COMBO</th></tr>${rows.map(r => `<tr><td>${nameHTML(r.i)}${G.alive[r.i] ? '' : ' <span style="color:#7a84ad;font-size:12px">LEFT</span>'}</td><td>${r.s.outs || 0}</td><td>${r.s.tags}</td><td>${r.s.itTime.toFixed(1)}s</td><td>${(+r.s.top).toFixed(1)} m/s</td><td>${r.s.combo || 0}</td></tr>`).join('')}</table>`;
@@ -3753,10 +4894,13 @@ function showRoundEnd(d) {
   popCenter('<div style="font-size:90px;color:#ffd23f">TIME!</div>');
 }
 function showPartyEnd(d) {
-  const won = d.winners.includes(G.my), inf = G.gm === 'infect';
+  const won = d.winners.includes(G.my), inf = G.gm === 'infect', crn = G.gm === 'crown';
   if (won) Sfx.win(); else Sfx.elim();
   let head, sub;
-  if (inf) {
+  if (crn) {
+    head = d.it === G.my ? '<span style="color:#ffd23f">YOU HELD THE CROWN!</span>' : (d.it >= 0 ? nameHTML(d.it) + ' held the crown' : 'TIME\'S UP');
+    sub = 'Holding the crown at the buzzer earns a +5 point bonus!';
+  } else if (inf) {
     if (d.why === 'time') { head = d.winners.length ? (won ? '<span style="color:#ffd23f">YOU SURVIVED!</span>' : d.winners.map(nameHTML).join(', ') + ' survived') : 'NOBODY SURVIVED'; sub = 'Survivors get +3 points.'; }
     else { head = '<span style="color:#4fe060">EVERYONE\'S INFECTED</span>'; sub = 'The infection wins this one.'; }
   } else {
@@ -3785,18 +4929,22 @@ function showChampion(d) {
   if (G.my >= 0) {
     const before = PROG.pts, gain = 1 + (mine ? 1 : 0);
     PROG.games++; if (mine) PROG.wins++; PROG.pts += gain;
-    const fresh = WEAPON_ORDER.filter(i => WEAPONS[i].need > before && WEAPONS[i].need <= PROG.pts);
-    if (fresh.length) { PROG.eq = fresh[fresh.length - 1]; equipFP(PROG.eq); }
+    const freshW = WEAPON_ORDER.filter(i => WEAPONS[i].need > before && WEAPONS[i].need <= PROG.pts);
+    const freshT = TRAIL_ORDER.filter(i => TRAILS[i].need > before && TRAILS[i].need <= PROG.pts);
+    if (freshW.length) { PROG.eq = freshW[freshW.length - 1]; equipFP(PROG.eq); }
+    if (freshT.length) PROG.tr = freshT[freshT.length - 1];
+    const fresh = [...freshW.map(i => ({ k: 'w', i })), ...freshT.map(i => ({ k: 't', i }))];
     saveProg();
-    const nx = nextWeapon(PROG.pts);
+    const nx = nextUnlock(PROG.pts);
     el.insertAdjacentHTML('beforeend', `<div style="margin-top:8px;font-weight:900;color:#ffd27a">+${gain} LOCKER POINT${gain > 1 ? 'S' : ''}${nx ? ` · ${nx.need - PROG.pts} more to unlock <span style="color:${RARITY[nx.rar].c}">${nx.name}</span>` : ' · EVERYTHING UNLOCKED!'}</div>`);
     if (fresh.length) setTimeout(() => showUnlocks(fresh), 1600);
   }
 }
 function showUnlocks(list) {
-  const i = list.shift(); if (i === undefined) return;
-  const W = WEAPONS[i], R = RARITY[W.rar], el = $('unlock');
-  el.innerHTML = `<div class="uc" style="--rc:${R.c}"><div class="rays"></div><h4>NEW WEAPON UNLOCKED!</h4><img src="${weaponIcon(i)}"><small>${R.n}</small><b>${esc(W.name)}</b><em>${esc(W.desc)}${list.length ? '' : ' · Equipped!'}</em></div>`;
+  const it = list.shift(); if (it === undefined) return;
+  const tr = it.k === 't', i = it.i, W = tr ? TRAILS[i] : WEAPONS[i], R = RARITY[W.rar], el = $('unlock');
+  const last = !list.some(o => o.k === it.k);
+  el.innerHTML = `<div class="uc" style="--rc:${R.c}"><div class="rays"></div><h4>NEW ${tr ? 'TRAIL' : 'WEAPON'} UNLOCKED!</h4><img src="${tr ? trailIcon(i) : weaponIcon(i)}"${tr ? ' style="border-radius:16px"' : ''}><small>${R.n}</small><b>${esc(W.name)}</b><em>${esc(W.desc)}${last ? ' · Equipped!' : ''}</em></div>`;
   el.classList.add('show'); Sfx.unlock(W.rar); confetti(R.c);
   clearTimeout(showUnlocks.t); showUnlocks.t = setTimeout(() => { el.classList.remove('show'); setTimeout(() => showUnlocks(list), 400); }, 3400);
 }
@@ -3864,6 +5012,7 @@ function handleEvents() {
     else if (e === 'mantle') { Sfx.mantle(); dipV -= 0.6; Sfx.breath(0.13 + exert * 0.06, false); }
     else if (e === 'walljump') { Sfx.walljump(); fovPunch = Math.max(fovPunch, 5); Sfx.breath(0.11 + exert * 0.06, false); }
     else if (e === 'wallrun') Sfx.wallrun();
+    else if (e === 'cornerboost') { Sfx.cornerboost(); fovPunch = Math.max(fovPunch, 7); Sfx.breath(0.11 + exert * 0.06, false); puff(5, 1.6, 0.5, 0.5); }
     else if (e === 'climb') { Sfx.mantle(); Sfx.breath(0.1 + exert * 0.06, false); fovPunch = Math.max(fovPunch, 2); }
     else if (e === 'turnkick') {
       Sfx.walljump(); fovPunch = Math.max(fovPunch, 6); Sfx.breath(0.12 + exert * 0.06, false);
@@ -3999,7 +5148,9 @@ function updateOrbitCam(dt, t) {
     camera.lookAt(tp.x, tp.y + 1.3, tp.z);
   } else {
     orbitA += dt * 0.06;
-    camera.position.set(Math.sin(orbitA) * 15.5, 9 + Math.sin(orbitA * 0.7) * 1.5, Math.cos(orbitA) * 15.5);
+    const rad = MAP ? Math.max(15.5, MAP.A * 0.85) : 15.5;
+    const hgt = MAP ? Math.max(9, MAP.A * 0.45) : 9;
+    camera.position.set(Math.sin(orbitA) * rad, hgt + Math.sin(orbitA * 0.7) * 1.5, Math.cos(orbitA) * rad);
     camera.lookAt(0, 2.5, 0);
   }
   if (Math.abs(camera.fov - SET.fov) > 0.01) { camera.fov = SET.fov; curFov = SET.fov; camera.updateProjectionMatrix(); }
@@ -4036,10 +5187,10 @@ function updateHUD(dt, t) {
   if (party && (G.phase === 'countdown' || G.phase === 'play')) {
     // infection / freeze tag: one shared round timer
     const rem = G.phase === 'play' ? Math.max(0, (G.endAt - t) / 1000) : ROUND_TIME[G.gm], sec = Math.ceil(rem);
-    const iced = isIced(G.my), hunter = isHunter(G.my);
-    const lbl = amSpectating() ? 'ROUND TIME' : G.gm === 'infect' ? (hunter ? 'INFECT EVERYONE' : 'SURVIVE') : iced ? 'FROZEN · WAIT FOR A THAW' : hunter ? 'FREEZE EVERYONE' : 'SURVIVE · THAW TEAMMATES';
+    const iced = isIced(G.my), hunter = isHunter(G.my), king = G.gm === 'crown' && G.it === G.my;
+    const lbl = amSpectating() ? 'ROUND TIME' : G.gm === 'crown' ? (king ? 'HOLD THE CROWN · +1 PT/S' : 'STEAL THE CROWN') : G.gm === 'infect' ? (hunter ? 'INFECT EVERYONE' : 'SURVIVE') : iced ? 'FROZEN · WAIT FOR A THAW' : hunter ? 'FREEZE EVERYONE' : 'SURVIVE · THAW TEAMMATES';
     hudEls.timer.innerHTML = clkTxt(rem) + `<small>${lbl}</small>`;
-    hudEls.timer.classList.toggle('it', hunter);
+    hudEls.timer.classList.toggle('it', G.gm === 'crown' ? king : hunter);
     hudEls.timer.classList.toggle('low', G.phase === 'play' && rem <= 10);
     if (G.phase === 'play' && rem <= 10 && sec !== lastTick) { lastTick = sec; if (sec > 0) Sfx.tick(); }
     if (G.phase === 'countdown') { const left = Math.ceil((G.cdEnd - t) / 1000); if (left !== G.lastCdShown && left > 0 && left <= COUNTDOWN) { G.lastCdShown = left; Sfx.beep(); if (t > G.cdEnd - (COUNTDOWN - 0.6) * 1000) popCenter(`<div style="font-size:120px">${left}</div>`); } }
@@ -4062,7 +5213,10 @@ function updateHUD(dt, t) {
   if (party && (G.phase === 'play' || G.phase === 'countdown') && !amSpectating()) {
     bn.classList.remove('hidden');
     const alive = G.players.map((_, i) => i).filter(i => G.alive[i]);
-    if (G.gm === 'infect') {
+    if (G.gm === 'crown') {
+      if (G.it === G.my) { bn.className = 'crown'; bn.innerHTML = `YOU HAVE THE CROWN · +1 PT/S · RUN!`; }
+      else { bn.className = 'run'; bn.innerHTML = me.frozen > 0 ? `STUNNED · GO IN ${me.frozen.toFixed(1)}` : `STEAL THE CROWN FROM ${nameHTML(G.it)}!`; }
+    } else if (G.gm === 'infect') {
       const left = alive.filter(i => !G.team[i]).length;
       if (isHunter(G.my)) { bn.className = 'inf'; bn.innerHTML = me.frozen > 0 ? `INFECTED · GO IN ${me.frozen.toFixed(1)}` : `INFECTED · ${left} SURVIVOR${left === 1 ? '' : 'S'} LEFT`; }
       else { bn.className = 'run'; bn.innerHTML = `SURVIVE! ${alive.length - left} infected · ${left} left`; }
@@ -4081,12 +5235,13 @@ function updateHUD(dt, t) {
     bn.innerHTML = G.spectate >= 0 ? `SPECTATING ${nameHTML(G.spectate)} · click to switch` : 'SPECTATING';
   } else bn.classList.add('hidden');
   // player list
+  hudEls.plist.classList.toggle('many', G.players.length > 4);
   let pl = '';
   if (party) pl = G.players.map((p, i) => {
-    const r = inRound() && G.alive[i], hunt = r && isHunter(i), ice = r && isIced(i);
-    const badge = hunt ? (G.gm === 'infect' ? '<span class="tagb inf">INF</span>' : '<span class="tagb">IT</span>') : ice ? '<span class="tagb ice">ICE</span>' : '';
+    const r = inRound() && G.alive[i], hunt = r && (G.gm === 'crown' ? G.it === i : isHunter(i)), ice = r && isIced(i);
+    const badge = hunt ? (G.gm === 'crown' ? '<span class="tagb crown">CROWN</span>' : G.gm === 'infect' ? '<span class="tagb inf">INF</span>' : '<span class="tagb">IT</span>') : ice ? '<span class="tagb ice">ICE</span>' : '';
     const pts = (G.stats[i] && G.stats[i].pts) || 0;
-    return `<div class="pl ${G.alive[i] ? '' : 'out'} ${hunt ? 'itnow' : ''}" style="--c:${pcss(i)}">${esc(p.name)}${i === G.my ? ' (you)' : ''}${badge}<span class="clk" style="${badge ? 'margin-left:8px' : ''}">${pts} pt</span></div>`;
+    return `<div class="pl ${G.alive[i] ? '' : 'out'} ${hunt ? (G.gm === 'crown' ? 'crownnow' : 'itnow') : ''}" style="--c:${pcss(i)}">${esc(p.name)}${i === G.my ? ' (you)' : ''}${badge}<span class="clk" style="${badge ? 'margin-left:8px' : ''}">${pts} pt</span></div>`;
   }).join('');
   else if (online) pl = G.players.map((p, i) => { const itNow = G.alive[i] && G.it === i && inRound(); return `<div class="pl ${G.alive[i] ? '' : 'out'} ${itNow ? 'itnow' : ''}" style="--c:${pcss(i)}">${esc(p.name)}${i === G.my ? ' (you)' : ''}${itNow ? '<span class="tagb">IT</span>' : ''}${inRound() && G.alive[i] ? `<span class="clk" style="${itNow ? 'margin-left:8px' : ''}">${clkTxt(G.clock[i] ?? IT_CLOCK)}s</span>` : ''}</div>`; }).join('');
   if (pl !== lastPlist) { hudEls.plist.innerHTML = pl; lastPlist = pl; }
@@ -4104,6 +5259,7 @@ function updateHUD(dt, t) {
   let hint = '';
   $('techs').classList.toggle('hidden', !practice);
   if (practice) hint = 'Practice mode · Esc for menu';
+  else if (online && G.phase === 'play' && G.gm === 'crown' && G.alive[G.my]) hint = G.it === G.my ? 'You have the Crown! Keep moving to rack up points.' : 'Click to swipe-steal the Crown, or run right into them.';
   else if (online && G.phase === 'play' && G.alive[G.my] && isHunter(G.my) && me.frozen <= 0) hint = 'Click to swipe-tag. You can also just run into them.';
   else if (online && G.phase === 'play' && G.gm === 'freeze' && G.alive[G.my] && !isIced(G.my) && hasTagAction()) hint = 'Run into a frozen teammate (or click near them) to thaw them.';
   if (!locked && inMatchView()) hint = 'Click to play';
@@ -4181,7 +5337,7 @@ function showLobby() {
 }
 function renderLobby() {
   let html = '';
-  for (let i = 0; i < 4; i++) {
+  for (let i = 0; i < MAX_PLAYERS; i++) {
     const p = G.players[i];
     if (p) html += `<div class="card" style="--c:${SLOTS[i].css}"><div class="av"></div><b>${esc(p.name)}</b><small>${i === 0 ? 'HOST' : 'RUNNER'}${i === G.my ? ' · YOU' : ''}</small></div>`;
     else html += `<div class="card empty"><b style="color:#5a64a0">OPEN</b><small>WAITING…</small></div>`;
@@ -4191,10 +5347,10 @@ function renderLobby() {
   $('startBtn').classList.toggle('hidden', !host);
   $('mapSel').value = H.mapChoice; $('mapSel').disabled = !host;
   $('modeSel').value = H.gm; $('modeSel').disabled = !host;
-  $('modeDesc').textContent = GMODES[H.gm].desc + (H.gm !== 'classic' && G.players.length < 3 ? ' Best with 3-4 players.' : '');
+  $('modeDesc').textContent = GMODES[H.gm].desc + (H.gm !== 'classic' && G.players.length < 3 ? ' Best with 3–8 players.' : '');
   $('startBtn').disabled = G.players.length < 2;
   $('startBtn').style.opacity = G.players.length < 2 ? 0.45 : 1;
-  lobbyStatus(host ? (G.players.length < 2 ? 'Send the code to your friends. You need at least 2 players.' : `${G.players.length} players ready. Start when everyone's in!`) : 'Waiting for the host to start the match…');
+  lobbyStatus(host ? (G.players.length < 2 ? 'Send the code to your friends. You need at least 2 players.' : `${G.players.length}/${MAX_PLAYERS} players ready. Start when everyone's in!`) : 'Waiting for the host to start the match…');
 }
 function backToTitle() {
   G.mode = 'menu'; G.phase = 'none'; G.alive = []; G.it = -1; G.team = []; G.ice = [];
@@ -4210,7 +5366,8 @@ function startPractice() {
   G.mode = 'practice'; G.phase = 'practice'; G.it = -1;
   setArmColor(SLOTS[0].hex);
   loadMap($('mapPick').value);
-  spawnMe(13, 0.01, 13);
+  const sp0 = mapSpawns(MAP)[0];
+  spawnMe(sp0[0], 0.01, sp0[1]);
   $('title').classList.add('hidden'); showHUD();
   lockPointer();
 }
@@ -4220,11 +5377,11 @@ $('nameIn').value = SET.name;
 const mapOpts = MAPS.map(m => `<option value="${m.id}">${m.name} · ${m.desc}</option>`).join('');
 $('mapPick').innerHTML = mapOpts; $('mapPick').value = MAP.id;
 $('mapPick').onchange = e => { loadMap(e.target.value); localStorage.setItem('tagrush-map', MAP.id); e.target.blur(); };
-$('mapSel').innerHTML = '<option value="rotate">Rotate: new map every round</option><option value="random">Random every round</option>' + MAPS.map(m => `<option value="${m.id}">${m.name}</option>`).join('');
+$('mapSel').innerHTML = '<option value="rotate">Rotate: new map every round</option><option value="random">Random every round</option>' + MAPS.map(m => `<option value="${m.id}">${m.name}${m.big ? ' · BIG (5–8P)' : ''}</option>`).join('');
 $('modeSel').innerHTML = Object.entries(GMODES).map(([k, m]) => `<option value="${k}">${m.name}</option>`).join('');
 $('modeSel').onchange = e => { if (NET.mode !== 'host') return; H.gm = GMODES[e.target.value] ? e.target.value : 'classic'; hostSendLobby(); e.target.blur(); };
 $('mapSel').onchange = e => { if (NET.mode !== 'host') return; H.mapChoice = e.target.value; if (!['rotate', 'random'].includes(H.mapChoice)) loadMap(H.mapChoice); hostSendLobby(); e.target.blur(); };
-$('mapBtn').onclick = e => { e.currentTarget.blur(); const i = MAPS.indexOf(MAP); loadMap(MAPS[(i + 1) % MAPS.length].id); localStorage.setItem('tagrush-map', MAP.id); $('mapPick').value = MAP.id; spawnMe(13, 0.01, 13); popCenter(`<div style="font-size:52px">${esc(MAP.name)}</div>`); lockPointer(); };
+$('mapBtn').onclick = e => { e.currentTarget.blur(); const i = MAPS.indexOf(MAP); loadMap(MAPS[(i + 1) % MAPS.length].id); localStorage.setItem('tagrush-map', MAP.id); $('mapPick').value = MAP.id; const sp0 = mapSpawns(MAP)[0]; spawnMe(sp0[0], 0.01, sp0[1]); popCenter(`<div style="font-size:52px">${esc(MAP.name)}</div>`); lockPointer(); };
 $('nameIn').addEventListener('change', saveName);
 $('hostBtn').onclick = e => { e.currentTarget.blur(); hostGame(); };
 $('joinBtn').onclick = e => { e.currentTarget.blur(); joinGame($('codeIn').value); };
@@ -4234,8 +5391,32 @@ $('leaveBtn').onclick = () => leaveGame();
 $('quitBtn').onclick = () => { if (G.mode === 'practice') backToTitle(); else leaveGame(); };
 $('resumeBtn').onclick = () => lockPointer();
 $('copyBtn').onclick = () => { navigator.clipboard && navigator.clipboard.writeText(inviteLink()).then(() => { $('copyBtn').textContent = 'LINK COPIED!'; setTimeout(() => $('copyBtn').textContent = 'COPY INVITE LINK', 1400); }).catch(() => { }); };
-let lockerFrom = null;
+let lockerFrom = null, lockerTab = 'w';
+// trail preview: a glowing swoosh drawn in the trail's colours
+const trailIconCache = {};
+function trailIcon(i) {
+  if (trailIconCache[i]) return trailIconCache[i];
+  const D = TRAILS[i], c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d');
+  const css = h => '#' + h.toString(16).padStart(6, '0');
+  const bg = g.createRadialGradient(64, 64, 4, 64, 64, 90); bg.addColorStop(0, '#141a3a'); bg.addColorStop(1, '#05070f'); g.fillStyle = bg; g.fillRect(0, 0, 128, 128);
+  const rain = D.mode >= 3, a = D.mode < 0 ? '#3da9ff' : css(D.c ?? 0xffffff), b = D.mode < 0 ? '#ffc640' : css(D.c2 ?? D.c ?? 0xffffff);
+  const grad = g.createLinearGradient(110, 30, 14, 100);
+  if (rain) for (let k = 0; k <= 6; k++) grad.addColorStop(k / 6, `hsl(${k * 55},100%,60%)`);
+  else if (D.mode < 0) { grad.addColorStop(0, a); grad.addColorStop(0.5, b); grad.addColorStop(1, 'hsl(300,100%,62%)'); }
+  else { grad.addColorStop(0, a); grad.addColorStop(1, b); }
+  g.globalCompositeOperation = 'lighter'; g.lineCap = 'round';
+  for (const [w, al, bl] of [[26, 0.25, 22], [14, 0.6, 10], [5, 1, 0]]) {
+    g.globalAlpha = al; g.shadowBlur = bl; g.shadowColor = rain ? '#ff6ae0' : a; g.strokeStyle = grad; g.lineWidth = w;
+    g.beginPath(); g.moveTo(112, 26); g.bezierCurveTo(70, 34, 70, 92, 16, 102); g.stroke();
+  }
+  g.globalAlpha = 1; g.shadowBlur = 0; g.strokeStyle = '#fff'; g.lineWidth = 2; g.beginPath(); g.moveTo(112, 26); g.bezierCurveTo(70, 34, 70, 92, 16, 102); g.stroke();
+  if (D.mode === 4 || D.mode === 1 || D.mode === 5) for (let k = 0; k < 18; k++) { const u = Math.random(), x = 112 - u * 96 + (Math.random() - 0.5) * 30, y = 26 + u * 76 + (Math.random() - 0.5) * 30; g.fillStyle = D.mode === 4 ? '#fff' : b; g.globalAlpha = 0.5 + Math.random() * 0.5; g.fillRect(x, y, 2 + Math.random() * 2, 2 + Math.random() * 2); }
+  return trailIconCache[i] = c.toDataURL();
+}
 function renderLocker() {
+  $('tabW').classList.toggle('on', lockerTab === 'w'); $('tabT').classList.toggle('on', lockerTab === 't');
+  $('wdesc').innerHTML = '';
+  if (lockerTab === 't') return renderTrailLocker();
   const nx = nextWeapon(PROG.pts), prev = WEAPONS[[...WEAPON_ORDER].reverse().find(i => WEAPONS[i].need <= PROG.pts)];
   $('xpText').innerHTML = `${PROG.pts} LOCKER POINTS · ${PROG.games} matches · ${PROG.wins} wins` + (nx ? ` · next: <span style="color:${RARITY[nx.rar].c}">${nx.name}</span> at ${nx.need}` : ' · ALL UNLOCKED');
   $('xpBar').style.width = (nx ? clamp((PROG.pts - prev.need) / (nx.need - prev.need), 0, 1) * 100 : 100) + '%';
@@ -4249,6 +5430,21 @@ function renderLocker() {
     c.onclick = () => { if (!weaponUnlocked(i)) return; PROG.eq = i; saveProg(); equipFP(i); Sfx.init(); Sfx.wswing(W.snd); renderLocker(); };
   }
 }
+function renderTrailLocker() {
+  const nx = TRAILS[TRAIL_ORDER.find(i => TRAILS[i].need > PROG.pts)], prev = TRAILS[[...TRAIL_ORDER].reverse().find(i => TRAILS[i].need <= PROG.pts)];
+  $('xpText').innerHTML = `${PROG.pts} LOCKER POINTS · ${PROG.games} matches · ${PROG.wins} wins` + (nx ? ` · next trail: <span style="color:${RARITY[nx.rar].c}">${nx.name}</span> at ${nx.need}` : ' · ALL TRAILS UNLOCKED');
+  $('xpBar').style.width = (nx ? clamp((PROG.pts - prev.need) / (nx.need - prev.need), 0, 1) * 100 : 100) + '%';
+  $('wgrid').innerHTML = TRAIL_ORDER.map(i => { const D = TRAILS[i], R = RARITY[D.rar], un = trailUnlocked(i);
+    return `<div class="wcard tc r${D.rar} ${un ? '' : 'lock'} ${myTrail() === i ? 'eq' : ''}" data-i="${i}" style="--rc:${R.c}"><img src="${trailIcon(i)}"><b>${un ? esc(D.name) : '???'}</b><small>${R.n}</small>${un ? '' : `<span class="lk">${D.need} PTS</span>`}</div>`;
+  }).join('');
+  for (const c of $('wgrid').children) {
+    const i = +c.dataset.i, D = TRAILS[i];
+    c.onmouseenter = () => { $('wdesc').innerHTML = trailUnlocked(i) ? `<b style="color:${RARITY[D.rar].c}">${esc(D.name)}</b> · ${esc(D.desc)}` : `Locked · reach ${D.need} points to unlock this ${RARITY[D.rar].n.toLowerCase()} trail`; };
+    c.onclick = () => { if (!trailUnlocked(i)) return; PROG.tr = i; saveProg(); Sfx.init(); Sfx.unlock(0); renderLocker(); };
+  }
+}
+$('tabW').onclick = e => { e.currentTarget.blur(); lockerTab = 'w'; renderLocker(); };
+$('tabT').onclick = e => { e.currentTarget.blur(); lockerTab = 't'; renderLocker(); };
 function openLocker(from) {
   lockerFrom = from; Sfx.init();
   if (from === 'title') $('title').classList.add('hidden');
@@ -4348,7 +5544,7 @@ function frame() {
     if (n >= 24) acc = 0;
     handleEvents();
     updateCombo(dt);
-    if (me.pos.y < -20) spawnMe(13, 0.01, 13);
+    if (me.pos.y < -20) { const sp0 = mapSpawns(MAP)[0]; spawnMe(sp0[0], 0.01, sp0[1]); }
     const hsNow = Math.hypot(me.vel.x, me.vel.z);
     exert = clamp(exert + dt * (hsNow > 7 ? 0.2 : hsNow > 3 ? -0.04 : -0.15), 0, 1);
     slidePuffT -= dt;
@@ -4370,27 +5566,29 @@ function frame() {
     A.root.visible = !!s;
     if (!s) { if (A.trails) for (const tr of A.trails) tr.mesh.visible = false; continue; }
     const fz = G.frozenUntil[i] ? Math.max(0, (G.frozenUntil[i] - t) / 1000) : 0;
-    const roleI = isIced(i) ? 'ice' : G.gm === 'infect' && G.team[i] ? 'inf' : '';
-    animateAvatar(A, s, dt, t / 1000, isHunter(i) && G.phase !== 'results' && G.phase !== 'champion', fz, roleI);
+    const roleI = isIced(i) ? 'ice' : G.gm === 'infect' && G.team[i] ? 'inf' : G.gm === 'crown' && G.it === i ? 'crown' : '';
+    const featured = (G.gm === 'crown' ? G.it === i : isHunter(i)) && G.phase !== 'results' && G.phase !== 'champion';
+    animateAvatar(A, s, dt, t / 1000, featured, fz, roleI);
     if (G.it === i && G.gm !== 'infect' && G.phase !== 'champion') itPos = A.root.position;
   }
   if (G.mode === 'online' && G.it === G.my && G.gm !== 'infect' && inRound() && G.alive[G.my]) itPos = me.pos;
   if (itPos && G.phase !== 'champion') {
+    const itCol = G.gm === 'crown' ? 0xffc830 : 0xff2a3a;
+    itLight.color.setHex(itCol);
     itLight.position.set(itPos.x, itPos.y + 1.6, itPos.z); itLight.intensity = 14 + Math.sin(t / 90) * 4;
     trailAcc += dt;
-    if (itPos !== me.pos && trailAcc > 0.025) { trailAcc = 0; spawnPart(new THREE.Vector3(itPos.x + rand(-.15, .15), itPos.y + rand(0.6, 1.5), itPos.z + rand(-.15, .15)), new THREE.Vector3(0, 0.4, 0), 0xff2a3a, 0.55, 0.5); }
+    if (itPos !== me.pos && trailAcc > 0.025) { trailAcc = 0; spawnPart(new THREE.Vector3(itPos.x + rand(-.15, .15), itPos.y + rand(0.6, 1.5), itPos.z + rand(-.15, .15)), new THREE.Vector3(0, 0.4, 0), itCol, 0.55, 0.5); }
   } else itLight.intensity = 0;
   // your own combo trail + sparks (visible when you glance back, wall-run or slide)
   {
     const slot = G.my >= 0 ? G.my : 0, myCol = SLOTS[slot].hex;
-    if (!myTrails || myTrails.col !== myCol) {
-      if (myTrails) for (const tr of myTrails) { scene.remove(tr.mesh); tr.mesh.geometry.dispose(); tr.mesh.material.dispose(); }
-      myTrails = [makeTrail(myCol, false, true), makeTrail(myCol, true, true)]; myTrails.col = myCol;
-    }
+    if (!myTrails) myTrails = [makeTrail(myCol, false, true), makeTrail(myCol, true, true)];
+    const myTi = myTrail();
+    if (myTrails.col !== myCol || myTrails.ti !== myTi) { myTrails.col = myCol; myTrails.ti = myTi; for (const tr of myTrails) setTrailStyle(tr, myTi, myCol); }
     const on = simulate && !amSpectating() && G.mode !== 'menu';
     const hsMe = Math.hypot(me.vel.x, me.vel.z);
     for (const tr of myTrails) updateTrail(tr, me.pos.x, me.pos.y + 1.0, me.pos.z, hsMe, dt, on, on ? combo.n : 0, t / 1000);
-    if (on) comboFx(myFx, me.pos.x, me.pos.y - 0.3, me.pos.z, me.vel.x, me.vel.z, combo.n, myCol, dt, t / 1000);
+    if (on) comboFx(myFx, me.pos.x, me.pos.y - 0.3, me.pos.z, me.vel.x, me.vel.z, combo.n, myCol, dt, t / 1000, myTi);
   }
   if (simulate && !amSpectating()) {
     const hs = Math.hypot(me.vel.x, me.vel.z), myTier = comboTier(combo.n);
@@ -4431,7 +5629,7 @@ function frame() {
   if (window.__snapReq) { window.__snapReq(canvas.toDataURL('image/jpeg', 0.88)); window.__snapReq = null; }
 }
 frame();
-window.__tr = { me, G, H, NET, input, combo, setSwing: v => { swipeT = v; swingLen = 0.3; }, setInspect: (k, t) => { inspectKind = k; inspectT = t; }, startInspect, PROG, equipFP, showChampion, armCam, getFP: () => fpWeapon, arms, getYaw: () => yaw, setLook: (y, p) => { yaw = y; pitch = p; }, boxes, physStep, startPractice, setLocked: v => { locked = v; updateScreens(); }, swipe, hostTryTag, pushSnap, loadMap, composer, gtao, grade, bloom, applyQuality, SET, renderer, scene, camera, makeAvatar, animateAvatar };
+window.__tr = { me, G, H, NET, input, combo, IP, INSPECTS, setSwing: v => { swipeT = v; swingLen = 0.3; }, setInspect: (k, t, hold) => { inspectId = k; inspectT = t; inspectPrev = t; inspectHold = hold ? t : -1; }, startInspect, PROG, equipFP, showChampion, armCam, getFP: () => fpWeapon, arms, getYaw: () => yaw, setLook: (y, p) => { yaw = y; pitch = p; }, boxes, physStep, startPractice, setLocked: v => { locked = v; updateScreens(); }, swipe, hostTryTag, pushSnap, loadMap, composer, gtao, grade, bloom, applyQuality, SET, renderer, scene, camera, makeAvatar, animateAvatar };
 </script>
 </body>
 </html>
