@@ -1477,16 +1477,16 @@ function makeAvatar(i, name) {
   // ---- head: helmet shell + mask + wraparound visor + headband tails ----
   const head = new THREE.Group(); head.position.y = 0.7; spine.add(head);
   const mask = lathe([[0, -0.03], [0.075, -0.02], [0.1, 0.03], [0.115, 0.1], [0.12, 0.16], [0.105, 0.23], [0.06, 0.27], [0, 0.28]], dark, 20); mask.scale.z = 1.08; head.add(mask);
-  const shell = sh_(new THREE.Mesh(new THREE.SphereGeometry(0.135, 24, 14, 0, Math.PI * 2, 0, Math.PI * 0.56), mat)); shell.scale.set(1, 1.05, 1.12); shell.position.y = 0.14; head.add(shell);
-  const vz = new THREE.Mesh(new THREE.SphereGeometry(0.128, 24, 6, Math.PI * 1.5 - 0.9, 1.8, Math.PI / 2 - 0.18, 0.3), visor); vz.scale.set(1, 1.05, 1.13); vz.position.y = 0.14; head.add(vz);
+  const shell = sh_(new THREE.Mesh(new THREE.SphereGeometry(0.135, 24, 12, 0, Math.PI * 2, 0, Math.PI * 0.4), mat)); shell.scale.set(1, 1.05, 1.12); shell.position.y = 0.14; head.add(shell);
+  const vz = new THREE.Mesh(new THREE.SphereGeometry(0.137, 24, 6, Math.PI * 1.5 - 1.0, 2.0, Math.PI * 0.38, 0.2 * Math.PI), visor); vz.scale.set(1, 1.05, 1.13); vz.position.y = 0.14; head.add(vz);
   for (const s of [-1, 1]) {
     const pod = sh_(new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.03, 16).rotateZ(Math.PI / 2), mat)); pod.position.set(s * 0.125, 0.13, 0.01); head.add(pod);
     const pr = new THREE.Mesh(new THREE.TorusGeometry(0.026, 0.005, 6, 16).rotateY(Math.PI / 2), glow); pr.position.set(s * 0.142, 0.13, 0.01); head.add(pr);
   }
   const fin = rbox(0.025, 0.04, 0.18, 0.01, dark); fin.position.set(0, 0.28, 0.03); head.add(fin);
-  const band = new THREE.Mesh(new THREE.TorusGeometry(0.128, 0.012, 6, 28).rotateX(Math.PI / 2), glow); band.scale.z = 1.13; band.position.y = 0.205; head.add(band);
+  const band = new THREE.Mesh(new THREE.TorusGeometry(0.128, 0.012, 6, 28).rotateX(Math.PI / 2), glow); band.scale.z = 1.13; band.position.y = 0.215; head.add(band);
   const tails = new THREE.Group(); tails.position.set(0, 0.2, 0.145); head.add(tails);
-  for (const s of [-1, 1]) { const tl = new THREE.Mesh(new THREE.BoxGeometry(0.035, 0.008, 0.26), glow); tl.position.set(s * 0.025, 0, 0.13); tl.rotation.y = s * 0.12; tails.add(tl); }
+  for (const s of [-1, 1]) { const tl = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.007, 0.2), glow); tl.position.set(s * 0.022, 0, 0.1); tl.rotation.y = s * 0.12; tails.add(tl); }
   // ---- arms ----
   const mkArm = s => {
     const sh = new THREE.Group(); sh.position.set(s * 0.27, 0.53, 0); spine.add(sh);
