@@ -64,6 +64,10 @@ kbd{display:inline-block;min-width:26px;text-align:center;font:800 12px 'Segoe U
 #banner.it{background:rgba(255,30,60,.85);animation:itp .6s infinite alternate;box-shadow:0 0 30px rgba(255,30,60,.6)}
 @keyframes itp{to{background:rgba(255,80,40,.9)}}
 #banner.run{background:rgba(10,14,35,.6)}
+#banner.inf{background:rgba(40,150,60,.85);box-shadow:0 0 24px rgba(60,200,80,.45)}
+#banner.ice{background:rgba(90,170,220,.8)}
+.pl .tagb.inf{background:#3fb84f}
+.pl .tagb.ice{background:#5ab4e0}
 #plist{position:absolute;top:16px;right:16px;display:flex;flex-direction:column;gap:6px}
 .pl{display:flex;align-items:center;gap:8px;background:rgba(10,14,35,.62);padding:6px 12px 6px 8px;border-radius:9px;font-weight:800;font-size:15px;min-width:170px;border-left:4px solid var(--c)}
 .pl .tagb{margin-left:auto;font-size:11px;font-weight:900;letter-spacing:1px;padding:2px 7px;border-radius:5px;background:#ff2a4a}
@@ -114,6 +118,36 @@ table.st td:first-child{text-align:left}
 .slider{display:grid;grid-template-columns:150px 1fr 54px;gap:12px;align-items:center;margin:12px 0;font-weight:700}
 input[type=range]{width:100%;accent-color:#ff3d6e}
 #pause .panel,#settings .panel{width:440px;text-align:center}
+#locker .panel{width:880px;max-height:94vh;overflow:auto;text-align:center}
+#locker .xp{margin:4px auto 0;width:70%;height:12px;border-radius:8px;background:rgba(255,255,255,.08);overflow:hidden}
+#locker .xp i{display:block;height:100%;background:linear-gradient(90deg,#ff3d6e,#ffb02e)}
+.wgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin:16px 0 8px}
+.wcard{position:relative;border-radius:14px;padding:8px 6px 10px;background:rgba(255,255,255,.04);border:2px solid var(--rc);cursor:pointer;transition:transform .1s,box-shadow .15s}
+.wcard:hover{transform:translateY(-3px)}
+.wcard img{width:100%;aspect-ratio:1;display:block}
+.wcard b{display:block;font-style:italic;font-size:15px;margin-top:2px}
+.wcard small{color:var(--rc);font-weight:900;font-size:11px;letter-spacing:1px}
+.wcard.eq{box-shadow:0 0 0 3px #fff,0 0 26px var(--rc);background:rgba(255,255,255,.1)}
+.wcard.eq::after{content:'EQUIPPED';position:absolute;top:8px;left:8px;font-size:10px;font-weight:900;background:#fff;color:#111;padding:2px 6px;border-radius:6px}
+.wcard.lock{cursor:default}
+.wcard.lock img{filter:brightness(0) drop-shadow(0 0 1px rgba(255,255,255,.5));opacity:.55}
+.wcard .lk{position:absolute;top:8px;right:8px;font-size:11px;font-weight:900;background:rgba(0,0,0,.6);padding:3px 7px;border-radius:8px;color:#ffd27a}
+.wcard.r4:not(.lock){background:linear-gradient(160deg,rgba(255,79,216,.18),rgba(80,60,255,.14),rgba(32,216,255,.14))}
+.wcard.r3:not(.lock){background:linear-gradient(160deg,rgba(255,176,46,.16),rgba(255,90,20,.08))}
+#wdesc{min-height:22px;color:#c9d4ff;font-weight:700}
+#unlock{position:fixed;left:50%;top:7%;transform:translateX(-50%);z-index:40;pointer-events:none;text-align:center;opacity:0;transition:opacity .35s}
+#unlock.show{opacity:1}
+#unlock .uc{position:relative;width:300px;padding:14px 18px 18px;border-radius:20px;background:rgba(10,12,32,.9);border:3px solid var(--rc);box-shadow:0 0 50px var(--rc),0 20px 60px rgba(0,0,0,.6);animation:upop .55s cubic-bezier(.2,1.6,.4,1)}
+#unlock .uc h4{margin:0;font-size:15px;letter-spacing:3px;color:#fff;font-style:italic}
+#unlock .uc .rays{position:absolute;left:50%;top:44%;width:420px;height:420px;margin:-210px 0 0 -210px;background:repeating-conic-gradient(from 0deg,var(--rc) 0 8deg,transparent 8deg 24deg);opacity:.22;border-radius:50%;animation:spin 6s linear infinite;-webkit-mask:radial-gradient(circle,#000 20%,transparent 68%);mask:radial-gradient(circle,#000 20%,transparent 68%);z-index:-1}
+#unlock .uc img{width:190px;height:190px;animation:bob 2s ease-in-out infinite}
+#unlock .uc b{display:block;font-size:30px;font-style:italic;font-weight:900}
+#unlock .uc small{display:block;color:var(--rc);font-weight:900;letter-spacing:2px}
+#unlock .uc em{display:block;color:#9fb3ff;font-size:13px;margin-top:6px}
+@keyframes upop{from{transform:scale(.3) rotate(-8deg);opacity:0}to{transform:none;opacity:1}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes bob{50%{transform:translateY(-8px) rotate(4deg)}}
+
 #pause h2,#settings h2{font-size:40px;font-weight:900;font-style:italic;margin-bottom:12px}
 </style>
 </head>
@@ -151,6 +185,7 @@ input[type=range]{width:100%;accent-color:#ff3d6e}
       <div class="row"><input type="text" id="codeIn" maxlength="200" placeholder="ROOM CODE OR LINK" spellcheck="false" style="text-transform:uppercase;letter-spacing:4px"><button class="btn alt" id="joinBtn" style="width:150px;margin:0">JOIN</button></div>
       <button class="btn alt" id="practiceBtn">PRACTICE MOVEMENT</button>
       <div class="row" style="align-items:center;gap:10px"><label class="lbl" style="margin:0;white-space:nowrap">PRACTICE MAP</label><select id="mapPick" style="font:inherit;font-weight:800;font-size:16px;padding:9px 12px;border-radius:10px;background:#1a2045;color:#fff;border:1px solid rgba(140,170,255,.35);width:100%"></select></div>
+      <button class="btn alt" id="lockerBtn1">LOCKER · WEAPONS</button>
       <button class="btn ghost" id="setBtn1">SETTINGS</button>
       <div id="status"></div>
     </div>
@@ -188,7 +223,10 @@ input[type=range]{width:100%;accent-color:#ff3d6e}
     <div class="row" style="justify-content:center"><button class="btn ghost" id="copyBtn" style="width:auto;padding:8px 16px">COPY INVITE LINK</button></div>
     <div id="invite"></div>
     <div id="cards"></div>
-    <div class="row" style="align-items:center;gap:10px;margin:6px 0 10px"><label class="lbl" style="margin:0;white-space:nowrap">MAP</label><select id="mapSel" style="font:inherit;font-weight:800;font-size:16px;padding:9px 12px;border-radius:10px;background:#1a2045;color:#fff;border:1px solid rgba(140,170,255,.35);width:100%"></select></div>
+    <div class="row" style="align-items:center;gap:10px;margin:6px 0 4px"><label class="lbl" style="margin:0;white-space:nowrap;width:44px">MODE</label><select id="modeSel" style="font:inherit;font-weight:800;font-size:16px;padding:9px 12px;border-radius:10px;background:#1a2045;color:#fff;border:1px solid rgba(140,170,255,.35);width:100%"></select></div>
+    <div id="modeDesc" style="color:#9fb3ff;font-size:13px;margin:0 0 8px;min-height:18px;text-align:left"></div>
+    <div class="row" style="align-items:center;gap:10px;margin:6px 0 10px"><label class="lbl" style="margin:0;white-space:nowrap;width:44px">MAP</label><select id="mapSel" style="font:inherit;font-weight:800;font-size:16px;padding:9px 12px;border-radius:10px;background:#1a2045;color:#fff;border:1px solid rgba(140,170,255,.35);width:100%"></select></div>
+    <button class="btn ghost" id="lockerBtn2" style="margin:2px 0 8px">LOCKER · CHOOSE YOUR WEAPON</button>
     <div id="lobbyStatus" style="color:#c9d4ff;min-height:22px"></div>
     <div class="row" style="margin-top:8px">
       <button class="btn ghost" id="leaveBtn" style="width:180px">LEAVE</button>
@@ -202,11 +240,25 @@ input[type=range]{width:100%;accent-color:#ff3d6e}
     <h2>PAUSED</h2>
     <div style="color:#9fb3ff;font-size:13px;margin-bottom:10px" id="pauseNote">The game keeps running for everyone else.</div>
     <button class="btn" id="resumeBtn">RESUME</button>
+    <button class="btn alt" id="lockerBtn3">LOCKER</button>
     <button class="btn alt" id="mapBtn">NEXT MAP</button>
     <button class="btn alt" id="setBtn2">SETTINGS</button>
     <button class="btn ghost" id="quitBtn">LEAVE GAME</button>
   </div>
 </div>
+
+<div id="locker" class="screen hidden">
+  <div class="panel">
+    <h2 style="margin-bottom:4px">LOCKER</h2>
+    <div id="xpText" style="color:#c9d4ff;font-weight:800"></div>
+    <div class="xp"><i id="xpBar"></i></div>
+    <div class="wgrid" id="wgrid"></div>
+    <div id="wdesc"></div>
+    <div style="color:#7a84ad;font-size:12px;margin:4px 0 6px">Finish an online match: +1 point. Win it: +1 more. Weapons are just for style, every one tags the same.</div>
+    <button class="btn" id="lockerBack" style="width:260px;margin:8px auto 0">DONE</button>
+  </div>
+</div>
+<div id="unlock"></div>
 
 <div id="settings" class="screen hidden">
   <div class="panel">
@@ -231,6 +283,7 @@ import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
 // ======================= helpers =======================
 const $ = id => document.getElementById(id);
@@ -272,6 +325,13 @@ const HOP_WIN = 0.085, HOP_GAIN = 0.7, HOP_CAP = 14.5, CHAIN_GAIN = 0.6, KONG_SP
 const MAX_SPEED = 17, TAG_REACH = 2.2, TAG_CD = 0.55, FREEZE = 1.5, IT_CLOCK = 30, ROUNDS = 5, COUNTDOWN = 3;
 // whoever starts a round as IT gets a bonus that drains before their own clock, and is lost once they tag someone
 const START_BONUS = 10;
+// party modes: Infection (tagged runners join the infected) and Freeze Tag (one freezer vs a team of runners who thaw each other)
+const ROUND_TIME = { infect: 90, freeze: 90 }, THAW_SAFE = 2;
+const GMODES = {
+  classic: { name: 'Classic', desc: 'One IT. Your IT clock only drains while you are IT. Fewest clock-outs wins.' },
+  infect: { name: 'Infection', desc: 'One player starts infected. Everyone they tag joins them. Survive 90 s for +3, +1 per infection.' },
+  freeze: { name: 'Freeze Tag', desc: 'One freezer vs a team. Tagged runners freeze solid; teammates thaw them by touch. Freeze everyone in 90 s or the runners win.' },
+};
 const SPAWNS = [[13, 13], [-13, 13], [-13, -13], [13, -13]];
 
 // ======================= renderer / scene =======================
@@ -2471,6 +2531,16 @@ const Sfx = (() => {
     walljump() { noise(0.12, 0.3, 1600, 'bandpass'); tone(260, 0.14, 'triangle', 0.1, 560); },
     slide() { noise(0.2, 0.2, 1800, 'bandpass', 1, 0, 700); },
     swipe() { noise(0.13, 0.22, 3200, 'bandpass', 2, 0, 1100); },
+    wswing(k) {
+      noise(0.2, 0.26, k === 'whump' || k === 'clang' ? 1400 : 3000, 'bandpass', 1.6, 0.03, 500);
+      if (k === 'shing' || k === 'cosmic') { tone(2200, 0.35, 'sine', 0.05, 3400, 0.02); tone(3300, 0.3, 'sine', 0.03, 4400, 0.04); }
+      if (k === 'clang') tone(620, 0.18, 'triangle', 0.05, 560, 0.05);
+      if (k === 'fire') noise(0.4, 0.2, 700, 'lowpass', 0.7, 0.02, 300);
+      if (k === 'ice') { tone(1800, 0.2, 'triangle', 0.04, 2600, 0.03); noise(0.12, 0.08, 6000, 'highpass', 1, 0.05); }
+      if (k === 'zap') { tone(140, 0.18, 'sawtooth', 0.07, 60, 0.03); noise(0.15, 0.15, 5000, 'highpass', 1, 0.03); }
+      if (k === 'cosmic') tone(330, 0.5, 'sine', 0.06, 990, 0.02);
+    },
+    unlock(r) { [0, 4, 7, 12, 16].slice(0, 3 + Math.min(2, r)).forEach((n, i) => tone(523 * Math.pow(2, n / 12), 0.35, 'triangle', 0.09, null, i * 0.09)); tone(1046, 0.8, 'sine', 0.05, 2093, 0.4); },
     tag(v = 1) { tone(55, 0.5, 'sine', 0.9 * v, 28); noise(0.45, 0.6 * v, 1300); tone(880, 0.25, 'square', 0.07 * v, 220); tone(440, 0.35, 'sawtooth', 0.07 * v, 110, 0.03); },
     youreIt() { [0, 0.15, 0.3, 0.45].forEach((d, i) => tone(i % 2 ? 520 : 780, 0.13, 'square', 0.1, null, d + 0.1)); },
     trick(n, big) { const f = 440 * Math.pow(2, Math.min(n, 12) / 12); tone(f, big ? 0.16 : 0.09, 'triangle', big ? 0.07 : 0.035, null); if (big) tone(f * 1.5, 0.14, 'triangle', 0.04, null, 0.06); },
@@ -2541,7 +2611,9 @@ function makeFPArm(side) {
 }
 const arms = [makeFPArm(1), makeFPArm(-1)];
 const P = (x, y, z, rx, ry, rz, e, hx = 0) => ({ x, y, z, rx, ry, rz, e, hx });
-let swipeT = 0, swipeSide = 1, swipeCd = 0, swipeCount = 0, runPhase = 0;
+// weapon swing key poses (right arm): cocked up-right, then slashed down-left
+const SW_A = P(0.36, -0.27, -0.03, 0.05, -0.06, 0.27, 0.25, 0.36), SW_B = P(0.24, -0.31, -0.15, 0.25, 0.18, 2.28, 0.93, -0.7);
+let swipeT = 0, swipeSide = 1, swipeCd = 0, swipeCount = 0, runPhase = 0, swingLen = 0.22;
 function armTarget(a, t) {
   const s = a.side, B = me, hs = Math.hypot(B.vel.x, B.vel.z);
   const mirror = p => (p.x *= s, p.ry *= s, p.rz *= s, p);
@@ -2565,6 +2637,11 @@ function armTarget(a, t) {
     p = P(0.25, -0.31 + 0.02 * Math.cos(2 * runPhase) * amp + Math.sin(t * 2) * 0.004, 0.06 - 0.09 * ph, -0.05 + 0.5 * ph, 0.14, 0, 0.32 + 0.25 * ph, -0.1);
   }
   if (B.frozen > 0) { p.y -= 0.12; p.rx -= 0.3; p.x += Math.sin(t * 40 + s) * 0.004; }
+  if (swipeT > 0 && s === 1 && fpWeapon) { // weapon: cock it up and right, then slash down and across
+    const k = 1 - swipeT / swingLen;
+    p = k < 0.28 ? { ...SW_A } : k < 0.8 ? { ...SW_B } : p;
+    return mirror(p);
+  }
   if (swipeT > 0 && s === swipeSide) { const k = Math.sin(clamp(1 - swipeT / 0.22, 0, 1) * Math.PI); p = { x: lerp(p.x, 0.08, k), y: lerp(p.y, -0.18, k), z: lerp(p.z, -0.06, k), rx: lerp(p.rx, 0.1, k), ry: lerp(p.ry, 0.4, k), rz: lerp(p.rz, -0.2, k), e: lerp(p.e, 0.0, k), hx: lerp(p.hx, -0.2, k) }; }
   return mirror(p);
 }
@@ -2573,14 +2650,252 @@ function updateArms(dt, t) {
   armRoot.visible = show;
   if (!show) return;
   for (const a of arms) {
-    const tg = armTarget(a, t), k = swipeT > 0 && a.side === swipeSide ? 45 : 20;
+    const tg = armTarget(a, t), k = swipeT > 0 && a.side === swipeSide ? (fpWeapon ? 38 : 45) : 20;
     for (const key in tg) a.c[key] = damp(a.c[key], tg[key], k, dt);
     a.sh.position.set(a.c.x, a.c.y, a.c.z); a.sh.rotation.set(a.c.rx, a.c.ry, a.c.rz);
     a.el.rotation.x = a.c.e; a.hand.rotation.x = a.c.hx;
   }
-  const it = G.mode === 'online' && G.it === G.my;
-  sleeveMat.emissive.setHex(it ? 0xff1030 : 0x000000); sleeveMat.emissiveIntensity = it ? 0.6 + Math.sin(t * 8) * 0.25 : 0;
-  gloveMat.emissive.setHex(it ? 0xff1030 : 0x000000); gloveMat.emissiveIntensity = it ? 0.5 : 0;
+  updateSwingArc(dt, swipeT > 0 && 1 - swipeT / swingLen > 0.22 && 1 - swipeT / swingLen < 0.85, t);
+  if (fpWeapon && WEAPONS[myWeapon()].fx) fpWeaponGlow(dt, t);
+  const it = G.mode === 'online' && isHunter(G.my) && inRound();
+  const hc = G.gm === 'infect' ? 0x30d040 : 0xff1030;
+  sleeveMat.emissive.setHex(it ? hc : 0x000000); sleeveMat.emissiveIntensity = it ? 0.6 + Math.sin(t * 8) * 0.25 : 0;
+  gloveMat.emissive.setHex(it ? hc : 0x000000); gloveMat.emissiveIntensity = it ? 0.5 : 0;
+}
+
+// ======================= melee weapons (cosmetic, unlocked by playing matches) =======================
+// every weapon tags exactly the same (same reach + cooldown), they just look and sound cool
+const RARITY = [
+  { n: 'COMMON', c: '#c3cbe6' }, { n: 'RARE', c: '#3fa9ff' }, { n: 'EPIC', c: '#b45cff' },
+  { n: 'LEGENDARY', c: '#ffb02e' }, { n: 'MYTHIC', c: '#ff4fd8' },
+];
+const WEAPONS = [
+  { id: 'fists', name: 'Fists', rar: 0, need: 0, trail: 0xffffff, snd: 'swish', desc: 'Old reliable.' },
+  { id: 'bat', name: 'Foam Bat', rar: 0, need: 1, trail: 0xffa040, snd: 'whump', desc: 'Bonk. Totally harmless.' },
+  { id: 'pan', name: 'Frying Pan', rar: 0, need: 2, trail: 0xd0d6e8, snd: 'clang', desc: 'Breakfast is served.' },
+  { id: 'sign', name: 'Stop Sign', rar: 1, need: 4, trail: 0xff4040, snd: 'clang', desc: 'Pulled straight off the corner.' },
+  { id: 'katana', name: 'Katana', rar: 1, need: 6, trail: 0xe8f0ff, snd: 'shing', desc: 'Silent, fast, clean.' },
+  { id: 'axe', name: 'Battle Axe', rar: 2, need: 9, trail: 0xc0c8d8, snd: 'whump', desc: 'Double-sided. Double scary.' },
+  { id: 'frost', name: 'Frost Hammer', rar: 2, need: 12, trail: 0x7fe6ff, snd: 'ice', fx: 'frost', desc: 'Leaves frost in the air.' },
+  { id: 'flame', name: 'Flame Sword', rar: 3, need: 16, trail: 0xff7a1a, snd: 'fire', fx: 'flame', desc: 'Forged in the Ember Forge.' },
+  { id: 'scythe', name: 'Storm Scythe', rar: 3, need: 20, trail: 0x58b8ff, snd: 'zap', fx: 'storm', desc: 'Crackles with lightning.' },
+  { id: 'galaxy', name: 'Galaxy Blade', rar: 4, need: 26, trail: 0xff5ce0, snd: 'cosmic', fx: 'galaxy', desc: 'Cut a hole in the night sky.' },
+];
+// progression: +1 point for finishing a match, +1 more for winning it
+const PROG = (() => { let p = {}; try { p = JSON.parse(localStorage.getItem('tagrush-prog') || '{}'); } catch (e) { } return Object.assign({ pts: 0, games: 0, wins: 0, eq: 0 }, p); })();
+const saveProg = () => { try { localStorage.setItem('tagrush-prog', JSON.stringify(PROG)); } catch (e) { } };
+const weaponUnlocked = i => WEAPONS[i] && PROG.pts >= WEAPONS[i].need;
+const myWeapon = () => weaponUnlocked(PROG.eq) ? PROG.eq : 0;
+
+function makeWeapon(i) {
+  const W = WEAPONS[i] || WEAPONS[0], g = new THREE.Group(); g.userData.anim = [];
+  if (W.id === 'fists') return g;
+  const M = (color, o = {}) => new THREE.MeshStandardMaterial(Object.assign({ color, roughness: 0.5, metalness: 0.1 }, o));
+  const glowM = (color, k = 2.2) => new THREE.MeshStandardMaterial({ color: 0x111111, emissive: color, emissiveIntensity: k, roughness: 0.4, toneMapped: false });
+  const add = (geo, mat, x = 0, y = 0, z = 0) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = true; g.add(m); return m; };
+  const cyl = (r1, r2, h, seg = 12) => new THREE.CylinderGeometry(r1, r2, h, seg);
+  const ext = (shape, depth) => new THREE.ExtrudeGeometry(shape, { depth, bevelEnabled: true, bevelThickness: 0.004, bevelSize: 0.004, bevelSegments: 1, curveSegments: 10 }).translate(0, 0, -depth / 2);
+  const grip = (len, col = 0x2a2230) => { add(cyl(0.02, 0.022, len), M(col, { roughness: 0.9 }), 0, len / 2 - 0.06); add(new THREE.SphereGeometry(0.026, 10, 8), M(0x3a3a46, { metalness: 0.6 }), 0, -0.065); };
+  let tipY = 0.7;
+  if (W.id === 'bat') {
+    add(new THREE.LatheGeometry([[0, -0.08], [0.032, -0.08], [0.034, -0.06], [0.022, -0.05], [0.024, 0.2], [0.045, 0.45], [0.055, 0.7], [0.05, 0.76], [0, 0.77]].map(([r, y]) => new THREE.Vector2(r, y)), 16), M(0xff8a2a, { roughness: 0.85 }));
+    add(cyl(0.027, 0.027, 0.14), M(0x222230, { roughness: 0.95 }), 0, 0.02);
+    tipY = 0.76;
+  } else if (W.id === 'pan') {
+    add(new THREE.BoxGeometry(0.035, 0.34, 0.022), M(0x2a2a30, { roughness: 0.8 }), 0, 0.1);
+    const pan = add(cyl(0.16, 0.13, 0.04, 28).rotateX(Math.PI / 2), M(0x30323c, { metalness: 0.8, roughness: 0.35 }), 0, 0.42);
+    add(cyl(0.14, 0.14, 0.004, 28).rotateX(Math.PI / 2), M(0x15161c, { metalness: 0.4, roughness: 0.6 }), 0, 0.42, -0.021);
+    tipY = 0.56;
+  } else if (W.id === 'sign') {
+    add(cyl(0.018, 0.018, 0.95), M(0x9aa0ad, { metalness: 0.8, roughness: 0.35 }), 0, 0.4);
+    const tex = canvasTex(128, 128, (c, w, h) => {
+      c.translate(64, 64); c.rotate(Math.PI / 8); c.fillStyle = '#fff'; c.beginPath(); for (let k = 0; k < 8; k++) { const a = k / 8 * Math.PI * 2; c.lineTo(Math.cos(a) * 62, Math.sin(a) * 62); } c.fill();
+      c.fillStyle = '#d4212a'; c.beginPath(); for (let k = 0; k < 8; k++) { const a = k / 8 * Math.PI * 2; c.lineTo(Math.cos(a) * 55, Math.sin(a) * 55); } c.fill();
+      c.rotate(-Math.PI / 8); c.fillStyle = '#fff'; c.font = '900 34px Arial'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('STOP', 0, 2);
+    });
+    const face = M(0xffffff, { map: tex, roughness: 0.55 });
+    add(cyl(0.2, 0.2, 0.02, 8).rotateY(Math.PI / 8).rotateX(Math.PI / 2), [M(0xb81c24), face, face], 0, 0.98);
+    tipY = 1.15;
+  } else if (W.id === 'katana') {
+    grip(0.24, 0x1c1a26);
+    add(cyl(0.05, 0.05, 0.012, 20), M(0xc8a040, { metalness: 0.9, roughness: 0.3 }), 0, 0.12);
+    const s = new THREE.Shape(); s.moveTo(-0.014, 0); s.lineTo(0.014, 0); s.quadraticCurveTo(0.042, 0.42, 0.006, 0.78); s.quadraticCurveTo(0.018, 0.4, -0.014, 0);
+    add(ext(s, 0.004), M(0xe6ecf6, { metalness: 1, roughness: 0.18 }), 0, 0.125);
+    tipY = 0.9;
+  } else if (W.id === 'axe') {
+    add(cyl(0.022, 0.026, 0.85), M(0x6b4424, { roughness: 0.85 }), 0, 0.35);
+    add(cyl(0.028, 0.028, 0.16), M(0x2a2228, { roughness: 0.95 }), 0, 0.0);
+    const s = new THREE.Shape(); s.moveTo(0, -0.07); s.quadraticCurveTo(0.12, -0.06, 0.2, -0.17); s.quadraticCurveTo(0.24, 0, 0.2, 0.17); s.quadraticCurveTo(0.12, 0.06, 0, 0.07);
+    s.quadraticCurveTo(-0.12, 0.06, -0.2, 0.17); s.quadraticCurveTo(-0.24, 0, -0.2, -0.17); s.quadraticCurveTo(-0.12, -0.06, 0, -0.07);
+    add(ext(s, 0.025), M(0xb8c0cc, { metalness: 0.95, roughness: 0.25 }), 0, 0.68);
+    add(new THREE.ConeGeometry(0.03, 0.12, 8), M(0xb8c0cc, { metalness: 0.95, roughness: 0.25 }), 0, 0.82);
+    tipY = 0.88;
+  } else if (W.id === 'frost') {
+    add(cyl(0.022, 0.026, 0.72), M(0x3a4a66, { metalness: 0.7, roughness: 0.3 }), 0, 0.3);
+    add(cyl(0.03, 0.03, 0.14), M(0x1c2232, { roughness: 0.9 }), 0, 0.0);
+    const ice = new THREE.MeshPhysicalMaterial({ color: 0xa8ecff, emissive: 0x2ab8ff, emissiveIntensity: 0.9, roughness: 0.1, transmission: 0.3, thickness: 0.2, clearcoat: 1 });
+    add(new RoundedBoxGeometry(0.3, 0.17, 0.17, 3, 0.03), ice, 0, 0.7);
+    for (const [x, y, z, rz] of [[0.17, 0.7, 0, -Math.PI / 2], [-0.17, 0.7, 0, Math.PI / 2], [0.08, 0.8, 0.04, 0], [-0.06, 0.8, -0.05, 0.3], [0, 0.79, 0.06, -0.2]]) {
+      const sp = add(new THREE.ConeGeometry(0.035, 0.12, 6), ice, x, y + 0.03, z); sp.rotation.z = rz;
+    }
+    g.userData.anim.push({ m: ice, type: 'frost' });
+    tipY = 0.82;
+  } else if (W.id === 'flame') {
+    grip(0.22, 0x2a1810);
+    add(new THREE.BoxGeometry(0.2, 0.03, 0.05), M(0x2a1a14, { metalness: 0.8, roughness: 0.3 }), 0, 0.11);
+    const s = new THREE.Shape(); s.moveTo(-0.035, 0); s.lineTo(0.035, 0); s.lineTo(0.03, 0.62); s.lineTo(0, 0.74); s.lineTo(-0.03, 0.62); s.lineTo(-0.035, 0);
+    const fm = glowM(0xff5a10, 2.4); add(ext(s, 0.01), fm, 0, 0.125);
+    g.userData.anim.push({ m: fm, type: 'flame' });
+    tipY = 0.86;
+  } else if (W.id === 'scythe') {
+    add(cyl(0.02, 0.022, 1.15), M(0x1a1e2e, { metalness: 0.8, roughness: 0.3 }), 0, 0.45);
+    for (const y of [0.15, 0.55]) add(cyl(0.026, 0.026, 0.03), glowM(0x58b8ff, 2), 0, y);
+    const s = new THREE.Shape(); s.moveTo(0, 0); s.quadraticCurveTo(-0.3, 0.12, -0.58, -0.12); s.quadraticCurveTo(-0.3, 0.02, 0, -0.07); s.lineTo(0, 0);
+    const bm = glowM(0x58b8ff, 2.2); add(ext(s, 0.008), bm, 0.01, 1.0);
+    add(new RoundedBoxGeometry(0.06, 0.1, 0.05, 2, 0.01), M(0x1a1e2e, { metalness: 0.8 }), 0, 1.0);
+    g.userData.anim.push({ m: bm, type: 'storm' });
+    tipY = 1.05;
+  } else if (W.id === 'galaxy') {
+    grip(0.24, 0x14102a);
+    const gm = glowM(0xb04cff, 1.1); add(new THREE.TorusGeometry(0.06, 0.014, 8, 24), gm, 0, 0.12);
+    const tex = canvasTex(64, 256, (c, w, h) => {
+      const gr = c.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#ff5ce0'); gr.addColorStop(0.5, '#6a3cff'); gr.addColorStop(1, '#20d8ff'); c.fillStyle = gr; c.fillRect(0, 0, w, h);
+      for (let k = 0; k < 90; k++) { c.fillStyle = `rgba(255,255,255,${Math.random()})`; const r = Math.random() * 1.6 + 0.3; c.beginPath(); c.arc(Math.random() * w, Math.random() * h, r, 0, 7); c.fill(); }
+    });
+    const s = new THREE.Shape(); s.moveTo(-0.03, 0); s.lineTo(0.03, 0); s.lineTo(0.045, 0.3); s.lineTo(0.022, 0.7); s.lineTo(0, 0.82); s.lineTo(-0.022, 0.7); s.lineTo(-0.045, 0.3); s.lineTo(-0.03, 0);
+    const geo = ext(s, 0.008); { const p = geo.attributes.position, uv = geo.attributes.uv; for (let k = 0; k < uv.count; k++) uv.setXY(k, p.getX(k) / 0.09 + 0.5, p.getY(k) / 0.82); }
+    const bm = new THREE.MeshStandardMaterial({ map: tex, emissiveMap: tex, emissive: 0xffffff, emissiveIntensity: 1.6, roughness: 0.3, toneMapped: false });
+    add(geo, bm, 0, 0.13);
+    g.userData.anim.push({ m: bm, type: 'galaxy' }, { m: gm, type: 'galaxy' });
+    tipY = 0.95;
+  }
+  const tip = new THREE.Object3D(); tip.position.y = tipY; g.add(tip);
+  const mid = new THREE.Object3D(); mid.position.y = tipY * 0.45; g.add(mid);
+  g.userData.tip = tip; g.userData.mid = mid; g.userData.w = i;
+  return g;
+}
+const _wc = new THREE.Color();
+function animWeapon(g, t) {
+  for (const a of g.userData.anim) {
+    if (a.type === 'flame') a.m.emissiveIntensity = 2.2 + Math.sin(t * 23) * 0.4 + Math.sin(t * 37) * 0.3;
+    else if (a.type === 'storm') a.m.emissiveIntensity = Math.random() < 0.08 ? 5 : 2 + Math.sin(t * 9) * 0.3;
+    else if (a.type === 'frost') a.m.emissiveIntensity = 0.8 + Math.sin(t * 3) * 0.25;
+    else if (a.type === 'galaxy') a.m.emissive.copy(_wc.setHSL((t * 0.15) % 1, a.m.map ? 0.6 : 1, a.m.map ? 0.75 : 0.45));
+  }
+}
+function disposeWeapon(g) { g.traverse(o => { if (o.geometry) o.geometry.dispose(); }); if (g.parent) g.parent.remove(g); }
+// world-space particles off the weapon tip (remote players + during swings)
+const _wt = new THREE.Vector3();
+function weaponFx(g, dt, swinging) {
+  const W = WEAPONS[g.userData.w]; if (!W || !g.userData.tip) return;
+  g.userData.acc = (g.userData.acc || 0) + dt * (swinging ? 90 : W.fx ? 14 : 0);
+  while (g.userData.acc > 1) {
+    g.userData.acc--;
+    g.userData.tip.getWorldPosition(_wt);
+    const f = rand(0.3, 1); _wt.lerp(g.userData.mid.getWorldPosition(new THREE.Vector3()), 1 - f);
+    let col = W.trail, v = new THREE.Vector3(rand(-0.4, 0.4), rand(0.2, 1), rand(-0.4, 0.4)), grav = 0;
+    if (W.fx === 'flame') { col = Math.random() < 0.5 ? 0xff5a10 : 0xffc040; v.y += 1.2; }
+    else if (W.fx === 'storm') { col = Math.random() < 0.3 ? 0xffffff : 0x58b8ff; v.set(rand(-3, 3), rand(-2, 3), rand(-3, 3)); }
+    else if (W.fx === 'frost') { col = Math.random() < 0.5 ? 0xffffff : 0x9ff0ff; v.y = -0.3; grav = -1; }
+    else if (W.fx === 'galaxy') col = _wc.setHSL(Math.random(), 1, 0.65).getHex();
+    spawnPart(_wt.clone(), v, col, swinging ? 0.3 : rand(0.3, 0.6), swinging ? 0.12 : 0.08, grav);
+  }
+}
+
+// ---------- first-person held weapon + swing arc ----------
+let fpWeapon = null;
+function equipFP(i) {
+  if (fpWeapon) { disposeWeapon(fpWeapon); fpWeapon = null; }
+  if (!i) return;
+  fpWeapon = makeWeapon(i); fpWeapon.scale.setScalar(0.62);
+  fpWeapon.position.set(0, 0.0, -0.07); fpWeapon.rotation.set(-0.85, 0, -0.5);
+  arms[0].hand.add(fpWeapon);
+}
+const swingArc = (() => {
+  const N = 16, pos = new Float32Array(N * 2 * 3), al = new Float32Array(N * 2);
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('a', new THREE.BufferAttribute(al, 1));
+  const idx = []; for (let k = 0; k < N - 1; k++) { const a = k * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); } g.setIndex(idx);
+  const m = new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, uniforms: { col: { value: new THREE.Color() } },
+    vertexShader: 'attribute float a; varying float vA; void main(){ vA = a; gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.0); }',
+    fragmentShader: 'uniform vec3 col; varying float vA; void main(){ gl_FragColor = vec4(col * vA * 1.4, 1.0); }',
+  });
+  const mesh = new THREE.Mesh(g, m); mesh.frustumCulled = false; armScene.add(mesh);
+  return { mesh, N, s: [] };
+})();
+const _a = new THREE.Vector3(), _b = new THREE.Vector3();
+function updateSwingArc(dt, swinging, t) {
+  const S = swingArc;
+  for (const s of S.s) s.age += dt;
+  while (S.s.length && S.s[S.s.length - 1].age > 0.16) S.s.pop();
+  if (swinging && fpWeapon && fpWeapon.userData.tip) {
+    fpWeapon.userData.tip.getWorldPosition(_a); fpWeapon.userData.mid.getWorldPosition(_b);
+    S.s.unshift({ a: _a.clone(), b: _b.clone(), age: 0 }); if (S.s.length > S.N) S.s.length = S.N;
+  }
+  S.mesh.visible = S.s.length > 1 && armRoot.visible;
+  if (fpWeapon) animWeapon(fpWeapon, t);
+  if (!S.mesh.visible) return;
+  const W = WEAPONS[myWeapon()];
+  S.mesh.material.uniforms.col.value.set(W.fx === 'galaxy' ? _wc.setHSL((t * 0.6) % 1, 1, 0.6).getHex() : W.trail);
+  const p = S.mesh.geometry.attributes.position, a = S.mesh.geometry.attributes.a;
+  for (let k = 0; k < S.N; k++) {
+    const s = S.s[Math.min(k, S.s.length - 1)], f = k < S.s.length ? Math.max(0, 1 - s.age / 0.16) * (1 - k / S.N) : 0;
+    p.setXYZ(k * 2, s.a.x, s.a.y, s.a.z); p.setXYZ(k * 2 + 1, s.b.x, s.b.y, s.b.z);
+    a.setX(k * 2, f); a.setX(k * 2 + 1, f * 0.15);
+  }
+  p.needsUpdate = a.needsUpdate = true;
+}
+
+// little glowing embers / sparks / frost off your own weapon (lives in the arm scene)
+const fpSparks = [];
+let fpSparkAcc = 0;
+function fpWeaponGlow(dt, t) {
+  const W = WEAPONS[myWeapon()];
+  fpSparkAcc += dt * 18;
+  while (fpSparkAcc > 1 && fpWeapon.userData.tip) {
+    fpSparkAcc--;
+    let sp = fpSparks.find(q => q.life <= 0);
+    if (!sp) { if (fpSparks.length > 40) break; sp = { s: new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false })), life: 0 }; armScene.add(sp.s); fpSparks.push(sp); }
+    fpWeapon.userData.tip.getWorldPosition(_a); fpWeapon.userData.mid.getWorldPosition(_b); _a.lerp(_b, Math.random());
+    sp.s.position.copy(_a); sp.life = sp.max = rand(0.25, 0.5);
+    sp.v = new THREE.Vector3(rand(-0.05, 0.05), W.fx === 'frost' ? -0.05 : rand(0.05, 0.18), rand(-0.05, 0.05));
+    if (W.fx === 'storm') sp.v.set(rand(-0.4, 0.4), rand(-0.3, 0.4), rand(-0.4, 0.4));
+    sp.s.material.color.setHex(W.fx === 'flame' ? (Math.random() < 0.5 ? 0xff5a10 : 0xffc040) : W.fx === 'storm' ? (Math.random() < 0.3 ? 0xffffff : 0x58b8ff) : W.fx === 'frost' ? 0xbff4ff : _wc.setHSL(Math.random(), 1, 0.65).getHex());
+    sp.size = rand(0.012, 0.025);
+  }
+  for (const sp of fpSparks) {
+    if (sp.life <= 0) { sp.s.visible = false; continue; }
+    sp.life -= dt; sp.s.visible = armRoot.visible; sp.s.position.addScaledVector(sp.v, dt);
+    const f = Math.max(0, sp.life / sp.max); sp.s.scale.setScalar(sp.size * (0.4 + f)); sp.s.material.opacity = f;
+  }
+}
+// ---------- weapon icons for the locker (rendered once with a small offscreen renderer) ----------
+const weaponIcons = {};
+function weaponIcon(i) {
+  if (weaponIcons[i]) return weaponIcons[i];
+  if (!weaponIcon.r) {
+    const r = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true }); r.setSize(160, 160); r.setPixelRatio(1);
+    r.outputColorSpace = THREE.SRGBColorSpace; r.toneMapping = THREE.ACESFilmicToneMapping;
+    const sc = new THREE.Scene(); sc.add(new THREE.HemisphereLight(0xdfe6ff, 0x302040, 1.6));
+    const d = new THREE.DirectionalLight(0xffffff, 2.6); d.position.set(1, 2, 3); sc.add(d);
+    const d2 = new THREE.DirectionalLight(0x9fb8ff, 1.2); d2.position.set(-2, -1, 1); sc.add(d2);
+    sc.environment = new THREE.PMREMGenerator(r).fromScene(new RoomEnvironment(), 0.04).texture;
+    weaponIcon.r = r; weaponIcon.sc = sc; weaponIcon.cam = new THREE.PerspectiveCamera(30, 1, 0.01, 20);
+  }
+  const { r, sc, cam } = weaponIcon;
+  let url;
+  if (!i) { // fists: a simple drawn fist icon
+    const c = document.createElement('canvas'); c.width = c.height = 160; const x = c.getContext('2d');
+    x.fillStyle = '#2c3150'; x.beginPath(); x.roundRect(46, 50, 70, 62, 16); x.fill(); x.fillStyle = '#3da9ff'; x.fillRect(58, 112, 46, 30);
+    x.fillStyle = '#20253f'; for (let k = 0; k < 4; k++) { x.beginPath(); x.roundRect(48 + k * 17, 44, 16, 22, 6); x.fill(); }
+    url = c.toDataURL();
+  } else {
+    const w = makeWeapon(i); w.rotation.set(0.15, 0.5, -0.75); sc.add(w); animWeapon(w, 1);
+    const box = new THREE.Box3().setFromObject(w), ctr = box.getCenter(new THREE.Vector3()), sz = box.getSize(new THREE.Vector3()).length();
+    cam.position.set(ctr.x, ctr.y, ctr.z + sz * 1.85); cam.lookAt(ctr);
+    r.render(sc, cam); url = r.domElement.toDataURL(); sc.remove(w); disposeWeapon(w);
+  }
+  return (weaponIcons[i] = url);
 }
 
 // ======================= avatars (other players) =======================
@@ -2625,7 +2940,7 @@ function makeAvatar(i, name) {
     const el = new THREE.Group(); el.position.y = -0.3; sh.add(el);
     el.add(cap(0.05, 0.17, mat));
     const hand = sh_(new THREE.Mesh(new THREE.SphereGeometry(0.058, 12, 10), dark)); hand.position.y = -0.27; el.add(hand);
-    return { sh, el };
+    return { sh, el, hand };
   };
   // ---- legs ----
   const mkLeg = s => {
@@ -2642,13 +2957,19 @@ function makeAvatar(i, name) {
   A.itMark.scale.set(0.6, 0.6, 1); A.itMark.position.y = 2.7; A.itMark.renderOrder = 999; root.add(A.itMark);
   A.ring = new THREE.Mesh(new THREE.TorusGeometry(0.6, 0.04, 6, 32), new THREE.MeshBasicMaterial({ color: new THREE.Color(0x7fe3ff).multiplyScalar(2), toneMapped: false }));
   A.ring.rotation.x = Math.PI / 2; A.ring.position.y = 0.1; root.add(A.ring);
+  A.infMark = new THREE.Sprite(new THREE.SpriteMaterial({ map: canvasTex(64, 64, (g) => { g.fillStyle = '#4fe060'; g.beginPath(); g.moveTo(32, 58); g.lineTo(8, 22); g.lineTo(56, 22); g.closePath(); g.fill(); g.font = '900 13px sans-serif'; g.fillStyle = '#10301a'; g.textAlign = 'center'; g.fillText('INF', 32, 37); }), depthTest: false, transparent: true }));
+  A.infMark.scale.set(0.6, 0.6, 1); A.infMark.position.y = 2.7; A.infMark.renderOrder = 999; A.infMark.visible = false; root.add(A.infMark);
+  // freeze tag: a block of ice around a frozen runner
+  A.ice = new THREE.Mesh(new THREE.BoxGeometry(1.15, 2.15, 1.15), new THREE.MeshStandardMaterial({ color: 0xbfeaff, roughness: 0.15, metalness: 0, transparent: true, opacity: 0.42, depthWrite: false }));
+  A.ice.position.y = 1.05; A.ice.visible = false; root.add(A.ice);
   A.j = { hipsY: 0.95, hipsX: 0, hipsZ: 0, spineX: 0, aLx: 0, aLz: 0, aLe: 0, aRx: 0, aRz: 0, aRe: 0, lLx: 0, lLk: 0, lRx: 0, lRk: 0 };
   A.trails = [makeTrail(col, false), makeTrail(col, true)]; A.slot = i;
   A.phase = 0; A.bodyYaw = 0; A.last = new THREE.Vector3(); A.vel = new THREE.Vector3(); A.swipeT = 0; A.lastSw = 0; A.stepAcc = 0;
   scene.add(root);
   return A;
 }
-function animateAvatar(A, s, dt, t, isIt, frozenLeft) {
+function animateAvatar(A, s, dt, t, isIt, frozenLeft, role = '') {
+  if (role === 'ice') frozenLeft = Math.max(frozenLeft, 0.01);
   A.root.position.set(s.x, s.y, s.z);
   const v = A.vel.set(s.x - A.last.x, s.y - A.last.y, s.z - A.last.z).divideScalar(Math.max(dt, 1e-3));
   if (A.last.distanceToSquared(A.root.position) > 16) v.set(0, 0, 0);
@@ -2663,7 +2984,12 @@ function animateAvatar(A, s, dt, t, isIt, frozenLeft) {
   A.root.rotation.y = A.bodyYaw;
   A.head.rotation.y = clamp(wrapA(s.yaw - A.bodyYaw), -1.1, 1.1);
   A.head.rotation.x = clamp(s.pitch * 0.7, -0.7, 0.7);
-  if (s.sw !== A.lastSw) { A.lastSw = s.sw; A.swipeT = 0.25; A.swipeSide = (A.swipeSide || 1) * -1; }
+  const wi = WEAPONS[s.w] ? s.w | 0 : 0;
+  if (A.wi !== wi) {
+    A.wi = wi; if (A.weapon) disposeWeapon(A.weapon); A.weapon = null;
+    if (wi) { A.weapon = makeWeapon(wi); A.weapon.rotation.x = -Math.PI / 2 + 0.3; A.weapon.position.y = -0.02; A.armR.hand.add(A.weapon); }
+  }
+  if (s.sw !== A.lastSw) { A.lastSw = s.sw; A.swipeT = A.weapon ? 0.32 : 0.25; A.swipeSide = A.weapon ? 1 : (A.swipeSide || 1) * -1; }
   A.swipeT -= dt;
   const J = {};
   const amp = clamp(A.hs / RUN, 0, 1.2);
@@ -2691,7 +3017,9 @@ function animateAvatar(A, s, dt, t, isIt, frozenLeft) {
     Object.assign(J, { hipsY: 0.95 + Math.abs(sn) * 0.05 * amp, hipsX: 0, hipsZ: 0, spineX: -0.25 * amp, aLx: -sn * 0.95 * amp, aLz: -0.08, aLe: 0.3 + 0.9 * amp, aRx: sn * 0.95 * amp, aRz: 0.08, aRe: 0.3 + 0.9 * amp, lLx: sn * 1.05 * amp, lLk: -(0.1 + Math.max(0, -Math.cos(A.phase)) * 1.4) * amp, lRx: -sn * 1.05 * amp, lRk: -(0.1 + Math.max(0, Math.cos(A.phase)) * 1.4) * amp });
   }
   if (frozenLeft > 0) { J.aLx = -0.1; J.aRx = -0.1; J.aLz = -0.25; J.aRz = 0.25; J.spineX = 0.15; }
-  if (A.swipeT > 0) { if (A.swipeSide > 0) { J.aRx = 1.6; J.aRe = 0; J.aRz = -0.2; } else { J.aLx = 1.6; J.aLe = 0; J.aLz = 0.2; } }
+  if (A.swipeT > 0 && A.weapon) { // big overhead-to-across slash
+    if (A.swipeT > 0.2) { J.aRx = 2.7; J.aRe = 0.9; J.aRz = 0.5; J.spineX = -0.3; } else { J.aRx = 0.9; J.aRe = 0.1; J.aRz = -1.0; J.spineX = 0.25; }
+  } else if (A.swipeT > 0) { if (A.swipeSide > 0) { J.aRx = 1.6; J.aRe = 0; J.aRz = -0.2; } else { J.aLx = 1.6; J.aLe = 0; J.aLz = 0.2; } }
   for (const k in J) A.j[k] = damp(A.j[k], J[k], A.swipeT > 0 ? 30 : 14, dt);
   const j = A.j;
   A.hips.position.y = j.hipsY; A.hips.rotation.set(j.hipsX, 0, j.hipsZ);
@@ -2701,10 +3029,14 @@ function animateAvatar(A, s, dt, t, isIt, frozenLeft) {
   A.armR.sh.rotation.set(j.aRx, 0, j.aRz); A.armR.el.rotation.x = j.aRe;
   A.legL.hp.rotation.x = j.lLx; A.legL.kn.rotation.x = j.lLk;
   A.legR.hp.rotation.x = j.lRx; A.legR.kn.rotation.x = j.lRk;
-  A.itMark.visible = isIt; A.itMark.position.y = 2.7 + Math.sin(t * 5) * 0.08;
-  A.mat.emissive.setHex(isIt ? 0xff1030 : frozenLeft > 0 ? 0x3fbfff : 0x000000);
-  A.mat.emissiveIntensity = isIt ? 0.55 + Math.sin(t * 9) * 0.25 : 0.4;
-  A.ring.visible = frozenLeft > 0; A.ring.rotation.z += dt * 4; A.ring.scale.setScalar(0.6 + frozenLeft / FREEZE * 0.6);
+  if (A.weapon) { animWeapon(A.weapon, t); weaponFx(A.weapon, dt, A.swipeT > 0 && A.swipeT < 0.22); }
+  const inf = role === 'inf', ice = role === 'ice';
+  A.itMark.visible = isIt && !inf; A.infMark.visible = isIt && inf;
+  A.itMark.position.y = A.infMark.position.y = 2.7 + Math.sin(t * 5) * 0.08;
+  A.mat.emissive.setHex(isIt ? (inf ? 0x20c030 : 0xff1030) : frozenLeft > 0 ? 0x3fbfff : 0x000000);
+  A.mat.emissiveIntensity = isIt ? (inf ? 0.35 + Math.sin(t * 6) * 0.12 : 0.55 + Math.sin(t * 9) * 0.25) : 0.4;
+  A.ice.visible = ice;
+  A.ring.visible = frozenLeft > 0 && !ice; A.ring.rotation.z += dt * 4; A.ring.scale.setScalar(0.6 + Math.min(1, frozenLeft / FREEZE) * 0.6);
   // footsteps for nearby players
   if (A.hs > 2 && (anim === 0 || anim === 3)) {
     const prevPhase = A.phase - A.hs * dt * 2.1;
@@ -2753,7 +3085,24 @@ function burst(pos) {
 }
 
 // ======================= game state =======================
-const G = { mode: 'menu', phase: 'none', players: [], my: 0, alive: [], it: -1, round: 0, endAt: 0, cdEnd: 0, lastCdShown: -1, spectate: -1, frozenUntil: [], stats: [], clock: [], bonus: 0 };
+const G = { mode: 'menu', phase: 'none', players: [], my: 0, alive: [], it: -1, round: 0, endAt: 0, cdEnd: 0, lastCdShown: -1, spectate: -1, frozenUntil: [], stats: [], clock: [], bonus: 0, gm: 'classic', team: [], ice: [], rounds: ROUNDS };
+// roles: a "hunter" is IT (classic), infected (infection) or the freezer (freeze tag)
+const isHunter = (i, S = G) => i >= 0 && (S.gm === 'infect' ? !!S.team[i] : S.it === i);
+const isIced = (i, S = G) => S.gm === 'freeze' && !!S.ice[i];
+// can player `from` tag player `to` right now? (thawing a frozen teammate counts as a tag in freeze tag)
+function canTag(from, to, S = G) {
+  if (from === to || from < 0 || to < 0 || !S.alive[from] || !S.alive[to]) return false;
+  if (S.gm === 'infect') return !!S.team[from] && !S.team[to];
+  if (S.gm === 'freeze') {
+    if (S.ice[from]) return false;
+    if (S.it === from) return !S.ice[to];
+    return !!S.ice[to] && S.it !== to;
+  }
+  return S.it === from;
+}
+const amHunter = () => G.mode === 'online' && isHunter(G.my);
+const hasTagAction = () => G.mode === 'online' && G.phase === 'play' && G.alive[G.my] && G.players.some((_, i) => canTag(G.my, i));
+const timedMode = () => G.gm === 'infect' || G.gm === 'freeze';
 const avatars = [];
 const snaps = [[], [], [], []];
 const inRound = () => G.phase === 'countdown' || G.phase === 'play' || G.phase === 'results' || G.phase === 'champion';
@@ -2790,7 +3139,7 @@ function spawnMe(x, y, z, faceCenter = true) {
 const CODE_CHARS = 'ABCDEFGHJKMNPQRSTUVWXYZ'.split('');
 const peerId = code => 'tagrush-v1-' + code.toLowerCase();
 const NET = { mode: 'off', peer: null, conns: [], conn: null, code: '' };
-const H = { phase: 'lobby', round: 0, it: -1, alive: [], clock: [], mapChoice: 'rotate', lastMap: '', cdEnd: 0, endAt: 0, next: 0, stats: [], latest: [], lastTick: 0, relayAcc: 0 };
+const H = { phase: 'lobby', round: 0, it: -1, alive: [], clock: [], gm: 'classic', team: [], ice: [], safe: [], rounds: ROUNDS, firstIt: 0, mapChoice: 'rotate', lastMap: '', cdEnd: 0, endAt: 0, next: 0, stats: [], latest: [], lastTick: 0, relayAcc: 0 };
 function loadPeerJS() {
   return new Promise((res, rej) => {
     if (window.Peer) return res();
@@ -2840,7 +3189,7 @@ function hostReindex() {
   hostSendLobby();
 }
 function hostSendLobby() {
-  for (const c of NET.conns) { try { c.send({ t: 'lobby', players: G.players, my: c.idx, map: H.mapChoice }); } catch (e) { } }
+  for (const c of NET.conns) { try { c.send({ t: 'lobby', players: G.players, my: c.idx, map: H.mapChoice, gm: H.gm }); } catch (e) { } }
   renderLobby();
 }
 function hostOnData(conn, d) {
@@ -2862,33 +3211,71 @@ function hostOnClose(conn) {
   const i = conn.idx;
   emit({ t: 'left', i });
   if (H.alive[i]) {
-    H.alive[i] = false;
+    H.alive[i] = false; H.team[i] = false; H.ice[i] = false;
     const left = H.alive.map((a, k) => a ? k : -1).filter(k => k >= 0);
     if (left.length < 2) { hostChampion(); return; }
-    if (H.it === i && (H.phase === 'play' || H.phase === 'countdown')) {
-      const ni = left[Math.floor(Math.random() * left.length)]; H.it = ni; H.bonus = 0; emit({ t: 'tag', from: -1, to: ni });
+    const live = H.phase === 'play' || H.phase === 'countdown';
+    if (live && H.gm === 'infect' && !left.some(k => H.team[k])) {
+      // the last infected left: someone else catches it
+      const ni = left[Math.floor(Math.random() * left.length)]; H.team[ni] = true; H.it = ni; emit({ t: 'tag', from: -1, to: ni, k: 'infect' });
+    } else if (live && H.it === i) {
+      const pool = H.gm === 'freeze' ? left.filter(k => !H.ice[k]).concat(left.filter(k => H.ice[k])) : left;
+      const ni = H.gm === 'freeze' ? pool[0] : left[Math.floor(Math.random() * left.length)];
+      H.it = ni; H.bonus = 0; if (H.gm === 'freeze') H.ice[ni] = false;
+      emit({ t: 'tag', from: -1, to: ni, k: 'new' });
     }
+    if (H.phase === 'play') hostCheckEnd();
   }
 }
 function hostStartMatch() {
   if (NET.mode !== 'host' || G.players.length < 2 || H.phase !== 'lobby') return;
   H.alive = G.players.map(() => true); H.round = 0; H.nextIt = -1;
-  H.stats = G.players.map(() => ({ tags: 0, itTime: 0, top: 0, outs: 0, combo: 0 }));
-  emit({ t: 'start', players: G.players });
+  H.rounds = H.gm === 'classic' ? ROUNDS : Math.max(3, G.players.length);
+  H.firstIt = Math.floor(Math.random() * G.players.length);
+  H.stats = G.players.map(() => ({ tags: 0, itTime: 0, top: 0, outs: 0, combo: 0, pts: 0, thaws: 0, surv: 0 }));
+  emit({ t: 'start', players: G.players, gm: H.gm, rounds: H.rounds });
   hostStartRound();
 }
 function hostStartRound() {
   H.round++;
   const alive = H.alive.map((a, k) => a ? k : -1).filter(k => k >= 0);
-  // whoever's clock ran out last round starts this one as IT
-  H.it = H.nextIt >= 0 && H.alive[H.nextIt] ? H.nextIt : alive[Math.floor(Math.random() * alive.length)];
+  if (H.gm === 'classic') {
+    // whoever's clock ran out last round starts this one as IT
+    H.it = H.nextIt >= 0 && H.alive[H.nextIt] ? H.nextIt : alive[Math.floor(Math.random() * alive.length)];
+  } else {
+    // party modes: everyone takes a turn as patient zero / the freezer
+    H.it = alive[(H.firstIt + H.round - 1) % alive.length];
+  }
+  H.team = G.players.map((_, k) => H.gm === 'infect' && k === H.it);
+  H.ice = G.players.map(() => false); H.safe = [];
   const M = pickRoundMap(); H.lastMap = M.id;
   H.clock = G.players.map((_, k) => H.alive[k] ? IT_CLOCK : 0);
-  H.bonus = START_BONUS;
+  H.bonus = H.gm === 'classic' ? START_BONUS : 0;
   const corners = SPAWNS.slice().sort(() => Math.random() - 0.5);
   const spawns = G.players.map((_, k) => k === H.it ? M.it : (() => { const c = corners.pop(); return [c[0], 0.01, c[1]]; })());
   H.phase = 'countdown'; H.cdEnd = now() + COUNTDOWN * 1000;
-  emit({ t: 'round', round: H.round, it: H.it, alive: H.alive, spawns, cd: COUNTDOWN, map: M.id, clock: H.clock, bonus: H.bonus });
+  emit({ t: 'round', round: H.round, it: H.it, alive: H.alive, spawns, cd: COUNTDOWN, map: M.id, clock: H.clock, bonus: H.bonus, gm: H.gm, team: H.team, ice: H.ice, rounds: H.rounds });
+}
+// party modes: is the round over? (everyone infected / every runner frozen)
+function hostCheckEnd() {
+  if (H.phase !== 'play') return;
+  const alive = H.alive.map((a, k) => a ? k : -1).filter(k => k >= 0);
+  if (H.gm === 'infect' && alive.every(k => H.team[k])) hostEndParty('caught');
+  if (H.gm === 'freeze' && alive.every(k => k === H.it || H.ice[k])) hostEndParty('caught');
+}
+function hostEndParty(why) {
+  const alive = H.alive.map((a, k) => a ? k : -1).filter(k => k >= 0);
+  const winners = [];
+  if (H.gm === 'infect') {
+    if (why === 'time') for (const k of alive) if (!H.team[k]) { H.stats[k].pts += 3; H.stats[k].surv++; winners.push(k); }
+    if (why === 'caught') for (const k of alive) if (H.team[k]) winners.push(k);
+  } else {
+    if (why === 'time') for (const k of alive) if (k !== H.it) { H.stats[k].pts += 2; winners.push(k); }
+    if (why === 'caught' && H.stats[H.it]) { H.stats[H.it].pts += 4; winners.push(H.it); }
+  }
+  const last = H.round >= H.rounds;
+  H.phase = 'results'; H.next = now() + (last ? 4500 : 6000);
+  emit({ t: 'end', why, winners, it: H.it, round: H.round, stats: H.stats, last, wait: H.next - now() });
 }
 function pickRoundMap() {
   const c = H.mapChoice;
@@ -2897,12 +3284,27 @@ function pickRoundMap() {
   return mapById(c);
 }
 function hostTryTag(from, to) {
-  if (H.phase !== 'play' || from !== H.it || to === from || !H.alive[to] || !H.alive[from]) return;
+  if (H.phase !== 'play' || !canTag(from, to, H)) return;
   if (G.frozenUntil[from] && now() < G.frozenUntil[from]) return;
   const a = from === 0 ? me.pos : snapLatestPos(from), b = to === 0 ? me.pos : snapLatestPos(to);
   if (!a || !b) return;
   const d = Math.hypot(a.x - b.x, a.z - b.z);
   if (d > TAG_REACH + 1.4 || Math.abs(a.y - b.y) > 2.6) return;
+  if (H.gm === 'infect') {
+    H.team[to] = true; H.stats[from].tags++; H.stats[from].pts++;
+    emit({ t: 'tag', from, to, k: 'infect' }); hostCheckEnd(); return;
+  }
+  if (H.gm === 'freeze') {
+    if (from === H.it) {
+      if (H.safe[to] && now() < H.safe[to]) return; // just thawed: a moment of grace
+      H.ice[to] = true; H.stats[from].tags++; H.stats[from].pts++;
+      emit({ t: 'tag', from, to, k: 'freeze' }); hostCheckEnd();
+    } else {
+      H.ice[to] = false; H.safe[to] = now() + THAW_SAFE * 1000; H.stats[from].thaws++; H.stats[from].pts++;
+      emit({ t: 'tag', from, to, k: 'thaw' });
+    }
+    return;
+  }
   H.it = to; H.stats[from].tags++; H.bonus = 0;
   emit({ t: 'tag', from, to });
 }
@@ -2916,14 +3318,24 @@ function hostEndRound() {
 }
 function hostChampion() {
   // fewest clock-outs wins; ties go to whoever spent less time as IT
+  // party modes: most points wins; ties go to more tags, then more thaws
   let w = -1;
-  H.alive.forEach((a, i) => { if (!a) return; const s = H.stats[i], b = w >= 0 ? H.stats[w] : null; if (!b || s.outs < b.outs || (s.outs === b.outs && s.itTime < b.itTime)) w = i; });
+  if (H.gm === 'classic') H.alive.forEach((a, i) => { if (!a) return; const s = H.stats[i], b = w >= 0 ? H.stats[w] : null; if (!b || s.outs < b.outs || (s.outs === b.outs && s.itTime < b.itTime)) w = i; });
+  else H.alive.forEach((a, i) => { if (!a) return; const s = H.stats[i], b = w >= 0 ? H.stats[w] : null; if (!b || s.pts > b.pts || (s.pts === b.pts && (s.tags > b.tags || (s.tags === b.tags && s.thaws > b.thaws)))) w = i; });
   H.phase = 'champion'; H.next = now() + 9000;
   emit({ t: 'champ', winner: w, stats: H.stats });
 }
 function hostTick() {
   const t = now(), dt = Math.min(2, (t - (H.lastTick || t)) / 1000); H.lastTick = t;
-  if (H.phase === 'countdown' && t >= H.cdEnd) { H.phase = 'play'; emit({ t: 'go' }); }
+  if (H.phase === 'countdown' && t >= H.cdEnd) {
+    H.phase = 'play';
+    const dur = ROUND_TIME[H.gm] || 0; H.endAt = dur ? t + dur * 1000 : 0;
+    emit({ t: 'go', dur });
+  }
+  else if (H.phase === 'play' && H.gm !== 'classic') {
+    if (H.stats[H.it]) H.stats[H.it].itTime += dt;
+    if (t >= H.endAt) hostEndParty('time');
+  }
   else if (H.phase === 'play') {
     if (H.stats[H.it]) H.stats[H.it].itTime += dt;
     // only the IT player's own clock drains (paused during the post-tag freeze)
@@ -2935,7 +3347,7 @@ function hostTick() {
     G.clock = H.clock.slice(); G.bonus = H.bonus;
     if (H.clock[H.it] <= 0) hostEndRound();
   } else if (H.phase === 'results' && t >= H.next) {
-    if (H.alive.filter(Boolean).length > 1 && H.round < ROUNDS) hostStartRound(); else hostChampion();
+    if (H.alive.filter(Boolean).length > 1 && H.round < H.rounds) hostStartRound(); else hostChampion();
   } else if (H.phase === 'champion' && t >= H.next) {
     H.phase = 'lobby'; emit({ t: 'lobbyBack' }); hostReindex();
   }
@@ -2982,7 +3394,7 @@ function leaveGame(silent) {
 }
 function pushSnap(i, s) {
   const arr = snaps[i];
-  arr.push({ t: now(), x: +s[0], y: +s[1], z: +s[2], yaw: +s[3], pitch: +s[4], anim: s[5] | 0, lean: +s[6] || 0, spd: +s[7] || 0, sw: s[8] | 0, c: s[9] | 0 });
+  arr.push({ t: now(), x: +s[0], y: +s[1], z: +s[2], yaw: +s[3], pitch: +s[4], anim: s[5] | 0, lean: +s[6] || 0, spd: +s[7] || 0, sw: s[8] | 0, c: s[9] | 0, w: s[10] | 0 });
   if (arr.length > 40) arr.shift();
 }
 function snapLatestPos(i) { const a = snaps[i]; return a.length ? a[a.length - 1] : null; }
@@ -2994,10 +3406,10 @@ function sampleSnap(i, t) {
   if (!b || t <= a.t) return a;
   const k = clamp((t - a.t) / Math.max(1, b.t - a.t), 0, 1.3);
   if (Math.hypot(a.x - b.x, a.z - b.z) > 5) return k < 0.5 ? a : b;
-  return { x: lerp(a.x, b.x, k), y: lerp(a.y, b.y, k), z: lerp(a.z, b.z, k), yaw: angLerp(a.yaw, b.yaw, k), pitch: lerp(a.pitch, b.pitch, k), anim: k < 0.5 ? a.anim : b.anim, lean: b.lean, spd: b.spd, sw: b.sw, c: b.c };
+  return { x: lerp(a.x, b.x, k), y: lerp(a.y, b.y, k), z: lerp(a.z, b.z, k), yaw: angLerp(a.yaw, b.yaw, k), pitch: lerp(a.pitch, b.pitch, k), anim: k < 0.5 ? a.anim : b.anim, lean: b.lean, spd: b.spd, sw: b.sw, c: b.c, w: b.w };
 }
 function myState() {
-  return [r2(me.pos.x), r2(me.pos.y), r2(me.pos.z), r3(yaw), r3(pitch), animState(), animState() === 3 ? wrSide() : 0, r2(Math.hypot(me.vel.x, me.vel.z)), swipeCount, combo.n];
+  return [r2(me.pos.x), r2(me.pos.y), r2(me.pos.z), r3(yaw), r3(pitch), animState(), animState() === 3 ? wrSide() : 0, r2(Math.hypot(me.vel.x, me.vel.z)), swipeCount, combo.n, myWeapon()];
 }
 let netAcc = 0;
 function netTick(dt) {
@@ -3017,10 +3429,11 @@ function onMsg(d) {
   if (!d || typeof d !== 'object') return;
   switch (d.t) {
     case 'lobby':
-      G.mode = 'online'; G.phase = 'lobby'; G.players = d.players; G.my = d.my; if (d.map) H.mapChoice = d.map;
+      G.mode = 'online'; G.phase = 'lobby'; G.players = d.players; G.my = d.my; if (d.map) H.mapChoice = d.map; if (GMODES[d.gm]) H.gm = d.gm;
       showLobby(); renderLobby(); break;
     case 'start':
       G.players = d.players; G.mode = 'online';
+      G.gm = GMODES[d.gm] ? d.gm : 'classic'; G.rounds = d.rounds || ROUNDS;
       G.stats = []; for (const a of avatars) if (a) { scene.remove(a.root); if (a.trails) for (const tr of a.trails) { scene.remove(tr.mesh); tr.mesh.geometry.dispose(); tr.mesh.material.dispose(); } }
       avatars.length = 0;
       for (let i = 0; i < 4; i++) snaps[i].length = 0;
@@ -3029,14 +3442,14 @@ function onMsg(d) {
       break;
     case 'round': applyRound(d); break;
     case 'go':
-      G.phase = 'play';
+      G.phase = 'play'; G.endAt = d.dur ? now() + d.dur * 1000 : 0;
       popCenter('<div style="font-size:110px;color:#3ee07a">GO!</div>'); Sfx.go();
       break;
     case 'S':
       for (const e of d.a) { const i = e[0]; if (i !== G.my) pushSnap(i, e.slice(1)); }
       if (Array.isArray(d.cl) && NET.mode !== 'host') { G.clock = d.cl.slice(); G.bonus = +d.bn || 0; }
       break;
-    case 'tag': applyTag(d.from, d.to); break;
+    case 'tag': if (d.k && d.k !== 'new') applyPartyTag(d.from, d.to, d.k); else applyTag(d.from, d.to); break;
     case 'combo': feed(`${d.i === G.my ? '<b>You</b>' : nameHTML(d.i)} pulled off a <b style="color:#ffd27a">${d.n | 0}-trick combo</b>`); break;
     case 'end': showRoundEnd(d); break;
     case 'champ': showChampion(d); break;
@@ -3057,8 +3470,10 @@ function applyRound(d) {
   G.round = d.round; G.it = d.it; G.alive = d.alive.slice(); G.phase = 'countdown';
   G.cdEnd = now() + d.cd * 1000; G.lastCdShown = -1; G.endAt = 0; G.frozenUntil = [];
   G.clock = (d.clock || []).slice(); G.bonus = +d.bonus || 0;
+  if (GMODES[d.gm]) G.gm = d.gm; if (d.rounds) G.rounds = d.rounds;
+  G.team = (d.team || []).slice(); G.ice = (d.ice || []).slice();
   if (d.map && loadMap(d.map)) for (const a of avatars) if (a) a.root.visible = false;
-  $('results').classList.add('hidden'); $('lobby').classList.add('hidden');
+  $('results').classList.add('hidden'); $('lobby').classList.add('hidden'); if (lockerFrom === 'lobby') closeLocker(true);
   for (let i = 0; i < 4; i++) snaps[i].length = 0;
   if (G.alive[G.my]) {
     const s = d.spawns[G.my]; spawnMe(s[0], s[1], s[2]);
@@ -3066,7 +3481,9 @@ function applyRound(d) {
     me.frozen = 0;
   } else { G.spectate = -1; cycleSpectate(); }
   showHUD();
-  const itTxt = G.it === G.my ? `<div style="font-size:54px;color:#ff3d5a">YOU'RE IT!</div><div style="font-size:20px;color:#ffd27a">+${START_BONUS}s BONUS · gone once you tag</div>` : `<div style="font-size:44px">${nameHTML(G.it)} is IT</div>`;
+  let itTxt = G.it === G.my ? `<div style="font-size:54px;color:#ff3d5a">YOU'RE IT!</div><div style="font-size:20px;color:#ffd27a">+${START_BONUS}s BONUS · gone once you tag</div>` : `<div style="font-size:44px">${nameHTML(G.it)} is IT</div>`;
+  if (G.gm === 'infect') itTxt = G.it === G.my ? `<div style="font-size:54px;color:#4fe060">YOU'RE PATIENT ZERO</div><div style="font-size:20px;color:#c9ffd0">infect everyone in ${ROUND_TIME.infect}s</div>` : `<div style="font-size:44px">${nameHTML(G.it)} is infected</div><div style="font-size:20px;color:#c9d4ff">survive ${ROUND_TIME.infect}s · anyone tagged turns</div>`;
+  if (G.gm === 'freeze') itTxt = G.it === G.my ? `<div style="font-size:54px;color:#7fe3ff">YOU'RE THE FREEZER</div><div style="font-size:20px;color:#d6f6ff">freeze every runner in ${ROUND_TIME.freeze}s</div>` : `<div style="font-size:44px">${nameHTML(G.it)} is the freezer</div><div style="font-size:20px;color:#c9d4ff">stay unfrozen · touch frozen teammates to thaw them</div>`;
   popCenter(`<div style="font-size:18px;letter-spacing:6px;color:#9fb3ff">ROUND ${G.round} · ${esc(MAP.name.toUpperCase())}</div>${itTxt}`);
   if (G.it === G.my) Sfx.youreIt();
   updateScreens();
@@ -3074,7 +3491,7 @@ function applyRound(d) {
 function applyTag(from, to) {
   const prevIt = G.it;
   if (G.bonus > 0 && from === G.my) feed('<span style="color:#ffd27a">bonus time gone</span>');
-  G.it = to; G.bonus = 0;
+  G.it = to; G.bonus = 0; G.ice[to] = false;
   G.frozenUntil[to] = now() + FREEZE * 1000;
   const pos = to === G.my ? me.pos.clone() : (avatars[to] ? avatars[to].root.position.clone() : null);
   if (pos) { pos.y += 1.2; burst(pos); }
@@ -3093,21 +3510,86 @@ function applyTag(from, to) {
   if (from >= 0 && from !== G.my && to !== G.my) { /* nothing extra */ }
   void prevIt;
 }
+// infection / freeze tag tags
+function applyPartyTag(from, to, k) {
+  const pos = to === G.my ? me.pos.clone() : (avatars[to] ? avatars[to].root.position.clone() : null);
+  if (pos) pos.y += 1.2;
+  const near = pos ? clamp(1 - camera.position.distanceTo(pos) / 40, 0.15, 0.7) : 0.3;
+  if (k === 'infect') {
+    G.team[to] = true; G.frozenUntil[to] = now() + FREEZE * 1000;
+    if (pos) burst(pos);
+    const left = G.players.filter((_, i) => G.alive[i] && !G.team[i]).length;
+    if (to === G.my) {
+      me.frozen = FREEZE; me.vel.set(0, me.vel.y, 0);
+      Sfx.tag(1); Sfx.youreIt(); shake(0.5); flash('#40e060', 0.45); postHit = 1;
+      popCenter('<div style="font-size:64px;color:#4fe060">INFECTED!</div><div style="font-size:20px">' + (from >= 0 ? 'got by ' + nameHTML(from) + ' · ' : '') + 'now go get the rest</div>');
+    } else if (from === G.my) {
+      Sfx.tag(1); shake(0.25); flash('#ffffff', 0.3); fovPunch = 10; postHit = 0.5;
+      popCenter('<div style="font-size:56px;color:#4fe060">INFECTED!</div><div style="font-size:22px">' + nameHTML(to) + ' joined you · ' + left + ' left</div>');
+    } else { Sfx.tag(near); feed(from >= 0 ? `${nameHTML(from)} infected ${nameHTML(to)} · <b>${left}</b> left` : `${nameHTML(to)} is now infected`); }
+  } else if (k === 'freeze') {
+    G.ice[to] = true;
+    if (pos) for (let i = 0; i < 24; i++) spawnPart(pos.clone().add(new THREE.Vector3(rand(-.5, .5), rand(-1, .8), rand(-.5, .5))), new THREE.Vector3(rand(-2, 2), rand(1, 4), rand(-2, 2)), i % 2 ? 0xbfeaff : 0xffffff, rand(0.4, 0.8), rand(0.2, 0.45), 6);
+    if (to === G.my) {
+      me.frozen = 1e6; me.vel.set(0, me.vel.y, 0);
+      Sfx.tag(1); shake(0.4); flash('#9fe6ff', 0.5); postHit = 1;
+      popCenter('<div style="font-size:64px;color:#7fe3ff">FROZEN!</div><div style="font-size:20px">hang on, a teammate can thaw you</div>');
+    } else if (from === G.my) {
+      Sfx.tag(1); shake(0.25); flash('#d6f6ff', 0.3); fovPunch = 10; postHit = 0.5;
+      popCenter('<div style="font-size:56px;color:#7fe3ff">FROZEN!</div><div style="font-size:22px">' + nameHTML(to) + '</div>');
+    } else { Sfx.tag(near); feed(`${nameHTML(from)} froze ${nameHTML(to)}`); }
+  } else if (k === 'thaw') {
+    G.ice[to] = false;
+    if (pos) for (let i = 0; i < 18; i++) spawnPart(pos.clone(), new THREE.Vector3(rand(-3, 3), rand(1, 5), rand(-3, 3)), 0xfff2b0, rand(0.3, 0.6), rand(0.2, 0.4), 8);
+    if (to === G.my) {
+      me.frozen = 0; Sfx.go(); flash('#fff2b0', 0.35);
+      popCenter('<div style="font-size:56px;color:#ffd27a">THAWED!</div><div style="font-size:20px">' + nameHTML(from) + ' saved you · RUN</div>');
+    } else if (from === G.my) {
+      Sfx.go(); fovPunch = 6;
+      popCenter('<div style="font-size:52px;color:#ffd27a">THAWED!</div><div style="font-size:22px">you saved ' + nameHTML(to) + '</div>');
+    } else feed(`${nameHTML(from)} thawed ${nameHTML(to)}`);
+  }
+}
 function statsTable(st) {
+  if (G.gm !== 'classic') {
+    const inf = G.gm === 'infect';
+    const rows = G.players.map((p, i) => ({ i, s: st[i] || { tags: 0, pts: 0, thaws: 0, surv: 0, top: 0 } })).sort((a, b) => (b.s.pts || 0) - (a.s.pts || 0));
+    return `<table class="st"><tr><th>PLAYER</th><th>POINTS</th><th>${inf ? 'INFECTIONS' : 'FREEZES'}</th><th>${inf ? 'SURVIVED' : 'THAWS'}</th><th>TOP SPEED</th><th>BEST COMBO</th></tr>${rows.map(r => `<tr><td>${nameHTML(r.i)}${G.alive[r.i] ? '' : ' <span style="color:#7a84ad;font-size:12px">LEFT</span>'}</td><td><b>${r.s.pts || 0}</b></td><td>${r.s.tags || 0}</td><td>${inf ? (r.s.surv || 0) + ' rd' : (r.s.thaws || 0)}</td><td>${(+r.s.top).toFixed(1)} m/s</td><td>${r.s.combo || 0}</td></tr>`).join('')}</table>`;
+  }
   const rows = G.players.map((p, i) => ({ i, s: st[i] || { tags: 0, itTime: 0, top: 0, outs: 0 } }));
   return `<table class="st"><tr><th>PLAYER</th><th>CLOCK-OUTS</th><th>TAGS</th><th>TIME AS IT</th><th>TOP SPEED</th><th>BEST COMBO</th></tr>${rows.map(r => `<tr><td>${nameHTML(r.i)}${G.alive[r.i] ? '' : ' <span style="color:#7a84ad;font-size:12px">LEFT</span>'}</td><td>${r.s.outs || 0}</td><td>${r.s.tags}</td><td>${r.s.itTime.toFixed(1)}s</td><td>${(+r.s.top).toFixed(1)} m/s</td><td>${r.s.combo || 0}</td></tr>`).join('')}</table>`;
 }
 function showRoundEnd(d) {
   G.phase = 'results'; G.stats = d.stats;
+  if (d.why) return showPartyEnd(d);
   const out = d.loser === G.my;
   if (out) Sfx.elim(); else Sfx.win();
   const el = $('results');
-  el.innerHTML = `<h3>ROUND ${d.round} OF ${ROUNDS} · CLOCK'S OUT</h3><h2>${out ? '<span style="color:#ff3d5a">YOUR CLOCK RAN OUT!</span>' : nameHTML(d.loser) + '\'s clock ran out'}</h2>
+  el.innerHTML = `<h3>ROUND ${d.round} OF ${G.rounds} · CLOCK'S OUT</h3><h2>${out ? '<span style="color:#ff3d5a">YOUR CLOCK RAN OUT!</span>' : nameHTML(d.loser) + '\'s clock ran out'}</h2>
     <div style="margin-top:8px;color:#c9d4ff">${d.last ? '' : out ? 'You start the next round as IT.' : esc(pname(d.loser)) + ' starts the next round as IT.'}</div>
     ${statsTable(d.stats)}
     <div style="margin-top:14px;color:#9fb3ff;font-weight:800">${d.last ? 'Final results coming up…' : 'Next round starting soon…'}</div>`;
   el.classList.remove('hidden');
   popCenter('<div style="font-size:90px;color:#ffd23f">TIME!</div>');
+}
+function showPartyEnd(d) {
+  const won = d.winners.includes(G.my), inf = G.gm === 'infect';
+  if (won) Sfx.win(); else Sfx.elim();
+  let head, sub;
+  if (inf) {
+    if (d.why === 'time') { head = d.winners.length ? (won ? '<span style="color:#ffd23f">YOU SURVIVED!</span>' : d.winners.map(nameHTML).join(', ') + ' survived') : 'NOBODY SURVIVED'; sub = 'Survivors get +3 points.'; }
+    else { head = '<span style="color:#4fe060">EVERYONE\'S INFECTED</span>'; sub = 'The infection wins this one.'; }
+  } else {
+    if (d.why === 'time') { head = won ? '<span style="color:#ffd23f">RUNNERS WIN!</span>' : 'THE RUNNERS HELD OUT'; sub = 'Every runner gets +2 points.'; }
+    else { head = d.it === G.my ? '<span style="color:#7fe3ff">YOU FROZE THEM ALL!</span>' : nameHTML(d.it) + ' froze everyone'; sub = 'The freezer gets +4 points.'; }
+  }
+  const el = $('results');
+  el.innerHTML = `<h3>ROUND ${d.round} OF ${G.rounds} · ${GMODES[G.gm].name.toUpperCase()}</h3><h2>${head}</h2>
+    <div style="margin-top:8px;color:#c9d4ff">${sub}</div>
+    ${statsTable(d.stats)}
+    <div style="margin-top:14px;color:#9fb3ff;font-weight:800">${d.last ? 'Final results coming up…' : 'Next round starting soon…'}</div>`;
+  el.classList.remove('hidden');
+  popCenter(`<div style="font-size:90px;color:#ffd23f">${d.why === 'time' ? 'TIME!' : 'ROUND OVER'}</div>`);
 }
 function showChampion(d) {
   G.phase = 'champion'; G.stats = d.stats;
@@ -3115,10 +3597,28 @@ function showChampion(d) {
   if (mine) Sfx.win(); else Sfx.elim();
   const el = $('results');
   el.innerHTML = `<h3>MATCH OVER</h3><h2 style="font-size:58px">${w >= 0 ? (mine ? '<span style="color:#ffd23f">YOU WIN!</span>' : nameHTML(w) + ' WINS!') : 'NO WINNER'}</h2>
-    <div style="margin-top:8px;color:#c9d4ff">${w >= 0 ? 'Fewest clock-outs after ' + ROUNDS + ' rounds.' : ''}</div>${statsTable(d.stats)}
+    <div style="margin-top:8px;color:#c9d4ff">${w < 0 ? '' : G.gm === 'classic' ? 'Fewest clock-outs after ' + G.rounds + ' rounds.' : 'Most points after ' + G.rounds + ' rounds of ' + GMODES[G.gm].name + '.'}</div>${statsTable(d.stats)}
     <div style="margin-top:14px;color:#9fb3ff;font-weight:800">Back to the lobby in a few seconds…</div>`;
   el.classList.remove('hidden');
   confetti(w >= 0 ? pcss(w) : '#fff');
+  // progression: points + any weapons that just unlocked
+  if (G.my >= 0) {
+    const before = PROG.pts, gain = 1 + (mine ? 1 : 0);
+    PROG.games++; if (mine) PROG.wins++; PROG.pts += gain;
+    const fresh = WEAPONS.map((x, i) => i).filter(i => WEAPONS[i].need > before && WEAPONS[i].need <= PROG.pts);
+    if (fresh.length) { PROG.eq = fresh[fresh.length - 1]; equipFP(PROG.eq); }
+    saveProg();
+    const nx = WEAPONS.find(x => x.need > PROG.pts);
+    el.insertAdjacentHTML('beforeend', `<div style="margin-top:8px;font-weight:900;color:#ffd27a">+${gain} LOCKER POINT${gain > 1 ? 'S' : ''}${nx ? ` · ${nx.need - PROG.pts} more to unlock <span style="color:${RARITY[nx.rar].c}">${nx.name}</span>` : ' · EVERYTHING UNLOCKED!'}</div>`);
+    if (fresh.length) setTimeout(() => showUnlocks(fresh), 1600);
+  }
+}
+function showUnlocks(list) {
+  const i = list.shift(); if (i === undefined) return;
+  const W = WEAPONS[i], R = RARITY[W.rar], el = $('unlock');
+  el.innerHTML = `<div class="uc" style="--rc:${R.c}"><div class="rays"></div><h4>NEW WEAPON UNLOCKED!</h4><img src="${weaponIcon(i)}"><small>${R.n}</small><b>${esc(W.name)}</b><em>${esc(W.desc)}${list.length ? '' : ' · Equipped!'}</em></div>`;
+  el.classList.add('show'); Sfx.unlock(W.rar); confetti(R.c);
+  clearTimeout(showUnlocks.t); showUnlocks.t = setTimeout(() => { el.classList.remove('show'); setTimeout(() => showUnlocks(list), 400); }, 3400);
 }
 
 // ======================= tagging (local) =======================
@@ -3126,7 +3626,7 @@ function nearestRunner(maxD, cone) {
   let best = -1, bd = maxD;
   const fx = -Math.sin(yaw), fz = -Math.cos(yaw);
   for (let i = 0; i < G.players.length; i++) {
-    if (i === G.my || !G.alive[i] || !avatars[i]) continue;
+    if (i === G.my || !G.alive[i] || !avatars[i] || !canTag(G.my, i)) continue;
     const s = snapLatestPos(i); if (!s) continue;
     const dx = s.x - me.pos.x, dz = s.z - me.pos.z, d = Math.hypot(dx, dz);
     if (Math.abs(s.y - me.pos.y) > 2.2) continue;
@@ -3143,9 +3643,11 @@ function requestTag(to) {
 }
 function swipe() {
   if (!amAlive() || swipeCd > 0 || me.frozen > 0) return;
-  swipeCd = TAG_CD; swipeT = 0.22; swipeSide *= -1; swipeCount++;
-  Sfx.swipe(); fovPunch = Math.max(fovPunch, 3);
-  if (G.mode === 'online' && G.phase === 'play' && G.it === G.my) {
+  const wpn = myWeapon();
+  swipeCd = TAG_CD; swipeCount++;
+  if (wpn) { swipeT = swingLen = 0.3; swipeSide = 1; Sfx.wswing(WEAPONS[wpn].snd); fovPunch = Math.max(fovPunch, 4); }
+  else { swipeT = swingLen = 0.22; swipeSide *= -1; Sfx.swipe(); fovPunch = Math.max(fovPunch, 3); }
+  if (hasTagAction()) {
     const t = nearestRunner(TAG_REACH, 0.45);
     if (t >= 0) requestTag(t);
   }
@@ -3349,7 +3851,18 @@ function updateHUD(dt, t) {
   // timer
   const myClk = G.clock[amSpectating() ? G.spectate : G.my] ?? IT_CLOCK, imIt = G.it === G.my && G.alive[G.my];
   const clkTxt = v => v >= 10 ? Math.ceil(v) + '' : Math.max(0, v).toFixed(1);
-  if (online && G.phase === 'countdown') {
+  const party = online && timedMode();
+  if (party && (G.phase === 'countdown' || G.phase === 'play')) {
+    // infection / freeze tag: one shared round timer
+    const rem = G.phase === 'play' ? Math.max(0, (G.endAt - t) / 1000) : ROUND_TIME[G.gm], sec = Math.ceil(rem);
+    const iced = isIced(G.my), hunter = isHunter(G.my);
+    const lbl = amSpectating() ? 'ROUND TIME' : G.gm === 'infect' ? (hunter ? 'INFECT EVERYONE' : 'SURVIVE') : iced ? 'FROZEN · WAIT FOR A THAW' : hunter ? 'FREEZE EVERYONE' : 'SURVIVE · THAW TEAMMATES';
+    hudEls.timer.innerHTML = clkTxt(rem) + `<small>${lbl}</small>`;
+    hudEls.timer.classList.toggle('it', hunter);
+    hudEls.timer.classList.toggle('low', G.phase === 'play' && rem <= 10);
+    if (G.phase === 'play' && rem <= 10 && sec !== lastTick) { lastTick = sec; if (sec > 0) Sfx.tick(); }
+    if (G.phase === 'countdown') { const left = Math.ceil((G.cdEnd - t) / 1000); if (left !== G.lastCdShown && left > 0 && left <= COUNTDOWN) { G.lastCdShown = left; Sfx.beep(); if (t > G.cdEnd - (COUNTDOWN - 0.6) * 1000) popCenter(`<div style="font-size:120px">${left}</div>`); } }
+  } else if (online && G.phase === 'countdown') {
     const left = Math.ceil((G.cdEnd - t) / 1000);
     hudEls.timer.innerHTML = clkTxt(myClk) + '<small>YOUR IT CLOCK</small>'; hudEls.timer.classList.remove('low'); hudEls.timer.classList.toggle('it', imIt);
     if (left !== G.lastCdShown && left > 0 && left <= COUNTDOWN) { G.lastCdShown = left; Sfx.beep(); if (t > G.cdEnd - (COUNTDOWN - 0.6) * 1000) popCenter(`<div style="font-size:120px">${left}</div>`); }
@@ -3362,10 +3875,23 @@ function updateHUD(dt, t) {
     if (imIt && myClk <= 10 && !(G.bonus > 0) && sec !== lastTick) { lastTick = sec; if (sec > 0) Sfx.tick(); }
   } else if (online) { hudEls.timer.textContent = ''; hudEls.timer.classList.remove('low', 'it'); }
   else { hudEls.timer.textContent = ''; hudEls.timer.classList.remove('low', 'it'); }
-  hudEls.round.textContent = online ? `ROUND ${G.round}/${ROUNDS}` : practice ? 'PRACTICE' : '';
+  hudEls.round.textContent = online ? `${G.gm !== 'classic' ? GMODES[G.gm].name.toUpperCase() + ' · ' : ''}ROUND ${G.round}/${G.rounds}` : practice ? 'PRACTICE' : '';
   // banner
   const bn = hudEls.banner;
-  if (online && (G.phase === 'play' || G.phase === 'countdown') && !amSpectating()) {
+  if (party && (G.phase === 'play' || G.phase === 'countdown') && !amSpectating()) {
+    bn.classList.remove('hidden');
+    const alive = G.players.map((_, i) => i).filter(i => G.alive[i]);
+    if (G.gm === 'infect') {
+      const left = alive.filter(i => !G.team[i]).length;
+      if (isHunter(G.my)) { bn.className = 'inf'; bn.innerHTML = me.frozen > 0 ? `INFECTED · GO IN ${me.frozen.toFixed(1)}` : `INFECTED · ${left} SURVIVOR${left === 1 ? '' : 'S'} LEFT`; }
+      else { bn.className = 'run'; bn.innerHTML = `SURVIVE! ${alive.length - left} infected · ${left} left`; }
+    } else {
+      const runners = alive.filter(i => i !== G.it), iced = runners.filter(i => G.ice[i]).length;
+      if (isHunter(G.my)) { bn.className = 'it'; bn.innerHTML = me.frozen > 0 && me.frozen < 100 ? `FREEZER · GO IN ${me.frozen.toFixed(1)}` : `FREEZE THEM ALL · ${iced}/${runners.length} FROZEN`; }
+      else if (isIced(G.my)) { bn.className = 'ice'; bn.innerHTML = 'FROZEN! A TEAMMATE CAN THAW YOU'; }
+      else { bn.className = 'run'; bn.innerHTML = iced ? `${iced} FROZEN · TOUCH THEM TO THAW` : `RUN! ${nameHTML(G.it)} is the freezer`; }
+    }
+  } else if (online && (G.phase === 'play' || G.phase === 'countdown') && !amSpectating()) {
     bn.classList.remove('hidden');
     if (G.it === G.my) { bn.className = 'it'; bn.innerHTML = me.frozen > 0 ? `YOU'RE IT · GO IN ${me.frozen.toFixed(1)}` : "YOU'RE IT · TAG SOMEONE!"; }
     else { bn.className = 'run'; bn.innerHTML = `RUN! ${nameHTML(G.it)} is IT`; }
@@ -3375,12 +3901,18 @@ function updateHUD(dt, t) {
   } else bn.classList.add('hidden');
   // player list
   let pl = '';
-  if (online) pl = G.players.map((p, i) => { const itNow = G.alive[i] && G.it === i && inRound(); return `<div class="pl ${G.alive[i] ? '' : 'out'} ${itNow ? 'itnow' : ''}" style="--c:${pcss(i)}">${esc(p.name)}${i === G.my ? ' (you)' : ''}${itNow ? '<span class="tagb">IT</span>' : ''}${inRound() && G.alive[i] ? `<span class="clk" style="${itNow ? 'margin-left:8px' : ''}">${clkTxt(G.clock[i] ?? IT_CLOCK)}s</span>` : ''}</div>`; }).join('');
+  if (party) pl = G.players.map((p, i) => {
+    const r = inRound() && G.alive[i], hunt = r && isHunter(i), ice = r && isIced(i);
+    const badge = hunt ? (G.gm === 'infect' ? '<span class="tagb inf">INF</span>' : '<span class="tagb">IT</span>') : ice ? '<span class="tagb ice">ICE</span>' : '';
+    const pts = (G.stats[i] && G.stats[i].pts) || 0;
+    return `<div class="pl ${G.alive[i] ? '' : 'out'} ${hunt ? 'itnow' : ''}" style="--c:${pcss(i)}">${esc(p.name)}${i === G.my ? ' (you)' : ''}${badge}<span class="clk" style="${badge ? 'margin-left:8px' : ''}">${pts} pt</span></div>`;
+  }).join('');
+  else if (online) pl = G.players.map((p, i) => { const itNow = G.alive[i] && G.it === i && inRound(); return `<div class="pl ${G.alive[i] ? '' : 'out'} ${itNow ? 'itnow' : ''}" style="--c:${pcss(i)}">${esc(p.name)}${i === G.my ? ' (you)' : ''}${itNow ? '<span class="tagb">IT</span>' : ''}${inRound() && G.alive[i] ? `<span class="clk" style="${itNow ? 'margin-left:8px' : ''}">${clkTxt(G.clock[i] ?? IT_CLOCK)}s</span>` : ''}</div>`; }).join('');
   if (pl !== lastPlist) { hudEls.plist.innerHTML = pl; lastPlist = pl; }
   // crosshair
   const showCross = amAlive() && inMatchView();
   hudEls.cross.style.display = showCross ? '' : 'none';
-  const hot = online && G.phase === 'play' && G.it === G.my && nearestRunner(TAG_REACH, 0.45) >= 0;
+  const hot = hasTagAction() && nearestRunner(TAG_REACH, 0.45) >= 0;
   hudEls.cross.classList.toggle('hot', hot);
   hudEls.ring.setAttribute('stroke-dashoffset', String(88 * clamp(swipeCd / TAG_CD, 0, 1)));
   // speed
@@ -3391,28 +3923,37 @@ function updateHUD(dt, t) {
   let hint = '';
   $('techs').classList.toggle('hidden', !practice);
   if (practice) hint = 'Practice mode · Esc for menu';
-  else if (online && G.phase === 'play' && G.alive[G.my] && G.it === G.my && me.frozen <= 0) hint = 'Click to swipe-tag. You can also just run into them.';
+  else if (online && G.phase === 'play' && G.alive[G.my] && isHunter(G.my) && me.frozen <= 0) hint = 'Click to swipe-tag. You can also just run into them.';
+  else if (online && G.phase === 'play' && G.gm === 'freeze' && G.alive[G.my] && !isIced(G.my) && hasTagAction()) hint = 'Run into a frozen teammate (or click near them) to thaw them.';
   if (!locked && inMatchView()) hint = 'Click to play';
   hudEls.hint.textContent = hint;
   // arrow to IT (runner) or nearest runner (IT)
-  let target = null;
-  if (online && (G.phase === 'play' || G.phase === 'countdown') && G.alive[G.my]) {
-    if (G.it !== G.my && avatars[G.it]) target = avatars[G.it].root.position;
-    else if (G.it === G.my) { const n = nearestRunner(999, 0); if (n >= 0 && avatars[n]) target = avatars[n].root.position; }
+  let target = null, arrowCol = '#ff2a4a';
+  // the closest hunter to me (classic/freeze: the IT; infection: nearest infected)
+  let threat = null, threatD = 1e9;
+  if (online && G.alive[G.my] && !isHunter(G.my)) for (let i = 0; i < G.players.length; i++) {
+    if (i === G.my || !G.alive[i] || !isHunter(i) || !avatars[i] || !avatars[i].root.visible) continue;
+    const d = avatars[i].root.position.distanceTo(me.pos); if (d < threatD) { threatD = d; threat = avatars[i].root.position; }
   }
-  placeArrow(target);
+  if (online && (G.phase === 'play' || G.phase === 'countdown') && G.alive[G.my] && !isIced(G.my)) {
+    const n = hasTagAction() ? nearestRunner(999, 0) : -1;
+    if (isHunter(G.my)) { if (n >= 0 && avatars[n]) { target = avatars[n].root.position; arrowCol = '#ffd23f'; } }
+    else if (G.gm === 'freeze' && n >= 0 && avatars[n]) { target = avatars[n].root.position; arrowCol = '#7fe3ff'; }
+    else if (threat) { target = threat; arrowCol = G.gm === 'infect' ? '#4fe060' : '#ff2a4a'; }
+  }
+  placeArrow(target, arrowCol);
   // vignette / heartbeat
   let vig = 0;
-  if (online && G.phase === 'play' && G.alive[G.my]) {
-    if (G.it === G.my) vig = 0.55 + Math.sin(t / 160) * 0.15;
-    else if (avatars[G.it]) {
-      const d = avatars[G.it].root.position.distanceTo(me.pos);
+  if (online && G.phase === 'play' && G.alive[G.my] && !isIced(G.my)) {
+    if (isHunter(G.my)) vig = G.gm === 'classic' ? 0.55 + Math.sin(t / 160) * 0.15 : 0;
+    else if (threat) {
+      const d = threatD;
       const k = clamp(1 - d / 10, 0, 1);
       heartT -= dt;
       if (k > 0 && heartT <= 0) { Sfx.heart(0.4 + k * 0.6); heartT = lerp(1.0, 0.45, k); }
       vig = k * (0.45 + 0.25 * Math.max(0, Math.sin(t / 110)));
     }
-    if (imIt && myClk < 10 && myClk > 0) vig = Math.max(vig, 0.6 + 0.25 * Math.max(0, Math.sin(t / 80)));
+    if (G.gm === 'classic' && imIt && myClk < 10 && myClk > 0) vig =Math.max(vig, 0.6 + 0.25 * Math.max(0, Math.sin(t / 80)));
   }
   $('vignette').style.opacity = vig.toFixed(3);
   $('frost').style.opacity = me.frozen > 0 && amAlive() ? Math.min(1, me.frozen / FREEZE + 0.2).toFixed(2) : '0';
@@ -3423,7 +3964,7 @@ function updateHUD(dt, t) {
   flashA = Math.max(0, flashA - dt * 2.2);
   const fl = $('flash'); fl.style.opacity = flashA.toFixed(3); fl.style.background = flashCol;
 }
-function placeArrow(target) {
+function placeArrow(target, col = '#ff2a4a') {
   const el = hudEls.arrow;
   if (!target) { el.classList.add('hidden'); return; }
   const v = new THREE.Vector3(target.x, target.y + 1.2, target.z).applyMatrix4(camera.matrixWorldInverse);
@@ -3438,14 +3979,14 @@ function placeArrow(target) {
   el.classList.remove('hidden');
   el.style.transform = `translate(${W / 2 + dx * W * 0.42}px, ${Hh / 2 - dy * Hh * 0.4}px)`;
   el.querySelector('.a').style.transform = `rotate(${Math.atan2(dx, dy)}rad)`;
-  el.querySelector('.a').style.color = G.it === G.my ? '#ffd23f' : '#ff2a4a';
+  el.querySelector('.a').style.color = col;
   el.querySelector('.d').textContent = dist.toFixed(0) + 'm';
 }
 
 // ======================= screens =======================
 function updateScreens() {
   const inGame = inMatchView();
-  $('pause').classList.toggle('hidden', !(inGame && !locked) || !$('settings').classList.contains('hidden'));
+  $('pause').classList.toggle('hidden', !(inGame && !locked) || !$('settings').classList.contains('hidden') || !$('locker').classList.contains('hidden'));
   $('pauseNote').style.display = G.mode === 'online' ? '' : 'none';
   $('mapBtn').style.display = G.mode === 'practice' ? '' : 'none';
 }
@@ -3468,12 +4009,14 @@ function renderLobby() {
   const host = NET.mode === 'host';
   $('startBtn').classList.toggle('hidden', !host);
   $('mapSel').value = H.mapChoice; $('mapSel').disabled = !host;
+  $('modeSel').value = H.gm; $('modeSel').disabled = !host;
+  $('modeDesc').textContent = GMODES[H.gm].desc + (H.gm !== 'classic' && G.players.length < 3 ? ' Best with 3-4 players.' : '');
   $('startBtn').disabled = G.players.length < 2;
   $('startBtn').style.opacity = G.players.length < 2 ? 0.45 : 1;
   lobbyStatus(host ? (G.players.length < 2 ? 'Send the code to your friends. You need at least 2 players.' : `${G.players.length} players ready. Start when everyone's in!`) : 'Waiting for the host to start the match…');
 }
 function backToTitle() {
-  G.mode = 'menu'; G.phase = 'none'; G.alive = []; G.it = -1;
+  G.mode = 'menu'; G.phase = 'none'; G.alive = []; G.it = -1; G.team = []; G.ice = [];
   for (const a of avatars) if (a) { scene.remove(a.root); if (a.trails) for (const tr of a.trails) { scene.remove(tr.mesh); tr.mesh.geometry.dispose(); tr.mesh.material.dispose(); } }
   avatars.length = 0;
   ['lobby', 'pause', 'settings'].forEach(id => $(id).classList.add('hidden'));
@@ -3497,6 +4040,8 @@ const mapOpts = MAPS.map(m => `<option value="${m.id}">${m.name} · ${m.desc}</o
 $('mapPick').innerHTML = mapOpts; $('mapPick').value = MAP.id;
 $('mapPick').onchange = e => { loadMap(e.target.value); localStorage.setItem('tagrush-map', MAP.id); e.target.blur(); };
 $('mapSel').innerHTML = '<option value="rotate">Rotate: new map every round</option><option value="random">Random every round</option>' + MAPS.map(m => `<option value="${m.id}">${m.name}</option>`).join('');
+$('modeSel').innerHTML = Object.entries(GMODES).map(([k, m]) => `<option value="${k}">${m.name}</option>`).join('');
+$('modeSel').onchange = e => { if (NET.mode !== 'host') return; H.gm = GMODES[e.target.value] ? e.target.value : 'classic'; hostSendLobby(); e.target.blur(); };
 $('mapSel').onchange = e => { if (NET.mode !== 'host') return; H.mapChoice = e.target.value; if (!['rotate', 'random'].includes(H.mapChoice)) loadMap(H.mapChoice); hostSendLobby(); e.target.blur(); };
 $('mapBtn').onclick = e => { e.currentTarget.blur(); const i = MAPS.indexOf(MAP); loadMap(MAPS[(i + 1) % MAPS.length].id); localStorage.setItem('tagrush-map', MAP.id); $('mapPick').value = MAP.id; spawnMe(13, 0.01, 13); popCenter(`<div style="font-size:52px">${esc(MAP.name)}</div>`); lockPointer(); };
 $('nameIn').addEventListener('change', saveName);
@@ -3508,6 +4053,39 @@ $('leaveBtn').onclick = () => leaveGame();
 $('quitBtn').onclick = () => { if (G.mode === 'practice') backToTitle(); else leaveGame(); };
 $('resumeBtn').onclick = () => lockPointer();
 $('copyBtn').onclick = () => { navigator.clipboard && navigator.clipboard.writeText(inviteLink()).then(() => { $('copyBtn').textContent = 'LINK COPIED!'; setTimeout(() => $('copyBtn').textContent = 'COPY INVITE LINK', 1400); }).catch(() => { }); };
+let lockerFrom = null;
+function renderLocker() {
+  const nx = WEAPONS.find(x => x.need > PROG.pts), prev = [...WEAPONS].reverse().find(x => x.need <= PROG.pts);
+  $('xpText').innerHTML = `${PROG.pts} LOCKER POINTS · ${PROG.games} matches · ${PROG.wins} wins` + (nx ? ` · next: <span style="color:${RARITY[nx.rar].c}">${nx.name}</span> at ${nx.need}` : ' · ALL UNLOCKED');
+  $('xpBar').style.width = (nx ? clamp((PROG.pts - prev.need) / (nx.need - prev.need), 0, 1) * 100 : 100) + '%';
+  $('wgrid').innerHTML = WEAPONS.map((W, i) => {
+    const R = RARITY[W.rar], un = weaponUnlocked(i);
+    return `<div class="wcard r${W.rar} ${un ? '' : 'lock'} ${myWeapon() === i ? 'eq' : ''}" data-i="${i}" style="--rc:${R.c}"><img src="${weaponIcon(i)}"><b>${un ? esc(W.name) : '???'}</b><small>${R.n}</small>${un ? '' : `<span class="lk">${W.need} PTS</span>`}</div>`;
+  }).join('');
+  for (const c of $('wgrid').children) {
+    const i = +c.dataset.i, W = WEAPONS[i];
+    c.onmouseenter = () => { $('wdesc').innerHTML = weaponUnlocked(i) ? `<b style="color:${RARITY[W.rar].c}">${esc(W.name)}</b> · ${esc(W.desc)}` : `Locked · reach ${W.need} points to unlock this ${RARITY[W.rar].n.toLowerCase()} weapon`; };
+    c.onclick = () => { if (!weaponUnlocked(i)) return; PROG.eq = i; saveProg(); equipFP(i); Sfx.init(); Sfx.wswing(W.snd); renderLocker(); };
+  }
+}
+function openLocker(from) {
+  lockerFrom = from; Sfx.init();
+  if (from === 'title') $('title').classList.add('hidden');
+  if (from === 'lobby') $('lobby').classList.add('hidden');
+  $('pause').classList.add('hidden');
+  $('locker').classList.remove('hidden'); renderLocker();
+}
+function closeLocker(silent) {
+  $('locker').classList.add('hidden');
+  const f = lockerFrom; lockerFrom = null;
+  if (!silent) { if (f === 'title' && G.mode === 'menu') $('title').classList.remove('hidden'); if (f === 'lobby' && G.phase === 'lobby') $('lobby').classList.remove('hidden'); }
+  updateScreens();
+}
+$('lockerBtn1').onclick = () => openLocker('title');
+$('lockerBtn2').onclick = () => openLocker('lobby');
+$('lockerBtn3').onclick = () => openLocker('pause');
+$('lockerBack').onclick = () => closeLocker();
+equipFP(myWeapon());
 let settingsFrom = 'title';
 function openSettings(from) {
   settingsFrom = from;
@@ -3596,11 +4174,11 @@ function frame() {
     if (me.state === 'slide' && slidePuffT <= 0) { slidePuffT = 0.035; puff(1, 0.9, 0.35, 0.55, 0.55); }
   }
   if (NET.mode === 'host') hostTick();
-  else if (G.mode === 'online' && G.phase === 'play' && G.it >= 0 && G.clock[G.it] > 0 && !(G.frozenUntil[G.it] && t < G.frozenUntil[G.it])) G.clock[G.it] = Math.max(0, G.clock[G.it] - dt);
+  else if (G.mode === 'online' && G.phase === 'play' && G.gm === 'classic' && G.it >= 0 && G.clock[G.it] > 0 && !(G.frozenUntil[G.it] && t < G.frozenUntil[G.it])) G.clock[G.it] = Math.max(0, G.clock[G.it] - dt);
   netTick(dt);
   // contact tag
-  if (G.mode === 'online' && G.phase === 'play' && G.it === G.my && G.alive[G.my] && me.frozen <= 0) {
-    const n = nearestRunner(0.95, 0); if (n >= 0) requestTag(n);
+  if (hasTagAction() && me.frozen <= 0) {
+    const n = nearestRunner(G.gm === 'freeze' && !isHunter(G.my) ? 1.3 : 0.95, 0); if (n >= 0) requestTag(n);
   }
   // remote avatars
   let itPos = null;
@@ -3611,10 +4189,11 @@ function frame() {
     A.root.visible = !!s;
     if (!s) { if (A.trails) for (const tr of A.trails) tr.mesh.visible = false; continue; }
     const fz = G.frozenUntil[i] ? Math.max(0, (G.frozenUntil[i] - t) / 1000) : 0;
-    animateAvatar(A, s, dt, t / 1000, G.it === i && G.phase !== 'results' && G.phase !== 'champion', fz);
-    if (G.it === i && G.phase !== 'champion') itPos = A.root.position;
+    const roleI = isIced(i) ? 'ice' : G.gm === 'infect' && G.team[i] ? 'inf' : '';
+    animateAvatar(A, s, dt, t / 1000, isHunter(i) && G.phase !== 'results' && G.phase !== 'champion', fz, roleI);
+    if (G.it === i && G.gm !== 'infect' && G.phase !== 'champion') itPos = A.root.position;
   }
-  if (G.mode === 'online' && G.it === G.my && inRound() && G.alive[G.my]) itPos = me.pos;
+  if (G.mode === 'online' && G.it === G.my && G.gm !== 'infect' && inRound() && G.alive[G.my]) itPos = me.pos;
   if (itPos && G.phase !== 'champion') {
     itLight.position.set(itPos.x, itPos.y + 1.6, itPos.z); itLight.intensity = 14 + Math.sin(t / 90) * 4;
     trailAcc += dt;
@@ -3671,7 +4250,7 @@ function frame() {
   if (window.__snapReq) { window.__snapReq(canvas.toDataURL('image/jpeg', 0.88)); window.__snapReq = null; }
 }
 frame();
-window.__tr = { me, G, H, NET, input, combo, getYaw: () => yaw, setLook: (y, p) => { yaw = y; pitch = p; }, boxes, physStep, startPractice, setLocked: v => { locked = v; updateScreens(); }, swipe, hostTryTag, pushSnap, loadMap, composer, gtao, grade, bloom, applyQuality, SET, renderer, scene, camera, makeAvatar, animateAvatar };
+window.__tr = { me, G, H, NET, input, combo, setSwing: v => { swipeT = v; swingLen = 0.3; }, PROG, equipFP, showChampion, armCam, getFP: () => fpWeapon, arms, getYaw: () => yaw, setLook: (y, p) => { yaw = y; pitch = p; }, boxes, physStep, startPractice, setLocked: v => { locked = v; updateScreens(); }, swipe, hostTryTag, pushSnap, loadMap, composer, gtao, grade, bloom, applyQuality, SET, renderer, scene, camera, makeAvatar, animateAvatar };
 </script>
 </body>
 </html>
