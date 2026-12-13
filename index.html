@@ -137,7 +137,7 @@ input[type=range]{width:100%;accent-color:#ff3d6e}
     </div>
     <div class="how panel">
       <h3>HOW TO PLAY</h3>
-      One player is <b style="color:#ff3d5a">IT</b>. Tag someone to pass it on. Everyone has their own <b>30-second IT clock</b> that only ticks down while <i>they</i> are IT. <b>If your clock hits zero, you're out.</b> Last runner standing wins.
+      One player is <b style="color:#ff3d5a">IT</b>. Tag someone to pass it on. Everyone has their own <b>30-second IT clock</b> that only ticks down while <i>they</i> are IT. If your clock hits zero, you take an <b>out</b> and start the next round as IT. After 5 rounds, <b>fewest outs wins</b>.
       <h4>CONTROLS</h4>
       <div class="keys">
         <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span><span>Run (always sprinting)</span>
@@ -242,7 +242,7 @@ const RUN = 8.6, CROUCH_SPD = 3.8, ACCEL = 72, FRICTION = 55, AIR_ACCEL = 22, OV
 const GRAV = 25, GRAV_FALL = 32, JUMP_V = 8.4, COYOTE = 0.12, BUFFER = 0.14, STEP_H = 0.45;
 const SLIDE_MIN = 5.5, SLIDE_BOOST = 3.4, SLIDE_MAX = 14, SLIDE_FRIC = 4.5, SLIDE_TIME = 1.05, SLIDE_CD = 0.65;
 const WR_MIN = 5.2, WR_TIME = 1.35, WR_GRAV = 7.5, VAULT_H = 1.25, MANTLE_H = 2.7;
-const MAX_SPEED = 17, TAG_REACH = 2.2, TAG_CD = 0.55, FREEZE = 1.5, IT_CLOCK = 30, COUNTDOWN = 3;
+const MAX_SPEED = 17, TAG_REACH = 2.2, TAG_CD = 0.55, FREEZE = 1.5, IT_CLOCK = 30, ROUNDS = 5, COUNTDOWN = 3;
 const SPAWNS = [[13, 13], [-13, 13], [-13, -13], [13, -13]];
 
 // ======================= renderer / scene =======================
@@ -1747,15 +1747,16 @@ function hostOnClose(conn) {
 }
 function hostStartMatch() {
   if (NET.mode !== 'host' || G.players.length < 2 || H.phase !== 'lobby') return;
-  H.alive = G.players.map(() => true); H.round = 0;
-  H.stats = G.players.map(() => ({ tags: 0, itTime: 0, top: 0 }));
+  H.alive = G.players.map(() => true); H.round = 0; H.nextIt = -1;
+  H.stats = G.players.map(() => ({ tags: 0, itTime: 0, top: 0, outs: 0 }));
   emit({ t: 'start', players: G.players });
   hostStartRound();
 }
 function hostStartRound() {
   H.round++;
   const alive = H.alive.map((a, k) => a ? k : -1).filter(k => k >= 0);
-  H.it = alive[Math.floor(Math.random() * alive.length)];
+  // whoever's clock ran out last round starts this one as IT
+  H.it = H.nextIt >= 0 && H.alive[H.nextIt] ? H.nextIt : alive[Math.floor(Math.random() * alive.length)];
   const M = pickRoundMap(); H.lastMap = M.id;
   H.clock = G.players.map((_, k) => H.alive[k] ? IT_CLOCK : 0);
   const corners = SPAWNS.slice().sort(() => Math.random() - 0.5);
@@ -1780,13 +1781,17 @@ function hostTryTag(from, to) {
   emit({ t: 'tag', from, to });
 }
 function hostEndRound() {
-  const loser = H.it; H.alive[loser] = false;
-  const left = H.alive.filter(Boolean).length;
-  H.phase = 'results'; H.next = now() + (left > 1 ? 6500 : 4500);
-  emit({ t: 'end', loser, round: H.round, stats: H.stats, left, wait: H.next - now() });
+  // nobody is eliminated: the loser takes an "out" and starts the next round as IT
+  const loser = H.it; H.nextIt = loser;
+  if (H.stats[loser]) H.stats[loser].outs++;
+  const last = H.round >= ROUNDS;
+  H.phase = 'results'; H.next = now() + (last ? 4500 : 6000);
+  emit({ t: 'end', loser, round: H.round, stats: H.stats, last, wait: H.next - now() });
 }
 function hostChampion() {
-  const w = H.alive.findIndex(a => a);
+  // fewest clock-outs wins; ties go to whoever spent less time as IT
+  let w = -1;
+  H.alive.forEach((a, i) => { if (!a) return; const s = H.stats[i], b = w >= 0 ? H.stats[w] : null; if (!b || s.outs < b.outs || (s.outs === b.outs && s.itTime < b.itTime)) w = i; });
   H.phase = 'champion'; H.next = now() + 9000;
   emit({ t: 'champ', winner: w, stats: H.stats });
 }
@@ -1800,7 +1805,7 @@ function hostTick() {
     G.clock = H.clock.slice();
     if (H.clock[H.it] <= 0) hostEndRound();
   } else if (H.phase === 'results' && t >= H.next) {
-    if (H.alive.filter(Boolean).length > 1) hostStartRound(); else hostChampion();
+    if (H.alive.filter(Boolean).length > 1 && H.round < ROUNDS) hostStartRound(); else hostChampion();
   } else if (H.phase === 'champion' && t >= H.next) {
     H.phase = 'lobby'; emit({ t: 'lobbyBack' }); hostReindex();
   }
@@ -1954,20 +1959,20 @@ function applyTag(from, to) {
   void prevIt;
 }
 function statsTable(st) {
-  const rows = G.players.map((p, i) => ({ i, s: st[i] || { tags: 0, itTime: 0, top: 0 } }));
-  return `<table class="st"><tr><th>PLAYER</th><th>TAGS</th><th>TIME AS IT</th><th>TOP SPEED</th></tr>${rows.map(r => `<tr><td>${nameHTML(r.i)}${G.alive[r.i] ? '' : ' <span style="color:#7a84ad;font-size:12px">OUT</span>'}</td><td>${r.s.tags}</td><td>${r.s.itTime.toFixed(1)}s</td><td>${(+r.s.top).toFixed(1)} m/s</td></tr>`).join('')}</table>`;
+  const rows = G.players.map((p, i) => ({ i, s: st[i] || { tags: 0, itTime: 0, top: 0, outs: 0 } }));
+  return `<table class="st"><tr><th>PLAYER</th><th>CLOCK-OUTS</th><th>TAGS</th><th>TIME AS IT</th><th>TOP SPEED</th></tr>${rows.map(r => `<tr><td>${nameHTML(r.i)}${G.alive[r.i] ? '' : ' <span style="color:#7a84ad;font-size:12px">LEFT</span>'}</td><td>${r.s.outs || 0}</td><td>${r.s.tags}</td><td>${r.s.itTime.toFixed(1)}s</td><td>${(+r.s.top).toFixed(1)} m/s</td></tr>`).join('')}</table>`;
 }
 function showRoundEnd(d) {
-  G.phase = 'results'; G.alive[d.loser] = false; G.stats = d.stats;
+  G.phase = 'results'; G.stats = d.stats;
   const out = d.loser === G.my;
   if (out) Sfx.elim(); else Sfx.win();
   const el = $('results');
-  el.innerHTML = `<h3>ROUND ${d.round} · CLOCK'S OUT</h3><h2>${out ? '<span style="color:#ff3d5a">YOU\'RE OUT!</span>' : nameHTML(d.loser) + ' is OUT'}</h2>
-    <div style="margin-top:8px;color:#c9d4ff">${out ? 'Your IT clock ran out.' : esc(pname(d.loser)) + '\'s IT clock ran out.'}</div>
+  el.innerHTML = `<h3>ROUND ${d.round} OF ${ROUNDS} · CLOCK'S OUT</h3><h2>${out ? '<span style="color:#ff3d5a">YOUR CLOCK RAN OUT!</span>' : nameHTML(d.loser) + '\'s clock ran out'}</h2>
+    <div style="margin-top:8px;color:#c9d4ff">${d.last ? '' : out ? 'You start the next round as IT.' : esc(pname(d.loser)) + ' starts the next round as IT.'}</div>
     ${statsTable(d.stats)}
-    <div style="margin-top:14px;color:#9fb3ff;font-weight:800">${d.left > 1 ? (out ? 'You can keep running around. You\'ll spectate the next round…' : 'Next round starting soon…') : 'Final results coming up…'}</div>`;
+    <div style="margin-top:14px;color:#9fb3ff;font-weight:800">${d.last ? 'Final results coming up…' : 'Next round starting soon…'}</div>`;
   el.classList.remove('hidden');
-  popCenter('<div style="font-size:90px;color:#ffd23f">OUT!</div>');
+  popCenter('<div style="font-size:90px;color:#ffd23f">TIME!</div>');
 }
 function showChampion(d) {
   G.phase = 'champion'; G.stats = d.stats;
@@ -1975,7 +1980,7 @@ function showChampion(d) {
   if (mine) Sfx.win(); else Sfx.elim();
   const el = $('results');
   el.innerHTML = `<h3>MATCH OVER</h3><h2 style="font-size:58px">${w >= 0 ? (mine ? '<span style="color:#ffd23f">YOU WIN!</span>' : nameHTML(w) + ' WINS!') : 'NO WINNER'}</h2>
-    <div style="margin-top:8px;color:#c9d4ff">${w >= 0 ? 'Last runner standing.' : ''}</div>${statsTable(d.stats)}
+    <div style="margin-top:8px;color:#c9d4ff">${w >= 0 ? 'Fewest clock-outs after ' + ROUNDS + ' rounds.' : ''}</div>${statsTable(d.stats)}
     <div style="margin-top:14px;color:#9fb3ff;font-weight:800">Back to the lobby in a few seconds…</div>`;
   el.classList.remove('hidden');
   confetti(w >= 0 ? pcss(w) : '#fff');
@@ -2139,7 +2144,7 @@ function updateHUD(dt, t) {
     if (imIt && myClk <= 10 && sec !== lastTick) { lastTick = sec; if (sec > 0) Sfx.tick(); }
   } else if (online) { hudEls.timer.textContent = ''; hudEls.timer.classList.remove('low', 'it'); }
   else { hudEls.timer.textContent = ''; hudEls.timer.classList.remove('low', 'it'); }
-  hudEls.round.textContent = online ? `ROUND ${G.round}` : practice ? 'PRACTICE' : '';
+  hudEls.round.textContent = online ? `ROUND ${G.round}/${ROUNDS}` : practice ? 'PRACTICE' : '';
   // banner
   const bn = hudEls.banner;
   if (online && (G.phase === 'play' || G.phase === 'countdown') && !amSpectating()) {
