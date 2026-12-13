@@ -144,12 +144,12 @@ input[type=range]{width:100%;accent-color:#ff3d6e}
         <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span><span>Run (always sprinting)</span>
         <span><kbd>Mouse</kbd></span><span>Look</span>
         <span><kbd>Space</kbd></span><span>Jump · wall-jump · mantle · climb</span>
-        <span><kbd>Shift</kbd> / <kbd>C</kbd></span><span>Slide · crouch · roll on landing</span>
+        <span><kbd>Shift</kbd> / <kbd>C</kbd></span><span>Slide · crouch · slide out of big drops</span>
         <span><kbd>Click</kbd> / <kbd>F</kbd></span><span>Tag swipe</span>
         <span><kbd>Esc</kbd></span><span>Menu</span>
       </div>
       <h4>MOVES</h4>
-      Run into low boxes to <b>vault</b>. Jump at ledges to <b>mantle</b> up. Jump alongside a wall to <b>wall-run</b>, then Space to <b>wall-jump</b>. Jump <b>straight at</b> a tall wall to <b>climb</b> it, Space mid-climb to <b>kick off 180°</b>. Hold Shift when landing a big drop to <b>roll</b> and keep your speed. <b>Slide-jump</b> to keep your speed.
+      Run into low boxes to <b>vault</b>. Jump at ledges to <b>mantle</b> up. Jump alongside a wall to <b>wall-run</b>, then Space to <b>wall-jump</b>. Jump <b>straight at</b> a tall wall to <b>climb</b> it, Space mid-climb to <b>kick off 180°</b>. Hold Shift when landing a big drop to <b>slide out</b> and keep your speed. <b>Slide-jump</b> to keep your speed.
       <h4>MAP COLORS</h4>
       <div class="legend">
         <span><i class="sw" style="color:#4f8fb3;background:#4f8fb3"></i>Wall-run walls</span>
@@ -1338,7 +1338,15 @@ function physStep(B, dt, ctl) {
   if (B.onGround) {
     if (!wasGround) {
       B.justLanded = true; B.landV = res.landV;
-      if (res.landV > ROLL_V && B.frozen <= 0 && (crouchHeld || B.crouchBuf > 0) && B.state !== 'slide') startRoll(B);
+      if (res.landV > ROLL_V && B.frozen <= 0 && (crouchHeld || B.crouchBuf > 0) && B.state !== 'slide') {
+        // big drop with crouch held: land straight into a slide and keep the speed (no somersault)
+        let hs2 = Math.hypot(B.vel.x, B.vel.z), dx, dz;
+        if (hs2 > 2) { dx = B.vel.x / hs2; dz = B.vel.z / hs2; } else { dx = -Math.sin(yaw); dz = -Math.cos(yaw); }
+        const ns = Math.min(Math.max(hs2, RUN) + 1.2, SLIDE_MAX);
+        B.vel.x = dx * ns; B.vel.z = dz * ns;
+        B.state = 'slide'; B.slideT = 0; B.h = H_LOW; B.crouchBuf = 0; B.stumble = 0;
+        B.events.push('land', 'slide');
+      }
       else if (res.landV > HARD_V && B.state !== 'slide') { B.stumble = STUMBLE; B.events.push('land', 'hardland'); }
       else if (res.landV > 3) B.events.push('land');
     }
