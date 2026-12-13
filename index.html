@@ -266,7 +266,7 @@ const AIR_STRAFE_CAP = 1.6, AIR_STRAFE_ACC = 90, AIR_STRAFE_MAX = 13.5;
 const GRAV = 25, GRAV_FALL = 32, JUMP_V = 8.4, COYOTE = 0.12, BUFFER = 0.14, STEP_H = 0.45;
 const SLIDE_MIN = 5.5, SLIDE_BOOST = 3.4, SLIDE_MAX = 14, SLIDE_FRIC = 4.5, SLIDE_TIME = 1.05, SLIDE_CD = 0.65;
 const WR_MIN = 5.2, WR_TIME = 1.35, WR_GRAV = 7.5, VAULT_H = 1.25, MANTLE_H = 2.7;
-const CLIMB_V = 7.4, CLIMB_TIME = 0.62, ROLL_TIME = 0.5, ROLL_V = 11, HARD_V = 15, STUMBLE = 0.38;
+const CLIMB_V = 9.8, CLIMB_TIME = 0.78, ROLL_TIME = 0.5, ROLL_V = 11, HARD_V = 15, STUMBLE = 0.38;
 // techs: perfect hop timing window and speed cap, wall-chain bonus per kick, kong vault speed threshold
 const HOP_WIN = 0.085, HOP_GAIN = 0.7, HOP_CAP = 14.5, CHAIN_GAIN = 0.6, KONG_SPD = 10.5;
 const MAX_SPEED = 17, TAG_REACH = 2.2, TAG_CD = 0.55, FREEZE = 1.5, IT_CLOCK = 30, ROUNDS = 5, COUNTDOWN = 3;
@@ -1587,38 +1587,96 @@ function propKit(T, A) {
   return P;
 }
 
-// ======================= dash trails behind fast runners =======================
-function makeTrail(col, flat) {
-  const N = 18, pos = new Float32Array(N * 2 * 3), al = new Float32Array(N * 2);
+// ======================= combo trails behind runners =======================
+// tier 0: speed streak only · 1 (x2+): always-on ribbon · 2 (x4+): gold · 3 (x6+): rainbow · 4 (x8+): rainbow storm
+const comboTier = n => n >= 8 ? 4 : n >= 6 ? 3 : n >= 4 ? 2 : n >= 2 ? 1 : 0;
+const _tc = new THREE.Color();
+function tierColor(tier, base, t) {
+  if (tier >= 3) return _tc.setHSL((t * 0.6 + Math.random() * 0.35) % 1, 1, 0.6).getHex();
+  if (tier >= 2) return Math.random() < 0.7 ? 0xffc640 : 0xfff1b8;
+  return base;
+}
+function makeTrail(col, flat, local) {
+  const N = 48, pos = new Float32Array(N * 2 * 3), al = new Float32Array(N * 2), uu = new Float32Array(N * 2), ss = new Float32Array(N * 2);
+  for (let i = 0; i < N; i++) { ss[i * 2] = 1; ss[i * 2 + 1] = -1; }
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('a', new THREE.BufferAttribute(al, 1));
+  g.setAttribute('u', new THREE.BufferAttribute(uu, 1)); g.setAttribute('s', new THREE.BufferAttribute(ss, 1));
   const idx = []; for (let i = 0; i < N - 1; i++) { const a = i * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); } g.setIndex(idx);
   const m = new THREE.ShaderMaterial({
     transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
-    uniforms: { col: { value: new THREE.Color(col) }, k: { value: 0 } },
-    vertexShader: 'attribute float a; varying float vA; void main(){ vA = a; gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.0); }',
-    fragmentShader: 'uniform vec3 col; uniform float k; varying float vA; void main(){ gl_FragColor = vec4(col * vA * k * 0.5, 1.0); }',
+    uniforms: { col: { value: new THREE.Color(col) }, k: { value: 0 }, t: { value: 0 }, tier: { value: 0 } },
+    vertexShader: 'attribute float a; attribute float u; attribute float s; varying float vA; varying float vU; varying float vS; void main(){ vA = a; vU = u; vS = s; gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.0); }',
+    fragmentShader: `uniform vec3 col; uniform float k; uniform float t; uniform float tier; varying float vA; varying float vU; varying float vS;
+      vec3 hue(float h){ return clamp(abs(mod(h*6.0+vec3(0.0,4.0,2.0),6.0)-3.0)-1.0,0.0,1.0); }
+      void main(){
+        vec3 c = col;
+        c = mix(c, vec3(1.0,0.72,0.18), clamp(tier-1.0,0.0,1.0));
+        c = mix(c, hue(vU*1.4 - t*0.9), clamp(tier-2.0,0.0,1.0));
+        float core = 1.0 - abs(vS);
+        float body = 0.55*core + 0.45*core*core;
+        float hot = pow(core, 7.0) * clamp(tier, 0.0, 1.5);
+        float streak = 0.8 + 0.2*sin(vU*55.0 - t*28.0) * clamp(tier, 0.0, 1.0);
+        float storm = tier > 3.5 ? 0.75 + 0.5*step(0.6, fract(sin(floor(vU*24.0 - t*18.0)*91.7)*437.5)) : 1.0;
+        vec3 o = (c*body*streak*storm + vec3(1.0)*hot*0.8) * vA * k * (0.55 + 0.22*tier);
+        gl_FragColor = vec4(o, 1.0);
+      }`,
   });
   const mesh = new THREE.Mesh(g, m); mesh.frustumCulled = false; mesh.userData.noAO = true; mesh.visible = false; scene.add(mesh);
-  return { mesh, pts: [], N, k: 0, acc: 0, flat };
+  return { mesh, pts: [], N, k: 0, acc: 0, flat, local, tier: 0, n: 0 };
 }
-function updateTrail(T, x, y, z, hs, dt, vis) {
+function updateTrail(T, x, y, z, hs, dt, vis, n = 0, t = 0) {
   const last = T.pts[0];
   if (last && (x - last[0]) ** 2 + (y - last[1]) ** 2 + (z - last[2]) ** 2 > 16) T.pts.length = 0;
-  T.k = damp(T.k, vis ? clamp((hs - 9) / 4, 0, 1) : 0, vis ? 6 : 30, dt);
+  T.tier = damp(T.tier, comboTier(n), 4, dt);
+  const speedK = clamp((hs - 9) / 4, 0, 1), comboK = n >= 2 ? clamp((hs - 1) / 5, 0, 1) : 0;
+  T.k = damp(T.k, vis ? Math.max(speedK, comboK) : 0, vis ? 6 : 30, dt);
   T.acc += dt; if (T.acc > 0.016 || !T.pts.length) { T.acc = 0; T.pts.unshift([x, y, z]); if (T.pts.length > T.N) T.pts.length = T.N; }
   T.mesh.visible = T.k > 0.02 && T.pts.length > 2;
   if (!T.mesh.visible) return;
-  const p = T.mesh.geometry.attributes.position, a = T.mesh.geometry.attributes.a;
+  const p = T.mesh.geometry.attributes.position, a = T.mesh.geometry.attributes.a, u = T.mesh.geometry.attributes.u;
+  const L = Math.min(T.N, Math.round(16 + T.tier * 8)), W = 0.24 + T.tier * 0.07;
   for (let i = 0; i < T.N; i++) {
-    const q = T.pts[Math.min(i, T.pts.length - 1)], q2 = T.pts[Math.min(i + 1, T.pts.length - 1)];
-    const f = 1 - i / (T.N - 1), w = 0.26 * f + 0.03;
+    const ii = Math.min(i, L - 1);
+    const q = T.pts[Math.min(ii, T.pts.length - 1)], q2 = T.pts[Math.min(ii + 1, T.pts.length - 1)];
+    const f = 1 - ii / (L - 1);
+    // flare out wider in the middle at high combos, like a comet tail
+    const w = W * (f * 0.85 + 0.15) * (1 + Math.sin(f * Math.PI) * T.tier * 0.12) + 0.02;
     let ox = 0, oy = w, oz = 0;
     if (T.flat) { let dx = q[0] - q2[0], dz = q[2] - q2[2]; const l = Math.hypot(dx, dz) || 1; ox = -dz / l * w; oz = dx / l * w; oy = 0; }
     p.setXYZ(i * 2, q[0] + ox, q[1] + oy, q[2] + oz); p.setXYZ(i * 2 + 1, q[0] - ox, q[1] - oy, q[2] - oz);
-    a.setX(i * 2, f * f); a.setX(i * 2 + 1, f * f);
+    // your own trail fades in a little behind you so it never blocks the view
+    const near = T.local ? clamp((ii - 2) / 5, 0, 1) : 1;
+    const al = i >= L ? 0 : f * f * near;
+    a.setX(i * 2, al); a.setX(i * 2 + 1, al);
+    u.setX(i * 2, ii / T.N); u.setX(i * 2 + 1, ii / T.N);
   }
-  p.needsUpdate = a.needsUpdate = true; T.mesh.material.uniforms.k.value = T.k;
+  p.needsUpdate = a.needsUpdate = u.needsUpdate = true;
+  const U = T.mesh.material.uniforms; U.k.value = T.k; U.t.value = t; U.tier.value = T.tier;
+}
+// sparks, embers and combo-up bursts around a runner on a combo
+function comboFx(F, x, y, z, vx, vz, n, base, dt, t) {
+  const tier = comboTier(n);
+  if (n > (F.n || 0) && n >= 4) { // combo went up: ring burst
+    const cnt = 10 + tier * 5;
+    for (let i = 0; i < cnt; i++) {
+      const ang = i / cnt * Math.PI * 2, sp = 3 + tier;
+      spawnPart(new THREE.Vector3(x, y + 1, z), new THREE.Vector3(Math.cos(ang) * sp, rand(-0.5, 1.5), Math.sin(ang) * sp), tierColor(tier, base, t + i * 0.03), 0.45, 0.18 + tier * 0.03);
+    }
+  }
+  F.n = n;
+  if (tier < 2) return;
+  F.acc = (F.acc || 0) + dt * (tier === 2 ? 25 : tier === 3 ? 45 : 70);
+  while (F.acc > 1) {
+    F.acc--;
+    const back = rand(0.1, 0.6);
+    spawnPart(new THREE.Vector3(x - vx * back * 0.08 + rand(-.25, .25), y + rand(0.2, 1.6), z - vz * back * 0.08 + rand(-.25, .25)),
+      new THREE.Vector3(rand(-1, 1), rand(0.5, 2.2), rand(-1, 1)), tierColor(tier, base, t), rand(0.3, 0.6), rand(0.08, 0.16) + tier * 0.02, -2);
+    if (tier >= 4 && Math.random() < 0.18) { // crackling white-hot zaps
+      spawnPart(new THREE.Vector3(x + rand(-.4, .4), y + rand(0.3, 1.8), z + rand(-.4, .4)),
+        new THREE.Vector3(rand(-6, 6), rand(-2, 4), rand(-6, 6)), 0xffffff, 0.14, 0.12);
+    }
+  }
 }
 const texCache = {};
 function texSet(M) {
@@ -1942,6 +2000,23 @@ function nearWalls(B, probe = 0.22) {
   return out;
 }
 function touchingWall(B, nx, nz) { return nearWalls(B, 0.3).some(w => w.nx === nx && w.nz === nz); }
+// reached the top of a wall climb: grab the ledge and pull up automatically
+function climbTopOut(B, n) {
+  const tx = B.pos.x - n.nx * 0.72, tz = B.pos.z - n.nz * 0.72;
+  for (const b of boxes) {
+    if (b.kind === 'floor' || b.kind === 'ceil' || b.kind === 'outer') continue;
+    if (tx < b.x0 || tx > b.x1 || tz < b.z0 || tz > b.z1) continue;
+    const top = b.y1 - B.pos.y;
+    if (top <= 0 || top > 1.6) continue;
+    const ty = b.y1 + 0.01;
+    let h = H_STAND;
+    if (!spaceFree(tx, ty, tz, H_STAND)) { if (spaceFree(tx, ty, tz, H_LOW)) h = H_LOW; else continue; }
+    startTrav(B, 'mantle', new THREE.Vector3(tx, ty, tz), 0.2 + top * 0.06, new THREE.Vector3(-n.nx * 6, 0, -n.nz * 6), top);
+    trick(B, 'MANTLE');
+    B.buffer = 0; B.h = h; return true;
+  }
+  return false;
+}
 
 // ======================= local body / physics =======================
 function makeBody() {
@@ -2127,10 +2202,11 @@ function physStep(B, dt, ctl) {
     B.climbT += dt;
     const n = B.climbN, k = B.climbT / CLIMB_TIME;
     B.vel.x = -n.nx * 1.2; B.vel.z = -n.nz * 1.2;
-    B.vel.y = CLIMB_V * (1 - 0.78 * k); gravity = 0;
+    B.vel.y = CLIMB_V * (1 - 0.6 * k); gravity = 0;
     const into = wish.has ? -(wish.x * n.nx + wish.z * n.nz) : 0;
     if (B.buffer > 0) turnKick(B, n);
-    else if (k >= 1 || into < 0.3 || !touchingWall(B, n.nx, n.nz) || crouchEdge || B.frozen > 0) {
+    else if (into >= 0.15 && !crouchEdge && B.frozen <= 0 && !touchingWall(B, n.nx, n.nz) && climbTopOut(B, n)) { /* pulled up onto the ledge */ }
+    else if (k >= 1 || into < 0.15 || !touchingWall(B, n.nx, n.nz) || crouchEdge || B.frozen > 0) {
       B.state = 'normal'; B.wallCoy = 0.25; B.wallCoyN = n; B.coyClimb = true; B.lastWallN = n; B.wrCd = 0.12; B.vel.y = Math.min(B.vel.y, 1.5);
     }
   } else if (B.state === 'roll') {
@@ -2263,10 +2339,10 @@ function physStep(B, dt, ctl) {
     }
   }
   // wall climb: jump straight at a tall wall while holding toward it -> run up it (once per air time)
-  if (!B.onGround && B.state === 'normal' && !B.climbUsed && wish.has && B.frozen <= 0 && !crouchHeld && B.vel.y > -3 && B.buffer <= 0) {
+  if (!B.onGround && B.state === 'normal' && !B.climbUsed && wish.has && B.frozen <= 0 && !crouchHeld && B.vel.y > -5.5 && B.buffer <= 0) {
     for (const w of nearWalls(B)) {
       if (w.b.kind === 'post' || w.b.kind === 'outer') continue;
-      if (-(wish.x * w.nx + wish.z * w.nz) < 0.8 || w.b.y1 - B.pos.y <= MANTLE_H) continue;
+      if (-(wish.x * w.nx + wish.z * w.nz) < 0.6 || w.b.y1 - B.pos.y <= MANTLE_H) continue;
       if (B.vel.x * w.nx + B.vel.z * w.nz > 2) continue;
       B.state = 'climb'; B.climbT = 0; B.climbN = { nx: w.nx, nz: w.nz }; B.climbUsed = true; B.events.push('climb'); trick(B, 'WALL CLIMB');
       break;
@@ -2519,87 +2595,45 @@ function nameSprite(text, css) {
 function makeAvatar(i, name) {
   const col = SLOTS[i].hex;
   const root = new THREE.Group();
-  const mat = new THREE.MeshStandardMaterial({ color: col, roughness: 0.5, metalness: 0.08 });                 // team-color jacket (glows when IT)
-  const dark = new THREE.MeshStandardMaterial({ color: 0x171a2c, roughness: 0.36, metalness: 0.55 });         // armor plates / trims
-  const cloth = new THREE.MeshStandardMaterial({ color: 0x22263d, roughness: 0.85 });                          // running tights
-  const panel = new THREE.MeshStandardMaterial({ color: new THREE.Color(col).lerp(new THREE.Color(0x1b1f33), 0.62), roughness: 0.8 }); // hood / side panels
-  const skin = new THREE.MeshStandardMaterial({ color: 0xd89c78, roughness: 0.55 });
-  const rubber = new THREE.MeshStandardMaterial({ color: 0xe8ebf4, roughness: 0.65 });
-  const glow = new THREE.MeshBasicMaterial({ color: new THREE.Color(col).multiplyScalar(2.2), toneMapped: false });
-  const visor = new THREE.MeshBasicMaterial({ color: new THREE.Color(col).multiplyScalar(1.8), toneMapped: false, side: THREE.DoubleSide });
+  // clean, simple runner: team-colour hoodie, dark pants, one visor strip, white kicks
+  const mat = new THREE.MeshStandardMaterial({ color: col, roughness: 0.55, metalness: 0.05 });                // team colour (glows when IT)
+  const dark = new THREE.MeshStandardMaterial({ color: 0x1c2033, roughness: 0.7 });                            // pants / gloves / visor frame
+  const white = new THREE.MeshStandardMaterial({ color: 0xeef0f6, roughness: 0.6 });                           // shoes
+  const visor = new THREE.MeshBasicMaterial({ color: new THREE.Color(col).lerp(new THREE.Color(0xffffff), 0.55), toneMapped: false });
   const sh_ = m => { m.castShadow = true; return m; };
   const rbox = (w, h, d, r, m) => sh_(new THREE.Mesh(new RoundedBoxGeometry(w, h, d, 2, r), m));
-  const lathe = (pts, m, seg = 18) => sh_(new THREE.Mesh(new THREE.LatheGeometry(pts.map(([r, y]) => new THREE.Vector2(r, y)), seg), m));
-  const limb = (len, rs, m, seg = 14) => sh_(new THREE.Mesh(new THREE.LatheGeometry(limbProfile(len, rs), seg), m));
-  const torus = (r, t, m) => new THREE.Mesh(new THREE.TorusGeometry(r, t, 6, 20).rotateX(Math.PI / 2), m);
-  // ---- hips / shorts ----
+  const cap = (r, len, m) => sh_(new THREE.Mesh(new THREE.CapsuleGeometry(r, len, 4, 10).translate(0, -len / 2 - r * 0.4, 0), m));
+  // ---- hips ----
   const hips = new THREE.Group(); hips.position.y = 0.95; root.add(hips);
-  const pelvis = lathe([[0, -0.13], [0.11, -0.12], [0.165, -0.06], [0.175, 0.02], [0.165, 0.08], [0, 0.09]], cloth); pelvis.scale.z = 0.72; hips.add(pelvis);
-  // ---- torso: tapered V-shape jacket ----
+  const pelvis = rbox(0.3, 0.16, 0.2, 0.06, dark); hips.add(pelvis);
+  // ---- torso ----
   const spine = new THREE.Group(); hips.add(spine);
-  const torso = lathe([[0, -0.02], [0.15, 0], [0.155, 0.08], [0.15, 0.17], [0.17, 0.29], [0.205, 0.42], [0.215, 0.5], [0.19, 0.565], [0.12, 0.61], [0.065, 0.64], [0, 0.645]], mat, 22);
-  torso.scale.z = 0.64; spine.add(torso);
-  for (const s of [-1, 1]) { // dark side panels + glow piping
-    const sp = rbox(0.05, 0.4, 0.2, 0.02, panel); sp.position.set(s * 0.165, 0.28, 0); sp.rotation.z = s * 0.1; spine.add(sp);
-    const g = new THREE.Mesh(new THREE.BoxGeometry(0.014, 0.32, 0.014), glow); g.position.set(s * 0.1, 0.3, -0.112); g.rotation.z = -s * 0.12; spine.add(g);
-  }
-  const chest = rbox(0.3, 0.13, 0.05, 0.022, dark); chest.position.set(0, 0.45, -0.12); spine.add(chest);
-  const chestG = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.016, 0.01), glow); chestG.position.set(0, 0.45, -0.147); spine.add(chestG);
-  const zip = new THREE.Mesh(new THREE.BoxGeometry(0.012, 0.3, 0.01), dark); zip.position.set(0, 0.24, -0.103); zip.rotation.x = 0.08; spine.add(zip);
-  const pack = rbox(0.26, 0.32, 0.09, 0.04, dark); pack.position.set(0, 0.36, 0.145); pack.rotation.x = -0.08; spine.add(pack);
-  for (const s of [-1, 1]) { const strap = rbox(0.04, 0.42, 0.03, 0.012, dark); strap.position.set(s * 0.09, 0.36, -0.11); spine.add(strap); }
-  const packG = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.22, 0.012), glow); packG.position.set(0, 0.36, 0.195); spine.add(packG);
-  const belt = sh_(torus(0.16, 0.025, dark)); belt.scale.z = 0.7; belt.position.y = 0.04; spine.add(belt);
-  const buckle = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.035, 0.01), glow); buckle.position.set(0, 0.04, -0.118); spine.add(buckle);
-  const collar = sh_(torus(0.085, 0.03, panel)); collar.position.y = 0.62; spine.add(collar);
-  const neck = limb(0.06, [0.05, 0.055], skin); neck.position.y = 0.7; spine.add(neck);
-  // ---- head: helmet shell + mask + wraparound visor + headband tails ----
-  const head = new THREE.Group(); head.position.y = 0.7; spine.add(head);
-  const mask = lathe([[0, -0.03], [0.075, -0.02], [0.1, 0.03], [0.115, 0.1], [0.12, 0.16], [0.105, 0.23], [0.06, 0.27], [0, 0.28]], dark, 20); mask.scale.z = 1.08; head.add(mask);
-  const shell = sh_(new THREE.Mesh(new THREE.SphereGeometry(0.135, 24, 12, 0, Math.PI * 2, 0, Math.PI * 0.4), mat)); shell.scale.set(1, 1.05, 1.12); shell.position.y = 0.14; head.add(shell);
-  const vz = new THREE.Mesh(new THREE.SphereGeometry(0.137, 24, 6, Math.PI * 1.5 - 1.0, 2.0, Math.PI * 0.38, 0.2 * Math.PI), visor); vz.scale.set(1, 1.05, 1.13); vz.position.y = 0.14; head.add(vz);
-  for (const s of [-1, 1]) {
-    const pod = sh_(new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.03, 16).rotateZ(Math.PI / 2), mat)); pod.position.set(s * 0.125, 0.13, 0.01); head.add(pod);
-    const pr = new THREE.Mesh(new THREE.TorusGeometry(0.026, 0.005, 6, 16).rotateY(Math.PI / 2), glow); pr.position.set(s * 0.142, 0.13, 0.01); head.add(pr);
-  }
-  const fin = rbox(0.025, 0.04, 0.18, 0.01, dark); fin.position.set(0, 0.28, 0.03); head.add(fin);
-  const band = new THREE.Mesh(new THREE.TorusGeometry(0.128, 0.012, 6, 28).rotateX(Math.PI / 2), glow); band.scale.z = 1.13; band.position.y = 0.215; head.add(band);
-  const tails = new THREE.Group(); tails.position.set(0, 0.2, 0.145); head.add(tails);
-  for (const s of [-1, 1]) { const tl = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.007, 0.2), glow); tl.position.set(s * 0.022, 0, 0.1); tl.rotation.y = s * 0.12; tails.add(tl); }
+  const torso = rbox(0.38, 0.5, 0.24, 0.1, mat); torso.position.y = 0.33; spine.add(torso);
+  const hood = rbox(0.24, 0.07, 0.16, 0.03, mat); hood.position.set(0, 0.6, 0.06); spine.add(hood);
+  // ---- head: one round helmet + a single visor strip ----
+  const head = new THREE.Group(); head.position.y = 0.62; spine.add(head);
+  const skull = sh_(new THREE.Mesh(new THREE.SphereGeometry(0.155, 18, 14), mat)); skull.position.y = 0.15; head.add(skull);
+  const vf = rbox(0.27, 0.085, 0.1, 0.035, dark); vf.position.set(0, 0.16, -0.1); head.add(vf);
+  const vz = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.035, 0.01), visor); vz.position.set(0, 0.16, -0.152); head.add(vz);
+  // short scarf that flaps when you run
+  const tails = new THREE.Group(); tails.position.set(0, 0.04, 0.1); head.add(tails);
+  const scarf = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.012, 0.32), dark); scarf.position.set(0, 0, 0.16); tails.add(scarf);
   // ---- arms ----
   const mkArm = s => {
-    const sh = new THREE.Group(); sh.position.set(s * 0.27, 0.53, 0); spine.add(sh);
-    const pad = sh_(new THREE.Mesh(new THREE.SphereGeometry(0.085, 18, 12, 0, Math.PI * 2, 0, Math.PI * 0.55), dark)); pad.scale.set(1.05, 0.9, 1.1); pad.position.set(s * 0.01, 0.0, 0); sh.add(pad);
-    const padG = new THREE.Mesh(new THREE.BoxGeometry(0.012, 0.012, 0.13), glow); padG.position.set(s * 0.055, 0.055, 0); padG.rotation.z = s * 0.7; sh.add(padG);
-    const u = limb(0.29, [0.064, 0.07, 0.064, 0.056, 0.05], mat); u.position.y = -0.01; sh.add(u);
-    const el = new THREE.Group(); el.position.y = -0.31; sh.add(el);
-    const roll = sh_(torus(0.054, 0.016, mat)); roll.position.y = -0.005; el.add(roll);
-    const f = limb(0.21, [0.05, 0.054, 0.046, 0.038, 0.034], skin); f.position.y = -0.01; el.add(f);
-    const cuff = new THREE.Mesh(new THREE.CylinderGeometry(0.046, 0.044, 0.06, 16), dark); cuff.position.y = -0.21; el.add(cuff);
-    const cg = torus(0.047, 0.005, glow); cg.position.y = -0.235; el.add(cg);
-    const hand = new THREE.Group(); hand.position.y = -0.25; el.add(hand);
-    const palm = rbox(0.075, 0.085, 0.04, 0.016, dark); palm.position.y = -0.045; hand.add(palm);
-    const fingers = rbox(0.07, 0.055, 0.036, 0.015, dark); fingers.position.set(0, -0.105, -0.008); fingers.rotation.x = 0.45; hand.add(fingers);
-    const thumb = limb(0.04, [0.014, 0.013, 0.011], dark, 8); thumb.position.set(-s * 0.035, -0.03, -0.018); thumb.rotation.set(0.4, 0, -s * 0.5); hand.add(thumb);
+    const sh = new THREE.Group(); sh.position.set(s * 0.24, 0.52, 0); spine.add(sh);
+    sh.add(cap(0.06, 0.2, mat));
+    const el = new THREE.Group(); el.position.y = -0.3; sh.add(el);
+    el.add(cap(0.05, 0.17, mat));
+    const hand = sh_(new THREE.Mesh(new THREE.SphereGeometry(0.058, 12, 10), dark)); hand.position.y = -0.27; el.add(hand);
     return { sh, el };
   };
   // ---- legs ----
   const mkLeg = s => {
-    const hp = new THREE.Group(); hp.position.set(s * 0.1, -0.02, 0); hips.add(hp);
-    const th = limb(0.42, [0.092, 0.096, 0.088, 0.072, 0.058], cloth); th.position.y = -0.01; hp.add(th);
-    const stripe = new THREE.Mesh(new THREE.BoxGeometry(0.012, 0.34, 0.012), glow); stripe.position.set(s * 0.09, -0.2, 0); stripe.rotation.z = s * 0.06; hp.add(stripe);
+    const hp = new THREE.Group(); hp.position.set(s * 0.09, -0.04, 0); hips.add(hp);
+    hp.add(cap(0.075, 0.3, dark));
     const kn = new THREE.Group(); kn.position.y = -0.43; hp.add(kn);
-    const kp = sh_(new THREE.Mesh(new THREE.SphereGeometry(0.06, 14, 10, 0, Math.PI * 2, 0, Math.PI * 0.6), dark)); kp.rotation.x = -Math.PI / 2; kp.scale.set(1, 1, 0.75); kp.position.set(0, 0, -0.025); kn.add(kp);
-    const shn = limb(0.38, [0.058, 0.066, 0.06, 0.046, 0.038], cloth); shn.position.y = -0.01; kn.add(shn);
-    const sock = sh_(new THREE.Mesh(new THREE.CylinderGeometry(0.044, 0.046, 0.06, 14), panel)); sock.position.y = -0.38; kn.add(sock);
-    // sneaker
-    const shoe = new THREE.Group(); shoe.position.y = -0.43; kn.add(shoe);
-    const upper = rbox(0.11, 0.075, 0.24, 0.035, mat); upper.position.set(0, -0.005, -0.045); shoe.add(upper);
-    const heel = rbox(0.1, 0.06, 0.07, 0.025, dark); heel.position.set(0, 0.005, 0.045); shoe.add(heel);
-    const toe = rbox(0.105, 0.04, 0.07, 0.018, rubber); toe.position.set(0, -0.022, -0.14); shoe.add(toe);
-    const sole = rbox(0.125, 0.032, 0.28, 0.012, rubber); sole.position.set(0, -0.059, -0.04); shoe.add(sole);
-    const sg = new THREE.Mesh(new THREE.BoxGeometry(0.128, 0.008, 0.2), glow); sg.position.set(0, -0.05, -0.04); shoe.add(sg);
-    const lace = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.01, 0.1), glow); lace.position.set(0, 0.034, -0.07); lace.rotation.x = -0.25; shoe.add(lace);
+    kn.add(cap(0.06, 0.3, dark));
+    const shoe = rbox(0.12, 0.09, 0.26, 0.04, white); shoe.position.set(0, -0.41, -0.04); kn.add(shoe);
     return { hp, kn };
   };
   const A = { root, hips, spine, head, mat, tails, armL: mkArm(-1), armR: mkArm(1), legL: mkLeg(-1), legR: mkLeg(1) };
@@ -2609,7 +2643,7 @@ function makeAvatar(i, name) {
   A.ring = new THREE.Mesh(new THREE.TorusGeometry(0.6, 0.04, 6, 32), new THREE.MeshBasicMaterial({ color: new THREE.Color(0x7fe3ff).multiplyScalar(2), toneMapped: false }));
   A.ring.rotation.x = Math.PI / 2; A.ring.position.y = 0.1; root.add(A.ring);
   A.j = { hipsY: 0.95, hipsX: 0, hipsZ: 0, spineX: 0, aLx: 0, aLz: 0, aLe: 0, aRx: 0, aRz: 0, aRe: 0, lLx: 0, lLk: 0, lRx: 0, lRk: 0 };
-  A.trails = [makeTrail(col, false), makeTrail(col, true)];
+  A.trails = [makeTrail(col, false), makeTrail(col, true)]; A.slot = i;
   A.phase = 0; A.bodyYaw = 0; A.last = new THREE.Vector3(); A.vel = new THREE.Vector3(); A.swipeT = 0; A.lastSw = 0; A.stepAcc = 0;
   scene.add(root);
   return A;
@@ -2621,7 +2655,8 @@ function animateAvatar(A, s, dt, t, isIt, frozenLeft) {
   A.last.copy(A.root.position);
   const hs = Math.min(Math.hypot(v.x, v.z), 20);
   A.hs = damp(A.hs || 0, hs, 10, dt);
-  if (A.trails) for (const tr of A.trails) updateTrail(tr, s.x, s.y + 1.05, s.z, A.hs, dt, true);
+  if (A.trails) for (const tr of A.trails) updateTrail(tr, s.x, s.y + 1.05, s.z, A.hs, dt, true, s.c, t);
+  comboFx(A.fx || (A.fx = {}), s.x, s.y, s.z, v.x, v.z, s.c || 0, SLOTS[A.slot].hex, dt, t);
   const anim = s.anim;
   const tYaw = A.hs > 1.5 && anim !== 4 && anim !== 5 && anim !== 8 ? Math.atan2(-v.x, -v.z) : s.yaw;
   A.bodyYaw = angLerp(A.bodyYaw, tYaw, 1 - Math.exp(-12 * dt));
@@ -2947,7 +2982,7 @@ function leaveGame(silent) {
 }
 function pushSnap(i, s) {
   const arr = snaps[i];
-  arr.push({ t: now(), x: +s[0], y: +s[1], z: +s[2], yaw: +s[3], pitch: +s[4], anim: s[5] | 0, lean: +s[6] || 0, spd: +s[7] || 0, sw: s[8] | 0 });
+  arr.push({ t: now(), x: +s[0], y: +s[1], z: +s[2], yaw: +s[3], pitch: +s[4], anim: s[5] | 0, lean: +s[6] || 0, spd: +s[7] || 0, sw: s[8] | 0, c: s[9] | 0 });
   if (arr.length > 40) arr.shift();
 }
 function snapLatestPos(i) { const a = snaps[i]; return a.length ? a[a.length - 1] : null; }
@@ -2959,10 +2994,10 @@ function sampleSnap(i, t) {
   if (!b || t <= a.t) return a;
   const k = clamp((t - a.t) / Math.max(1, b.t - a.t), 0, 1.3);
   if (Math.hypot(a.x - b.x, a.z - b.z) > 5) return k < 0.5 ? a : b;
-  return { x: lerp(a.x, b.x, k), y: lerp(a.y, b.y, k), z: lerp(a.z, b.z, k), yaw: angLerp(a.yaw, b.yaw, k), pitch: lerp(a.pitch, b.pitch, k), anim: k < 0.5 ? a.anim : b.anim, lean: b.lean, spd: b.spd, sw: b.sw };
+  return { x: lerp(a.x, b.x, k), y: lerp(a.y, b.y, k), z: lerp(a.z, b.z, k), yaw: angLerp(a.yaw, b.yaw, k), pitch: lerp(a.pitch, b.pitch, k), anim: k < 0.5 ? a.anim : b.anim, lean: b.lean, spd: b.spd, sw: b.sw, c: b.c };
 }
 function myState() {
-  return [r2(me.pos.x), r2(me.pos.y), r2(me.pos.z), r3(yaw), r3(pitch), animState(), animState() === 3 ? wrSide() : 0, r2(Math.hypot(me.vel.x, me.vel.z)), swipeCount];
+  return [r2(me.pos.x), r2(me.pos.y), r2(me.pos.z), r3(yaw), r3(pitch), animState(), animState() === 3 ? wrSide() : 0, r2(Math.hypot(me.vel.x, me.vel.z)), swipeCount, combo.n];
 }
 let netAcc = 0;
 function netTick(dt) {
@@ -3540,7 +3575,7 @@ function watchPerf(dt, t, active) {
 applyQuality();
 
 // ======================= main loop =======================
-let last = now(), acc = 0, trailAcc = 0, slidePuffT = 0;
+let last = now(), acc = 0, trailAcc = 0, slidePuffT = 0, myTrails = null; const myFx = {};
 function frame() {
   requestAnimationFrame(frame);
   const t = now(); let dt = (t - last) / 1000; last = t; if (dt > 0.1) dt = 0.1;
@@ -3585,14 +3620,26 @@ function frame() {
     trailAcc += dt;
     if (itPos !== me.pos && trailAcc > 0.025) { trailAcc = 0; spawnPart(new THREE.Vector3(itPos.x + rand(-.15, .15), itPos.y + rand(0.6, 1.5), itPos.z + rand(-.15, .15)), new THREE.Vector3(0, 0.4, 0), 0xff2a3a, 0.55, 0.5); }
   } else itLight.intensity = 0;
+  // your own combo trail + sparks (visible when you glance back, wall-run or slide)
+  {
+    const slot = G.my >= 0 ? G.my : 0, myCol = SLOTS[slot].hex;
+    if (!myTrails || myTrails.col !== myCol) {
+      if (myTrails) for (const tr of myTrails) { scene.remove(tr.mesh); tr.mesh.geometry.dispose(); tr.mesh.material.dispose(); }
+      myTrails = [makeTrail(myCol, false, true), makeTrail(myCol, true, true)]; myTrails.col = myCol;
+    }
+    const on = simulate && !amSpectating() && G.mode !== 'menu';
+    const hsMe = Math.hypot(me.vel.x, me.vel.z);
+    for (const tr of myTrails) updateTrail(tr, me.pos.x, me.pos.y + 1.0, me.pos.z, hsMe, dt, on, on ? combo.n : 0, t / 1000);
+    if (on) comboFx(myFx, me.pos.x, me.pos.y - 0.3, me.pos.z, me.vel.x, me.vel.z, combo.n, myCol, dt, t / 1000);
+  }
   if (simulate && !amSpectating()) {
-    const hs = Math.hypot(me.vel.x, me.vel.z);
-    dashAcc += dt * clamp((hs - 9.5) / 4, 0, 1) * 40;
+    const hs = Math.hypot(me.vel.x, me.vel.z), myTier = comboTier(combo.n);
+    dashAcc += dt * Math.max(clamp((hs - 9.5) / 4, 0, 1), myTier >= 2 ? clamp(hs / 8, 0, 1) * (0.3 + myTier * 0.15) : 0) * 40;
     while (dashAcc > 1) {
       dashAcc--;
       const fx = me.vel.x / hs, fz = me.vel.z / hs, side = (Math.random() < 0.5 ? -1 : 1) * rand(0.9, 2.4), up = rand(-1.1, 1.0), ahead = rand(3, 6);
       spawnPart(new THREE.Vector3(camera.position.x + fx * ahead - fz * side, camera.position.y + up, camera.position.z + fz * ahead + fx * side),
-        new THREE.Vector3(fx * 2, 0, fz * 2), Math.random() < 0.5 ? 0xffffff : SLOTS[G.my >= 0 ? G.my : 0].hex, 0.32, 0.05, 0, true);
+        new THREE.Vector3(fx * 2, 0, fz * 2), Math.random() < 0.5 && myTier < 3 ? 0xffffff : tierColor(myTier, SLOTS[G.my >= 0 ? G.my : 0].hex, t / 1000), 0.32, 0.05 + myTier * 0.008, 0, true);
     }
   }
   updateParts(dt);
