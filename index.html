@@ -199,6 +199,7 @@ input[type=range]{width:100%;accent-color:#ff3d6e}
         <span><kbd>Space</kbd></span><span>Jump · wall-jump · mantle · climb</span>
         <span><kbd>Shift</kbd> / <kbd>C</kbd></span><span>Slide · crouch · slide out of big drops</span>
         <span><kbd>Click</kbd> / <kbd>F</kbd></span><span>Tag swipe</span>
+        <span><kbd>R</kbd></span><span>Inspect your weapon</span>
         <span><kbd>Esc</kbd></span><span>Menu</span>
       </div>
       <h4>MOVES</h4>
@@ -2454,6 +2455,7 @@ addEventListener('keydown', e => {
   if (e.code === 'Space') { if (!e.repeat) { input.jumpEdge = true; if (amSpectating()) cycleSpectate(); } input.jumpHeld = true; }
   if (e.code === 'ShiftLeft' || e.code === 'ShiftRight' || e.code === 'KeyC') { if (!input.crouchHeld) input.crouchEdge = true; input.crouchHeld = true; }
   if (e.code === 'KeyF' && !e.repeat) swipe();
+  if (e.code === 'KeyR' && !e.repeat) startInspect();
   e.preventDefault();
 });
 addEventListener('keyup', e => {
@@ -2539,6 +2541,15 @@ const Sfx = (() => {
       if (k === 'ice') { tone(1800, 0.2, 'triangle', 0.04, 2600, 0.03); noise(0.12, 0.08, 6000, 'highpass', 1, 0.05); }
       if (k === 'zap') { tone(140, 0.18, 'sawtooth', 0.07, 60, 0.03); noise(0.15, 0.15, 5000, 'highpass', 1, 0.03); }
       if (k === 'cosmic') tone(330, 0.5, 'sine', 0.06, 990, 0.02);
+      if (k === 'squeak') { tone(900, 0.12, 'square', 0.05, 1500, 0.02); tone(1400, 0.16, 'square', 0.04, 700, 0.12); }
+      if (k === 'void') { tone(90, 0.5, 'sawtooth', 0.05, 40, 0.02); tone(1200, 0.3, 'sine', 0.03, 300, 0.05); }
+    },
+    inspect(kind) {
+      noise(0.25, 0.08, 900, 'bandpass', 0.8, 0.05, 1600);
+      if (kind === 'blade') { tone(2600, 0.5, 'sine', 0.025, 3400, 0.45); noise(0.18, 0.08, 3000, 'bandpass', 2, 1.4); }
+      if (kind === 'heavy') { noise(0.3, 0.1, 500, 'lowpass', 0.8, 1.9); tone(120, 0.2, 'sine', 0.12, 70, 1.95); }
+      if (kind === 'toss') { noise(0.14, 0.12, 2400, 'bandpass', 1.5, 0.45); noise(0.12, 0.18, 900, 'bandpass', 1, 1.35); tone(160, 0.12, 'sine', 0.12, 90, 1.35); }
+      if (kind === 'fists') { [1.55, 1.62, 1.7].forEach(d => noise(0.03, 0.14, 2500, 'bandpass', 3, d)); }
     },
     unlock(r) { [0, 4, 7, 12, 16].slice(0, 3 + Math.min(2, r)).forEach((n, i) => tone(523 * Math.pow(2, n / 12), 0.35, 'triangle', 0.09, null, i * 0.09)); tone(1046, 0.8, 'sine', 0.05, 2093, 0.4); },
     tag(v = 1) { tone(55, 0.5, 'sine', 0.9 * v, 28); noise(0.45, 0.6 * v, 1300); tone(880, 0.25, 'square', 0.07 * v, 220); tone(440, 0.35, 'sawtooth', 0.07 * v, 110, 0.03); },
@@ -2614,6 +2625,56 @@ const P = (x, y, z, rx, ry, rz, e, hx = 0) => ({ x, y, z, rx, ry, rz, e, hx });
 // weapon swing key poses (right arm): cocked up-right, then slashed down-left
 const SW_A = P(0.36, -0.27, -0.03, 0.05, -0.06, 0.27, 0.25, 0.36), SW_B = P(0.12, -0.31, -0.19, -0.15, 0.21, 1.23, 0.06, 0.39);
 let swipeT = 0, swipeSide = 1, swipeCd = 0, swipeCount = 0, runPhase = 0, swingLen = 0.22;
+// ---------- weapon inspect (press R): blades twirl + flip, heavy weapons turn + shoulder rest, light ones get tossed, fists get looked over ----------
+const INSPECT_KIND = {
+  fists: 'fists', bat: 'toss', pan: 'toss', plunger: 'toss', chicken: 'toss', crowbar: 'toss',
+  katana: 'blade', flame: 'blade', galaxy: 'blade', void: 'blade', cleaver: 'blade',
+  sign: 'heavy', axe: 'heavy', frost: 'heavy', scythe: 'heavy', hockey: 'heavy', mace: 'heavy', trident: 'heavy', prism: 'heavy', sun: 'heavy',
+};
+const INSPECT_LEN = { blade: 2.6, heavy: 2.9, toss: 2.1, fists: 2.0 };
+const IP = {
+  PRESENT: P(0.2, -0.49, 0.02, 0.57, -0.11, 1.81, 0.69, -0.67),   // blade held flat across the screen
+  UPRIGHT: P(0.38, -0.2, -0.08, -0.37, 0.21, 0.19, 0.62, -0.27),  // weapon held up in front
+  SHOULDER: P(0.27, -0.19, -0.06, -0.38, -0.11, -0.37, 0.48, 0.44), // leaned back over the shoulder
+  FIST_UP: P(0.29, -0.27, -0.13, 0.03, 0.16, 0.58, 0.43, 0.45),     // fists raised to look at the gloves
+};
+const TAU = Math.PI * 2;
+// [time 0..1, pose name or null (= normal pose), channels to change]; unspecified channels carry over
+const INSPECT_FRAMES = {
+  blade: [[0, null, {}], [0.14, 'PRESENT', {}], [0.3, 'PRESENT', {}], [0.5, 'PRESENT', { gx: Math.PI }], [0.6, 'PRESENT', { gx: TAU }], [0.66, 'UPRIGHT', {}], [0.86, 'UPRIGHT', { gz: TAU }], [1, null, {}]],
+  heavy: [[0, null, {}], [0.16, 'UPRIGHT', {}], [0.3, 'UPRIGHT', {}], [0.5, 'UPRIGHT', { gx: Math.PI }], [0.62, 'UPRIGHT', { gx: TAU }], [0.74, 'SHOULDER', {}], [0.9, 'SHOULDER', {}], [1, null, {}]],
+  toss: [[0, null, {}], [0.16, 'UPRIGHT', {}], [0.24, 'UPRIGHT', {}], [0.44, 'UPRIGHT', { ty: 0.42, gz: TAU }], [0.64, 'UPRIGHT', { ty: 0, gz: TAU * 2 }], [0.7, 'UPRIGHT', { dip: 1 }], [0.78, 'UPRIGHT', { dip: 0 }], [1, null, {}]],
+  fists: [[0, null, {}], [0.18, 'FIST_UP', {}], [0.42, 'FIST_UP', { roll: 1.5 }], [0.56, 'FIST_UP', { roll: 1.5 }], [0.72, 'FIST_UP', { roll: 0 }], [0.8, 'FIST_UP', { shake: 1 }], [0.86, 'FIST_UP', { shake: 0 }], [1, null, {}]],
+};
+for (const k in INSPECT_FRAMES) { // fill carried-over channels
+  let cur = { gx: 0, gz: 0, ty: 0, roll: 0, dip: 0, shake: 0 };
+  for (const f of INSPECT_FRAMES[k]) { cur = Object.assign({}, cur, f[2]); f[2] = cur; }
+}
+let inspectT = -1, inspectKind = 'blade';
+const smooth = x => x * x * (3 - 2 * x);
+function inspectSample() {
+  const fr = INSPECT_FRAMES[inspectKind], k = clamp(inspectT / INSPECT_LEN[inspectKind], 0, 1);
+  let i = 0; while (i < fr.length - 2 && k >= fr[i + 1][0]) i++;
+  const a = fr[i], b = fr[i + 1], f = smooth(clamp((k - a[0]) / Math.max(1e-4, b[0] - a[0]), 0, 1));
+  const ch = {}; for (const c in a[2]) ch[c] = lerp(a[2][c], b[2][c], f);
+  return { a: a[1], b: b[1], f, ch };
+}
+function startInspect() {
+  if (!amAlive() || G.mode === 'menu' || swipeT > 0 || me.frozen > 0) return;
+  if (inspectT >= 0) return;
+  inspectKind = INSPECT_KIND[WEAPONS[myWeapon()].id] || 'blade';
+  inspectT = 0; Sfx.inspect(inspectKind);
+}
+function inspectPose(base, s) {
+  const S = inspectSample();
+  if (inspectKind !== 'fists' && s !== 1) return base;
+  const A = S.a ? { ...IP[S.a] } : base, B = S.b ? { ...IP[S.b] } : base, p = {};
+  for (const key in base) p[key] = lerp(A[key], B[key], S.f);
+  p.y -= S.ch.dip * 0.06;
+  if (S.ch.shake) { p.x += Math.sin(inspectT * 60) * 0.008 * S.ch.shake; p.y += Math.cos(inspectT * 55) * 0.006 * S.ch.shake; }
+  return p;
+}
+
 function armTarget(a, t) {
   const s = a.side, B = me, hs = Math.hypot(B.vel.x, B.vel.z);
   const mirror = p => (p.x *= s, p.ry *= s, p.rz *= s, p);
@@ -2637,6 +2698,7 @@ function armTarget(a, t) {
     p = P(0.25, -0.31 + 0.02 * Math.cos(2 * runPhase) * amp + Math.sin(t * 2) * 0.004, 0.06 - 0.09 * ph, -0.05 + 0.5 * ph, 0.14, 0, 0.32 + 0.25 * ph, -0.1);
   }
   if (B.frozen > 0) { p.y -= 0.12; p.rx -= 0.3; p.x += Math.sin(t * 40 + s) * 0.004; }
+  if (inspectT >= 0) p = inspectPose(p, s);
   if (swipeT > 0 && s === 1 && fpWeapon) { // weapon: cock it up and right, then slash down and across
     const k = 1 - swipeT / swingLen;
     p = k < 0.28 ? { ...SW_A } : k < 0.8 ? { ...SW_B } : p;
@@ -2649,6 +2711,12 @@ function updateArms(dt, t) {
   const show = (G.mode === 'practice' || (G.mode === 'online' && inRound() && amAlive()));
   armRoot.visible = show;
   if (!show) return;
+  if (inspectT >= 0) {
+    inspectT += dt;
+    const st = animState();
+    if (inspectT > INSPECT_LEN[inspectKind] || me.trav || st === 2 || st === 3 || st === 8 || st === 9 || me.frozen > 0) inspectT = -1;
+  }
+  const ins = inspectT >= 0 ? inspectSample().ch : null;
   for (const a of arms) {
     const tg = armTarget(a, t), k = swipeT > 0 && a.side === swipeSide ? (fpWeapon ? 38 : 45) : 20;
     for (const key in tg) a.c[key] = damp(a.c[key], tg[key], k, dt);
@@ -2657,9 +2725,13 @@ function updateArms(dt, t) {
     // holding a weapon: roll the right fist thumb-up and close the fingers around the grip
     const fist = a.side === 1 && fpWeapon ? 1 : 0;
     a.fist = damp(a.fist || 0, fist, 18, dt);
-    a.hand.rotation.z = -Math.PI / 2 * a.fist;
+    a.hand.rotation.z = -Math.PI / 2 * a.fist + (ins && inspectKind === 'fists' ? -ins.roll * a.side : 0);
     for (const k1 of a.fingers) { k1.rotation.x = lerp(-0.12, -1.55, a.fist); k1.userData.k2.rotation.x = lerp(-0.3, -1.7, a.fist); }
     a.tb.rotation.set(lerp(-0.3, -1.6, a.fist), a.side * lerp(0.55, 0.6, a.fist), 0);
+  }
+  if (fpPivot) {
+    fpPivot.rotation.set(ins ? ins.gx : 0, 0, ins ? ins.gz : 0);
+    fpPivot.position.set(PIVOT_POS.x - (ins ? ins.ty : 0), PIVOT_POS.y, PIVOT_POS.z);
   }
   updateSwingArc(dt, swipeT > 0 && 1 - swipeT / swingLen > 0.22 && 1 - swipeT / swingLen < 0.85, t);
   if (fpWeapon && WEAPONS[myWeapon()].fx) fpWeaponGlow(dt, t);
@@ -2686,7 +2758,20 @@ const WEAPONS = [
   { id: 'flame', name: 'Flame Sword', rar: 3, need: 16, trail: 0xff7a1a, snd: 'fire', fx: 'flame', desc: 'Forged in the Ember Forge.' },
   { id: 'scythe', name: 'Storm Scythe', rar: 3, need: 20, trail: 0x58b8ff, snd: 'zap', fx: 'storm', desc: 'Crackles with lightning.' },
   { id: 'galaxy', name: 'Galaxy Blade', rar: 4, need: 26, trail: 0xff5ce0, snd: 'cosmic', fx: 'galaxy', desc: 'Cut a hole in the night sky.' },
+  // added later: appended so saved/equipped indexes never shift (the locker sorts by unlock points)
+  { id: 'plunger', name: 'Plunger', rar: 0, need: 3, trail: 0xff5050, snd: 'whump', desc: 'Freshly unused. Probably.' },
+  { id: 'chicken', name: 'Rubber Chicken', rar: 0, need: 5, trail: 0xffd23a, snd: 'squeak', desc: 'The most feared weapon in the arena.' },
+  { id: 'crowbar', name: 'Crowbar', rar: 1, need: 8, trail: 0xff4a4a, snd: 'clang', desc: 'Opens crates. And tags.' },
+  { id: 'hockey', name: 'Hockey Stick', rar: 1, need: 11, trail: 0x6aa8ff, snd: 'whump', desc: 'Slapshot.' },
+  { id: 'mace', name: 'Spiked Mace', rar: 2, need: 14, trail: 0xc0c8d8, snd: 'whump', desc: 'Medieval and proud of it.' },
+  { id: 'trident', name: 'Golden Trident', rar: 2, need: 18, trail: 0xffd27a, snd: 'shing', fx: 'sea', desc: 'Pulled from the bottom of the sea.' },
+  { id: 'cleaver', name: 'Dragon Cleaver', rar: 3, need: 23, trail: 0xff4a10, snd: 'fire', fx: 'flame', desc: 'The edge is still hot.' },
+  { id: 'void', name: 'Void Katana', rar: 3, need: 29, trail: 0x9a3cff, snd: 'void', fx: 'void', desc: 'Light bends around it.' },
+  { id: 'prism', name: 'Prism Hammer', rar: 4, need: 34, trail: 0xff8af0, snd: 'cosmic', fx: 'galaxy', desc: 'Every swing splits the light.' },
+  { id: 'sun', name: 'Sun Lance', rar: 4, need: 40, trail: 0xffb020, snd: 'fire', fx: 'sun', desc: 'A piece of the sun on a stick.' },
 ];
+const WEAPON_ORDER = WEAPONS.map((w, i) => i).sort((a, b) => WEAPONS[a].need - WEAPONS[b].need || a - b);
+const nextWeapon = pts => WEAPONS[WEAPON_ORDER.find(i => WEAPONS[i].need > pts)];
 // progression: +1 point for finishing a match, +1 more for winning it
 const PROG = (() => { let p = {}; try { p = JSON.parse(localStorage.getItem('tagrush-prog') || '{}'); } catch (e) { } return Object.assign({ pts: 0, games: 0, wins: 0, eq: 0 }, p); })();
 const saveProg = () => { try { localStorage.setItem('tagrush-prog', JSON.stringify(PROG)); } catch (e) { } };
@@ -2774,6 +2859,85 @@ function makeWeapon(i) {
     add(geo, bm, 0, 0.13);
     g.userData.anim.push({ m: bm, type: 'galaxy' }, { m: gm, type: 'galaxy' });
     tipY = 0.95;
+  } else if (W.id === 'plunger') {
+    add(cyl(0.022, 0.022, 0.72), M(0xb07a44, { roughness: 0.8 }), 0, 0.29);
+    add(new THREE.SphereGeometry(0.11, 18, 12, 0, Math.PI * 2, 0, Math.PI * 0.5).rotateX(Math.PI), M(0xc8202a, { roughness: 0.45, side: THREE.DoubleSide }), 0, 0.74);
+    add(cyl(0.03, 0.03, 0.05), M(0xc8202a, { roughness: 0.45 }), 0, 0.66);
+    tipY = 0.76;
+  } else if (W.id === 'chicken') {
+    const yel = M(0xffd23a, { roughness: 0.4 }), org = M(0xff8a1a, { roughness: 0.5 });
+    add(cyl(0.022, 0.03, 0.36), yel, 0, 0.12); // neck
+    const body = add(new THREE.SphereGeometry(0.1, 16, 12), yel, 0, 0.0); body.scale.set(1, 0.75, 1.5); body.position.set(0, -0.06, 0.06);
+    add(new THREE.SphereGeometry(0.055, 14, 10), yel, 0, 0.33);
+    const beak = add(new THREE.ConeGeometry(0.022, 0.06, 8), org, 0, 0.33, -0.065); beak.rotation.x = -Math.PI / 2;
+    const comb = add(new RoundedBoxGeometry(0.014, 0.05, 0.06, 2, 0.006), M(0xe8302a), 0, 0.385);
+    for (const sx of [-1, 1]) add(new THREE.SphereGeometry(0.009, 8, 6), M(0x111111), sx * 0.04, 0.345, -0.03);
+    tipY = 0.4;
+  } else if (W.id === 'crowbar') {
+    const iron = M(0xc0262c, { metalness: 0.6, roughness: 0.4 });
+    add(cyl(0.017, 0.017, 0.72, 10), iron, 0, 0.3);
+    const hook = add(new THREE.TorusGeometry(0.06, 0.017, 8, 16, Math.PI * 1.1), iron, -0.06, 0.66); hook.rotation.z = -0.2;
+    const claw = add(new THREE.BoxGeometry(0.03, 0.08, 0.02), iron, 0, -0.08); claw.rotation.z = 0.5;
+    tipY = 0.74;
+  } else if (W.id === 'hockey') {
+    add(new RoundedBoxGeometry(0.035, 0.85, 0.024, 2, 0.008), M(0xe9e2d0, { roughness: 0.7 }), 0, 0.33);
+    add(new RoundedBoxGeometry(0.038, 0.16, 0.027, 2, 0.008), M(0x111318, { roughness: 0.95 }), 0, 0.0);
+    const bl = add(new RoundedBoxGeometry(0.26, 0.07, 0.022, 2, 0.01), M(0x2a6bff, { roughness: 0.6 }), -0.11, 0.78); bl.rotation.z = 0.12;
+    add(new THREE.BoxGeometry(0.2, 0.03, 0.025), M(0xffffff, { roughness: 0.8 }), -0.11, 0.78);
+    tipY = 0.8;
+  } else if (W.id === 'mace') {
+    add(cyl(0.022, 0.026, 0.62), M(0x3a2a20, { roughness: 0.85 }), 0, 0.24);
+    const steel = M(0x9aa2b0, { metalness: 0.95, roughness: 0.3 });
+    add(new THREE.IcosahedronGeometry(0.1, 1), steel, 0, 0.64);
+    const ico = new THREE.IcosahedronGeometry(1, 0).attributes.position, seen = new Set();
+    for (let k = 0; k < ico.count; k++) {
+      const v = new THREE.Vector3(ico.getX(k), ico.getY(k), ico.getZ(k)).normalize(), key = v.toArray().map(n => n.toFixed(2)).join();
+      if (seen.has(key)) continue; seen.add(key);
+      const sp = add(new THREE.ConeGeometry(0.028, 0.09, 6), steel, v.x * 0.12, 0.64 + v.y * 0.12, v.z * 0.12);
+      sp.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), v);
+    }
+    tipY = 0.78;
+  } else if (W.id === 'trident') {
+    const gold = M(0xffc23a, { metalness: 1, roughness: 0.22 });
+    add(cyl(0.018, 0.02, 1.1), gold, 0, 0.42);
+    add(new THREE.BoxGeometry(0.22, 0.03, 0.03), gold, 0, 0.97);
+    for (const x of [-0.1, 0, 0.1]) { add(cyl(0.012, 0.014, x ? 0.16 : 0.2), gold, x, x ? 1.06 : 1.08); add(new THREE.ConeGeometry(0.026, 0.07, 4), gold, x, x ? 1.17 : 1.21); }
+    add(new THREE.TorusGeometry(0.024, 0.008, 6, 14).rotateX(Math.PI / 2), M(0x2ad8ff, { emissive: 0x2ad8ff, emissiveIntensity: 1.5 }), 0, 0.9);
+    tipY = 1.24;
+  } else if (W.id === 'cleaver') {
+    grip(0.24, 0x2a1510);
+    const s = new THREE.Shape(); s.moveTo(-0.04, 0); s.lineTo(0.05, 0); s.lineTo(0.1, 0.25); s.lineTo(0.12, 0.58); s.lineTo(0.02, 0.7); s.lineTo(-0.04, 0.6); s.lineTo(-0.02, 0.4); s.lineTo(-0.05, 0.3); s.lineTo(-0.03, 0.15); s.lineTo(-0.04, 0);
+    add(ext(s, 0.016), M(0x2a2228, { metalness: 0.85, roughness: 0.35 }), 0, 0.13);
+    const e = new THREE.Shape(); e.moveTo(0.045, 0.02); e.lineTo(0.1, 0.26); e.lineTo(0.118, 0.57); e.lineTo(0.09, 0.6); e.lineTo(0.075, 0.27); e.lineTo(0.03, 0.04);
+    const fm = glowM(0xff4a10, 2.6); add(ext(e, 0.02), fm, 0, 0.13);
+    for (const y of [0.3, 0.45]) { const sp = add(new THREE.ConeGeometry(0.02, 0.07, 5), M(0x2a2228, { metalness: 0.8 }), -0.06, y); sp.rotation.z = Math.PI / 2; }
+    g.userData.anim.push({ m: fm, type: 'flame' });
+    tipY = 0.83;
+  } else if (W.id === 'void') {
+    grip(0.24, 0x0a0812);
+    add(cyl(0.05, 0.05, 0.012, 6), M(0x1a1426, { metalness: 0.9, roughness: 0.3 }), 0, 0.12);
+    const s = new THREE.Shape(); s.moveTo(-0.014, 0); s.lineTo(0.014, 0); s.quadraticCurveTo(0.042, 0.42, 0.006, 0.8); s.quadraticCurveTo(0.018, 0.4, -0.014, 0);
+    add(ext(s, 0.005), new THREE.MeshStandardMaterial({ color: 0x050308, roughness: 0.15, metalness: 0.6 }), 0, 0.125);
+    const e = new THREE.Shape(); e.moveTo(0.012, 0.01); e.quadraticCurveTo(0.04, 0.42, 0.006, 0.8); e.quadraticCurveTo(0.03, 0.42, 0.006, 0.01);
+    const vm = glowM(0x9a3cff, 2.4); add(ext(e, 0.007), vm, 0, 0.125);
+    g.userData.anim.push({ m: vm, type: 'void' });
+    tipY = 0.93;
+  } else if (W.id === 'prism') {
+    add(cyl(0.022, 0.026, 0.72), M(0xe8ecf6, { metalness: 0.9, roughness: 0.2 }), 0, 0.3);
+    const cm = new THREE.MeshPhysicalMaterial({ color: 0xffb8f4, emissive: 0xff66dd, emissiveIntensity: 1.2, roughness: 0.05, metalness: 0, transmission: 0.12, thickness: 0.3, iridescence: 1, iridescenceIOR: 1.8, clearcoat: 1 });
+    const head = add(new THREE.OctahedronGeometry(0.15, 0), cm, 0, 0.72); head.scale.set(1.5, 1, 1);
+    for (const sx of [-1, 1]) { const sh = add(new THREE.OctahedronGeometry(0.05, 0), cm, sx * 0.25, 0.72); sh.scale.set(1.4, 0.7, 0.7); }
+    g.userData.anim.push({ m: cm, type: 'galaxy' });
+    tipY = 0.86;
+  } else if (W.id === 'sun') {
+    const gold = M(0xffd27a, { metalness: 1, roughness: 0.2 });
+    add(cyl(0.02, 0.024, 1.15), gold, 0, 0.44);
+    add(new THREE.TorusGeometry(0.11, 0.014, 8, 30), gold, 0, 1.05);
+    for (let k = 0; k < 12; k++) { const a = k / 12 * Math.PI * 2, r = add(new THREE.ConeGeometry(0.014, 0.07, 4), gold, Math.cos(a) * 0.15, 1.05 + Math.sin(a) * 0.15); r.rotation.z = a - Math.PI / 2; }
+    const sm = glowM(0xffb020, 3); add(new THREE.SphereGeometry(0.07, 18, 12), sm, 0, 1.05);
+    const tipM = add(new THREE.ConeGeometry(0.035, 0.24, 6), gold, 0, 1.3);
+    g.userData.anim.push({ m: sm, type: 'sun' });
+    tipY = 1.42;
   }
   const tip = new THREE.Object3D(); tip.position.y = tipY; g.add(tip);
   const mid = new THREE.Object3D(); mid.position.y = tipY * 0.45; g.add(mid);
@@ -2786,6 +2950,8 @@ function animWeapon(g, t) {
     if (a.type === 'flame') a.m.emissiveIntensity = 2.2 + Math.sin(t * 23) * 0.4 + Math.sin(t * 37) * 0.3;
     else if (a.type === 'storm') a.m.emissiveIntensity = Math.random() < 0.08 ? 5 : 2 + Math.sin(t * 9) * 0.3;
     else if (a.type === 'frost') a.m.emissiveIntensity = 0.8 + Math.sin(t * 3) * 0.25;
+    else if (a.type === 'void') a.m.emissiveIntensity = 1.6 + Math.sin(t * 2.2) * 0.9;
+    else if (a.type === 'sun') a.m.emissiveIntensity = 2.6 + Math.sin(t * 6) * 0.5;
     else if (a.type === 'galaxy') a.m.emissive.copy(_wc.setHSL((t * 0.15) % 1, a.m.map ? 0.6 : 1, a.m.map ? 0.75 : 0.45));
   }
 }
@@ -2804,19 +2970,26 @@ function weaponFx(g, dt, swinging) {
     else if (W.fx === 'storm') { col = Math.random() < 0.3 ? 0xffffff : 0x58b8ff; v.set(rand(-3, 3), rand(-2, 3), rand(-3, 3)); }
     else if (W.fx === 'frost') { col = Math.random() < 0.5 ? 0xffffff : 0x9ff0ff; v.y = -0.3; grav = -1; }
     else if (W.fx === 'galaxy') col = _wc.setHSL(Math.random(), 1, 0.65).getHex();
+    else if (W.fx === 'void') { col = Math.random() < 0.3 ? 0x000000 : 0x9a3cff; v.multiplyScalar(-0.6); }
+    else if (W.fx === 'sun') { col = Math.random() < 0.4 ? 0xffffff : 0xffb020; v.set(rand(-1.5, 1.5), rand(-0.5, 2), rand(-1.5, 1.5)); }
+    else if (W.fx === 'sea') { col = Math.random() < 0.5 ? 0x9fe8ff : 0x2ad8ff; v.y = rand(0.3, 1.2); }
     spawnPart(_wt.clone(), v, col, swinging ? 0.3 : rand(0.3, 0.6), swinging ? 0.12 : 0.08, grav);
   }
 }
 
 // ---------- first-person held weapon + swing arc ----------
-let fpWeapon = null;
+let fpWeapon = null, fpPivot = null;
+const PIVOT_POS = new THREE.Vector3(0, -0.022, -0.1);
 const GRIP_TILT = -0.35; // lean the blade a little forward out of the fist
 function equipFP(i) {
   if (fpWeapon) { disposeWeapon(fpWeapon); fpWeapon = null; }
+  if (fpPivot) { fpPivot.parent && fpPivot.parent.remove(fpPivot); fpPivot = null; }
+  inspectT = -1;
   if (!i) return;
   fpWeapon = makeWeapon(i); fpWeapon.scale.setScalar(0.62);
-  fpWeapon.position.set(0, -0.022, -0.1); fpWeapon.rotation.set(0, 0, Math.PI / 2); fpWeapon.rotateX(GRIP_TILT);
-  arms[0].hand.add(fpWeapon);
+  fpWeapon.rotation.set(0, 0, Math.PI / 2); fpWeapon.rotateX(GRIP_TILT);
+  fpPivot = new THREE.Group(); fpPivot.position.copy(PIVOT_POS); fpPivot.add(fpWeapon);
+  arms[0].hand.add(fpPivot);
 }
 const swingArc = (() => {
   const N = 16, pos = new Float32Array(N * 2 * 3), al = new Float32Array(N * 2);
@@ -2867,7 +3040,7 @@ function fpWeaponGlow(dt, t) {
     sp.s.position.copy(_a); sp.life = sp.max = rand(0.25, 0.5);
     sp.v = new THREE.Vector3(rand(-0.05, 0.05), W.fx === 'frost' ? -0.05 : rand(0.05, 0.18), rand(-0.05, 0.05));
     if (W.fx === 'storm') sp.v.set(rand(-0.4, 0.4), rand(-0.3, 0.4), rand(-0.4, 0.4));
-    sp.s.material.color.setHex(W.fx === 'flame' ? (Math.random() < 0.5 ? 0xff5a10 : 0xffc040) : W.fx === 'storm' ? (Math.random() < 0.3 ? 0xffffff : 0x58b8ff) : W.fx === 'frost' ? 0xbff4ff : _wc.setHSL(Math.random(), 1, 0.65).getHex());
+    sp.s.material.color.setHex(W.fx === 'flame' ? (Math.random() < 0.5 ? 0xff5a10 : 0xffc040) : W.fx === 'storm' ? (Math.random() < 0.3 ? 0xffffff : 0x58b8ff) : W.fx === 'frost' ? 0xbff4ff : W.fx === 'void' ? 0x9a3cff : W.fx === 'sun' ? (Math.random() < 0.4 ? 0xffffff : 0xffb020) : W.fx === 'sea' ? 0x7fe6ff : _wc.setHSL(Math.random(), 1, 0.65).getHex());
     sp.size = rand(0.012, 0.025);
   }
   for (const sp of fpSparks) {
@@ -3612,10 +3785,10 @@ function showChampion(d) {
   if (G.my >= 0) {
     const before = PROG.pts, gain = 1 + (mine ? 1 : 0);
     PROG.games++; if (mine) PROG.wins++; PROG.pts += gain;
-    const fresh = WEAPONS.map((x, i) => i).filter(i => WEAPONS[i].need > before && WEAPONS[i].need <= PROG.pts);
+    const fresh = WEAPON_ORDER.filter(i => WEAPONS[i].need > before && WEAPONS[i].need <= PROG.pts);
     if (fresh.length) { PROG.eq = fresh[fresh.length - 1]; equipFP(PROG.eq); }
     saveProg();
-    const nx = WEAPONS.find(x => x.need > PROG.pts);
+    const nx = nextWeapon(PROG.pts);
     el.insertAdjacentHTML('beforeend', `<div style="margin-top:8px;font-weight:900;color:#ffd27a">+${gain} LOCKER POINT${gain > 1 ? 'S' : ''}${nx ? ` · ${nx.need - PROG.pts} more to unlock <span style="color:${RARITY[nx.rar].c}">${nx.name}</span>` : ' · EVERYTHING UNLOCKED!'}</div>`);
     if (fresh.length) setTimeout(() => showUnlocks(fresh), 1600);
   }
@@ -3651,6 +3824,7 @@ function requestTag(to) {
 function swipe() {
   if (!amAlive() || swipeCd > 0 || me.frozen > 0) return;
   const wpn = myWeapon();
+  inspectT = -1;
   swipeCd = TAG_CD; swipeCount++;
   if (wpn) { swipeT = swingLen = 0.3; swipeSide = 1; Sfx.wswing(WEAPONS[wpn].snd); fovPunch = Math.max(fovPunch, 4); }
   else { swipeT = swingLen = 0.22; swipeSide *= -1; Sfx.swipe(); fovPunch = Math.max(fovPunch, 3); }
@@ -4062,10 +4236,10 @@ $('resumeBtn').onclick = () => lockPointer();
 $('copyBtn').onclick = () => { navigator.clipboard && navigator.clipboard.writeText(inviteLink()).then(() => { $('copyBtn').textContent = 'LINK COPIED!'; setTimeout(() => $('copyBtn').textContent = 'COPY INVITE LINK', 1400); }).catch(() => { }); };
 let lockerFrom = null;
 function renderLocker() {
-  const nx = WEAPONS.find(x => x.need > PROG.pts), prev = [...WEAPONS].reverse().find(x => x.need <= PROG.pts);
+  const nx = nextWeapon(PROG.pts), prev = WEAPONS[[...WEAPON_ORDER].reverse().find(i => WEAPONS[i].need <= PROG.pts)];
   $('xpText').innerHTML = `${PROG.pts} LOCKER POINTS · ${PROG.games} matches · ${PROG.wins} wins` + (nx ? ` · next: <span style="color:${RARITY[nx.rar].c}">${nx.name}</span> at ${nx.need}` : ' · ALL UNLOCKED');
   $('xpBar').style.width = (nx ? clamp((PROG.pts - prev.need) / (nx.need - prev.need), 0, 1) * 100 : 100) + '%';
-  $('wgrid').innerHTML = WEAPONS.map((W, i) => {
+  $('wgrid').innerHTML = WEAPON_ORDER.map(i => { const W = WEAPONS[i];
     const R = RARITY[W.rar], un = weaponUnlocked(i);
     return `<div class="wcard r${W.rar} ${un ? '' : 'lock'} ${myWeapon() === i ? 'eq' : ''}" data-i="${i}" style="--rc:${R.c}"><img src="${weaponIcon(i)}"><b>${un ? esc(W.name) : '???'}</b><small>${R.n}</small>${un ? '' : `<span class="lk">${W.need} PTS</span>`}</div>`;
   }).join('');
@@ -4257,7 +4431,7 @@ function frame() {
   if (window.__snapReq) { window.__snapReq(canvas.toDataURL('image/jpeg', 0.88)); window.__snapReq = null; }
 }
 frame();
-window.__tr = { me, G, H, NET, input, combo, setSwing: v => { swipeT = v; swingLen = 0.3; }, PROG, equipFP, showChampion, armCam, getFP: () => fpWeapon, arms, getYaw: () => yaw, setLook: (y, p) => { yaw = y; pitch = p; }, boxes, physStep, startPractice, setLocked: v => { locked = v; updateScreens(); }, swipe, hostTryTag, pushSnap, loadMap, composer, gtao, grade, bloom, applyQuality, SET, renderer, scene, camera, makeAvatar, animateAvatar };
+window.__tr = { me, G, H, NET, input, combo, setSwing: v => { swipeT = v; swingLen = 0.3; }, setInspect: (k, t) => { inspectKind = k; inspectT = t; }, startInspect, PROG, equipFP, showChampion, armCam, getFP: () => fpWeapon, arms, getYaw: () => yaw, setLook: (y, p) => { yaw = y; pitch = p; }, boxes, physStep, startPractice, setLocked: v => { locked = v; updateScreens(); }, swipe, hostTryTag, pushSnap, loadMap, composer, gtao, grade, bloom, applyQuality, SET, renderer, scene, camera, makeAvatar, animateAvatar };
 </script>
 </body>
 </html>
